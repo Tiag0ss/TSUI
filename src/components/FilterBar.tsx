@@ -31,7 +31,7 @@ export function FilterBar({
     <section className={cx('tsui-filter-bar', expanded ? 'is-open' : 'is-collapsed')}>
       <div className="tsui-filter-bar-header">
         <div className="tsui-filter-bar-title">
-          <Icon name="filter" size={15} />
+          <Icon name="funnel" size={15} />
           <strong>{title}</strong>
           {activeCount > 0 ? <span className="tsui-filter-bar-count">{activeCount}</span> : null}
         </div>

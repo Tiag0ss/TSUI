@@ -126,7 +126,7 @@ export function Search({
         {value ? (
           <IconButton
             label="Clear search"
-            icon={<Icon name="close" />}
+            icon={<Icon name="x" />}
             onClick={() => {
               onChange('');
               setOpen(false);

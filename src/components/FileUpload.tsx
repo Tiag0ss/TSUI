@@ -105,7 +105,7 @@ export function UploadCollection({
             {item.status === 'uploading' ? <LinearProgress value={item.progress ?? 0} /> : null}
           </div>
           {onRemove ? (
-            <IconButton label={`Remove ${item.name}`} icon={<Icon name="close" />} onClick={() => onRemove(item.id)} />
+            <IconButton label={`Remove ${item.name}`} icon={<Icon name="x" />} onClick={() => onRemove(item.id)} />
           ) : null}
         </li>
       ))}

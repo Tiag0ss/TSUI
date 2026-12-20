@@ -54,6 +54,14 @@ export const icons = {
       <path d="M11 6h9M11 12h7M11 18h8" />
     </Svg>
   ),
+  icons: (
+    <Svg>
+      <circle cx="7" cy="7" r="2.2" />
+      <rect x="13.2" y="4.8" width="4.6" height="4.6" rx="0.8" />
+      <path d="M5.2 16.8 7 13.6l1.8 3.2z" />
+      <path d="M13.4 14.2h4.4M15.6 12v4.4" />
+    </Svg>
+  ),
   feedback: (
     <Svg>
       <path d="M12 9v4M12 17h.01" />

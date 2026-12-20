@@ -68,7 +68,7 @@ export function Toolbar({
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            <Icon name="more" />
+            <Icon name="ellipsis" />
           </Button>
           {open ? (
             <div className="tsui-toolbar-overflow-menu" role="menu" onClick={() => setOpen(false)}>

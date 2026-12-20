@@ -1,6 +1,6 @@
 import type { SVGAttributes } from 'react';
 import { cx } from '../lib/cx';
-import { ICON_PATHS, type IconName } from '../icons/paths';
+import { ICONS, type IconName } from '../icons/paths';
 
 export type { IconName };
 
@@ -15,23 +15,17 @@ export function Icon({
   size?: number;
   title?: string;
 }) {
+  const Glyph = ICONS[name];
   return (
-    <svg
+    <Glyph
       className={cx('tsui-icon', className)}
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      size={size}
+      strokeWidth={1.8}
       aria-hidden={title ? undefined : true}
       role={title ? 'img' : undefined}
       {...rest}
     >
       {title ? <title>{title}</title> : null}
-      <path d={ICON_PATHS[name]} />
-    </svg>
+    </Glyph>
   );
 }

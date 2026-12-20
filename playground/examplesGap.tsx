@@ -51,6 +51,7 @@ import {
   HeatmapChart,
   HeroBanner,
   Icon,
+  ICON_GROUPS,
   ICON_NAMES,
   IftaLabel,
   Inplace,
@@ -158,25 +159,16 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <Demo>
         <div style={{ display: 'grid', gap: '0.9rem', justifyItems: 'start' }}>
           <ColorPalette value={color} onChange={setColor} />
-          <ColorPalettePopover value={color} onChange={setColor} />
         </div>
       </Demo>
     );
   },
   'file-uploader': function FileUploaderExample() {
-    const [files, setFiles] = useState<UploadedFile[]>([]);
+    const [names, setNames] = useState<string[]>([]);
     return (
       <Demo>
-        <FileUploader
-          multiple
-          onFiles={(next) =>
-            setFiles((current) => [
-              ...current,
-              ...next.map((file) => ({ id: `${file.name}-${file.size}`, name: file.name, size: file.size, status: 'done' as const })),
-            ])
-          }
-        />
-        <UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />
+        <FileUploader multiple onFiles={(next) => setNames(next.map((file) => file.name))} />
+        {names.length ? <p className="pg-muted">{names.join(', ')}</p> : null}
       </Demo>
     );
   },
@@ -248,17 +240,55 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Demo>
     );
   },
-  icon: function IconExample() {
+  icon: () => (
+    <Demo>
+      <div className="pg-row">
+        <Icon name="search" size={20} />
+        <Icon name="settings" size={20} />
+        <Icon name="house" size={20} />
+        <Icon name="pizza" size={20} />
+        <Icon name="rocket" size={20} />
+        <Icon name="triangle-exclamation-point" size={20} title="Warning" />
+      </div>
+    </Demo>
+  ),
+  icons: function IconsExample() {
+    const [query, setQuery] = useState('');
+    const [copied, setCopied] = useState('');
+    const needle = query.trim().toLowerCase();
+    const groups = ICON_GROUPS.map((group) => ({
+      ...group,
+      names: group.names.filter((name) => !needle || name.includes(needle) || group.title.toLowerCase().includes(needle)),
+    })).filter((group) => group.names.length);
     return (
       <Demo>
-        <div className="pg-icon-grid">
-          {ICON_NAMES.map((name) => (
-            <span key={name} className="pg-icon-tile" title={name}>
-              <Icon name={name} size={20} />
-              <span>{name}</span>
-            </span>
-          ))}
+        <div className="pg-icon-toolbar">
+          <TextBox value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search icons" aria-label="Search icons" />
+          <span className="pg-muted">{ICON_NAMES.length} icons</span>
+          {copied ? <span className="pg-muted">Copied {copied}</span> : null}
         </div>
+        {groups.length ? groups.map((group) => (
+          <section key={group.id} className="pg-icon-group">
+            <h4>{group.title}</h4>
+            <div className="pg-icon-grid">
+              {group.names.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  className="pg-icon-tile"
+                  title={`Copy ${name}`}
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(name);
+                    setCopied(name);
+                  }}
+                >
+                  <Icon name={name} size={22} />
+                  <span>{name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        )) : <p className="pg-muted">No icons match that search.</p>}
       </Demo>
     );
   },

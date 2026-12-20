@@ -24,6 +24,7 @@ export default defineConfig({
     'mermaid',
     '@mermaid-js/layout-elk',
     'elkjs',
+    'lucide-react',
     /^highlight\.js(\/.*)?$/,
   ],
 });

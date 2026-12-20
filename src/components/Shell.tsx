@@ -27,7 +27,7 @@ export function ShellBar({
   return (
     <header className="tsui-shellbar">
       <div className="tsui-shellbar-brand">
-        {logo ?? <Icon name="apps" />}
+        {logo ?? <Icon name="grip" />}
         <strong>{title}</strong>
       </div>
       {search ? <div className="tsui-shellbar-search">{search}</div> : <span className="tsui-shellbar-spacer" />}
@@ -57,7 +57,7 @@ export function ProductSwitch({
   items: Array<{ id: string; title: string; subtitle?: string; onClick?: () => void }>;
 }) {
   return (
-    <Popover anchor={<IconButton label="Products" icon={<Icon name="grid" />} />}>
+    <Popover anchor={<IconButton label="Products" icon={<Icon name="grid-3-x-3" />} />}>
       <div className="tsui-product-switch">
         {items.map((item) => (
           <button key={item.id} type="button" onClick={item.onClick}>

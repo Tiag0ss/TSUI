@@ -43,7 +43,7 @@ export function SpeedDial({
       ) : null}
       <Fab
         label={label}
-        icon={open ? <Icon name="close" size={18} /> : (icon ?? <Icon name="plus" size={20} />)}
+        icon={open ? <Icon name="x" size={18} /> : (icon ?? <Icon name="plus" size={20} />)}
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       />

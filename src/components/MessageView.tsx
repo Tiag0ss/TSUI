@@ -13,9 +13,9 @@ export type MessageViewItem = {
 };
 
 const TYPE_ICON = {
-  error: 'error',
-  warning: 'warning',
-  success: 'success',
+  error: 'circle-x',
+  warning: 'triangle-exclamation-point',
+  success: 'circle-check',
   info: 'info',
 } as const;
 

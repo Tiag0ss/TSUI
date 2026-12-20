@@ -1,112 +1,40 @@
-export const ICON_PATHS = {
-  search: 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm10 16-4.2-4.2',
-  close: 'M6 6l12 12M18 6 6 18',
-  check: 'M5 12.5 9.5 17 19 7',
-  plus: 'M12 5v14M5 12h14',
-  minus: 'M5 12h14',
-  menu: 'M4 7h16M4 12h16M4 17h16',
-  more: 'M6 12h.01M12 12h.01M18 12h.01',
-  'chevron-left': 'M15 6 9 12l6 6',
-  'chevron-right': 'M9 6l6 6-6 6',
-  'chevron-down': 'M6 9l6 6 6-6',
-  'chevron-up': 'M6 15l6-6 6 6',
-  user: 'M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-7 8a7 7 0 0 1 14 0',
-  settings: 'M12 9.5A2.5 2.5 0 1 0 12 14.5 2.5 2.5 0 0 0 12 9.5ZM4 12h2m12 0h2M12 4v2m0 12v2M6.3 6.3l1.4 1.4m8.6 8.6 1.4 1.4m0-11.4-1.4 1.4M7.7 16.3 6.3 17.7',
-  bell: 'M6 16h12l-1.2-2.2A6 6 0 0 1 16 10V9a4 4 0 1 0-8 0v1a6 6 0 0 1-.8 3.8L6 16Zm4 3a2 2 0 0 0 4 0',
-  home: 'M4 11.5 12 5l8 6.5V20H4z',
-  folder: 'M3 7h6l2 2h10v10H3z',
-  file: 'M7 3h7l5 5v13H7zM14 3v5h5',
-  image: 'M4 6h16v12H4zM8 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM4 16l4.5-4.5 3 3L16 10l4 6',
-  calendar: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4',
-  clock: 'M12 7v5l3 2M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z',
-  upload: 'M12 16V5m0 0 4 4m-4-4-4 4M5 19h14',
-  download: 'M12 5v11m0 0 4-4m-4 4-4-4M5 19h14',
-  edit: 'M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5Z',
-  trash: 'M5 7h14M9 7V5h6v2M8 7v12h8V7',
-  filter: 'M4 6h16l-6 7v5l-4 2v-7z',
-  sort: 'M8 6v12M8 6 5 9M8 6l3 3M16 18V6m0 12 3-3m-3 3-3-3',
-  copy: 'M8 8h11v11H8zM5 16V5h11',
-  link: 'M9 12a4 4 0 0 1 0-6l2-2a4 4 0 0 1 6 6l-1 1M15 12a4 4 0 0 1 0 6l-2 2a4 4 0 1 1-6-6l1-1',
-  star: 'm12 4 2.2 4.6 5 .7-3.6 3.5.9 5.1L12 15.8 7.5 18l.9-5.1L4.8 9.3l5-.7z',
-  warning: 'M12 4 3 20h18L12 4Zm0 6v5m0 3h.01',
-  info: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 7v5m0-8h.01',
-  success: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-3 8 2 2 4-4',
-  error: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-3 5 6 6m0-6-6 6',
-  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
-  'eye-off': 'M3 3l18 18M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-4.4M9.9 5.2A10.8 10.8 0 0 1 12 5c6 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.8M6.1 6.1C3.8 7.8 2 12 2 12s4 7 10 7a10.4 10.4 0 0 0 4.2-.9',
-  lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
-  refresh: 'M4 12a8 8 0 0 1 13.5-5.8L20 8M20 4v4h-4M20 12a8 8 0 0 1-13.5 5.8L4 16m0 4v-4h4',
-  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
-  list: 'M8 7h12M8 12h12M8 17h12M4 7h.01M4 12h.01M4 17h.01',
-  expand: 'M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4',
-  collapse: 'M9 4v5H4M15 4v5h5M4 15h5v5M20 15h-5v5',
-  pin: 'M12 17v5M8 4h8l-1 6 3 3H6l3-3z',
-  apps: 'M5 5h4v4H5zM15 5h4v4h-4zM5 15h4v4H5zM15 15h4v4h-4z',
-  barcode: 'M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12',
-  palette: 'M12 4a8 8 0 1 0 0 16h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h4a4 4 0 0 0 0-8h-4Z',
-  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
-  send: 'M4 12 20 4l-4 16-4-6-8-2Z',
-  phone: 'M7 3h3l1 5-2 1a12 12 0 0 0 6 6l1-2 5 1v3a2 2 0 0 1-2 2A16 16 0 0 1 5 5a2 2 0 0 1 2-2Z',
-  share: 'M8 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm8-5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm0 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM9.7 10.7l4.6-2.4M9.7 13.3l4.6 2.4',
-  print: 'M7 8V4h10v4M7 16H5a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v5a1 1 0 0 1-1 1h-2M7 13h10v7H7z',
-  save: 'M5 4h11l3 3v13H5zM8 4v6h8M8 20v-6h8v6',
-  help: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 12h.01M9.5 9.2A2.5 2.5 0 0 1 12 7a2.4 2.4 0 0 1 2.4 2.3c0 1.6-2.4 1.8-2.4 3.2',
-  logout: 'M10 5H6v14h4M10 12h10m0 0-3-3m3 3-3 3',
-  login: 'M14 5h4v14h-4M4 12h10m0 0-3-3m3 3-3 3',
-  'arrow-left': 'M19 12H5m0 0 6-6m-6 6 6 6',
-  'arrow-right': 'M5 12h14m0 0-6-6m6 6-6 6',
-  'arrow-up': 'M12 19V5m0 0-6 6m6-6 6 6',
-  'arrow-down': 'M12 5v14m0 0-6-6m6 6 6-6',
-  play: 'M8 5.5v13l11-6.5z',
-  pause: 'M8 5h3v14H8zM13 5h3v14h-3z',
-  camera: 'M4 8h3l2-2h6l2 2h3v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
-  mic: 'M12 4a3 3 0 0 1 3 3v5a3 3 0 1 1-6 0V7a3 3 0 0 1 3-3ZM6 12a6 6 0 0 0 12 0M12 18v3',
-  globe: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16ZM4 12h16M12 4c2.5 2.4 3.8 5.2 3.8 8S14.5 17.6 12 20C9.5 17.6 8.2 14.8 8.2 12S9.5 6.4 12 4Z',
-  map: 'M4 6.5 9 4.5l6 2 5-2v13l-5 2-6-2-5 2zM9 4.5v13M15 6.5v13',
-  tag: 'M3 12V4h8l10 10-8 8zM8 8h.01',
-  bookmark: 'M7 4h10v16l-5-3-5 3z',
-  heart: 'M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20Z',
-  'thumbs-up': 'M8 11v9H5v-9h3Zm0 0 3-7a2 2 0 0 1 2 2v3h5.2a2 2 0 0 1 2 2.3l-1 6A2 2 0 0 1 17.2 20H8',
-  code: 'm8 8-4 4 4 4M16 8l4 4-4 4M13 6l-2 12',
-  table: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14M16 5v14',
-  chart: 'M4 19h16M7 16V10M12 16V6M17 16v-7',
-  inbox: 'M4 13h4l2 3h4l2-3h4v6H4zM4 13 7 5h10l3 8',
-  archive: 'M4 7h16v3H4zM6 10v9h12v-9M10 14h4',
-  flag: 'M6 4v16M6 5h11l-2 3.5L17 12H6',
-  unlock: 'M8 11V8a4 4 0 0 1 7.5-2M6 11h12v9H6z',
-  wifi: 'M4.5 9.5a11 11 0 0 1 15 0M7.5 12.5a7 7 0 0 1 9 0M10.5 15.5a3 3 0 0 1 3 0M12 19h.01',
-  sun: 'M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4m0-12.8-1.4 1.4m-10 10-1.4 1.4',
-  moon: 'M16 13a6 6 0 0 1-7-7 7 7 0 1 0 7 7Z',
-  cloud: 'M7 18h10a4 4 0 0 0 0-8 5.5 5.5 0 0 0-10.6-1.5A3.5 3.5 0 0 0 7 18Z',
-  bolt: 'M13 3 5 14h7l-1 7 8-11h-7z',
-  shield: 'M12 3 5 6v6c0 4.2 2.8 7.4 7 8.5 4.2-1.1 7-4.3 7-8.5V6z',
-  key: 'M15 8a4 4 0 1 1-1.2 2.8L4 20v-3h3v-3h3l2.2-2.2A4 4 0 0 1 15 8Zm1.5 1.5h.01',
-  paperclip: 'M8 12.5 14.5 6a3 3 0 0 1 4.2 4.2L10 19a4.5 4.5 0 0 1-6.4-6.4L13 3.2',
-  history: 'M4 12a8 8 0 1 0 2.3-5.6M4 5v4h4M12 8v5l3 2',
-  undo: 'M8 8H4V4M4 8a8 8 0 1 1-1 6',
-  redo: 'M16 8h4V4M20 8a8 8 0 1 0 1 6',
-  'zoom-in': 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm10 16-4.2-4.2M11 8v6M8 11h6',
-  'zoom-out': 'M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm10 16-4.2-4.2M8 11h6',
-  layers: 'M12 4 3 9l9 5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5',
-  box: 'M3 8 12 3l9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
-  building: 'M5 20V6l7-3 7 3v14M9 9h.01M12 9h.01M15 9h.01M9 13h.01M12 13h.01M15 13h.01M10 20v-4h4v4',
-  briefcase: 'M4 9h16v10H4zM9 9V6h6v3M4 13h16',
-  book: 'M5 5h6a3 3 0 0 1 3 3v11H8a3 3 0 0 0-3 3zM19 5h-6a3 3 0 0 0-3 3v11h6a3 3 0 0 1 3 3z',
-  cart: 'M4 5h2l2 11h10l2-8H7M10 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm8 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z',
-  'credit-card': 'M3 7h18v10H3zM3 11h18M7 15h4',
-  calculator: 'M6 4h12v16H6zM8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0',
-  users: 'M9 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3Zm8 1a2.5 2.5 0 1 0-2.5-2.5A2.5 2.5 0 0 0 17 12ZM3.5 19a5.5 5.5 0 0 1 11 0M14 19a4.5 4.5 0 0 1 6.5-4',
-  'external-link': 'M10 5H5v14h14v-5M13 5h6v6M19 5l-9 9',
-  'more-vertical': 'M12 6h.01M12 12h.01M12 18h.01',
-  columns: 'M4 5h16v14H4zM12 5v14',
-  'panel-left': 'M4 5h16v14H4zM9 5v14',
-  comment: 'M5 6h14v9H9l-4 4z',
-  at: 'M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 0v1.5A2.5 2.5 0 0 0 14.5 16H16M20 12a8 8 0 1 1-3-6.2',
-  hash: 'M9 4 7 20M17 4l-2 16M5 9h15M4 15h15',
-  smile: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16ZM9 10h.01M15 10h.01M8.5 14a4.5 4.5 0 0 0 7 0',
-  target: 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm0 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 3.2a.8.8 0 1 1 0 1.6.8.8 0 0 1 0-1.6Z',
-} as const;
+import { icons, type LucideIcon } from 'lucide-react';
+import { ICON_NAMES, type IconName } from './names.generated';
 
-export type IconName = keyof typeof ICON_PATHS;
+export { ICON_NAMES, type IconName };
 
-export const ICON_NAMES = Object.keys(ICON_PATHS) as IconName[];
+function toKebab(name: string): string {
+  return name
+    .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1-$2')
+    .replace(/([a-zA-Z])([0-9])/g, '$1-$2')
+    .replace(/([0-9])([a-zA-Z])/g, '$1-$2')
+    .toLowerCase();
+}
+
+function buildIcons(): Record<IconName, LucideIcon> {
+  const registry = {} as Record<string, LucideIcon>;
+
+  for (const [pascal, Glyph] of Object.entries(icons)) {
+    registry[toKebab(pascal)] = Glyph;
+  }
+
+  for (const name of ICON_NAMES) {
+    if (!registry[name]) throw new Error(`Missing Lucide icon "${name}".`);
+  }
+
+  return registry as Record<IconName, LucideIcon>;
+}
+
+export const ICONS = buildIcons();
+
+export const ICON_GROUPS = ICON_NAMES.reduce<Array<{ id: string; title: string; names: IconName[] }>>((groups, name) => {
+  const id = name[0] ?? '#';
+  const current = groups[groups.length - 1];
+  if (!current || current.id !== id) {
+    groups.push({ id, title: id.toUpperCase(), names: [name] });
+    return groups;
+  }
+  current.names.push(name);
+  return groups;
+}, []);

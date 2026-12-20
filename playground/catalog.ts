@@ -17,12 +17,15 @@ export type DocEntry = {
   usage?: string;
   props?: DocProp[];
   notes?: string[];
+  keywords?: string[];
   index?: boolean;
+  hidden?: boolean;
 };
 
 export const DOC_GROUPS = [
   'Getting started',
   'Theme',
+  'Icons',
   'Inputs',
   'Data display',
   'Feedback',
@@ -105,6 +108,19 @@ export function App() {
     ],
     notes: ['Preferences persist in localStorage: themeMode, themePalette, colorVisionMode.'],
   },
+  {
+    id: 'icons',
+    title: 'Icons',
+    group: 'Icons',
+    summary: 'Searchable list of the full Lucide icon set, grouped by letter.',
+    importPath: '@tiag0ss/tsui',
+    importNames: ['ICON_NAMES', 'ICON_GROUPS', 'Icon'],
+    usage: `{ICON_NAMES.map((name) => (
+  <Icon key={name} name={name} />
+))}`,
+    keywords: ['lucide', 'icons', 'gallery', 'search', 'glyph'],
+    notes: ['The Icon component page documents props and a short usage example.', 'Click a tile to copy the Lucide icon name.', 'ICON_NAMES lists every canonical Lucide name.'],
+  },
 
   {
     id: 'inputs',
@@ -142,7 +158,7 @@ export function App() {
     importPath: '@tiag0ss/tsui',
     importNames: ['IconButton'],
     usage: `<IconButton label="Search" icon={<Icon name="search" />} />
-<IconButton label="Close" icon={<Icon name="close" />} />`,
+<IconButton label="Close" icon={<Icon name="x" />} />`,
     props: [
       { name: 'label', type: 'string', description: 'Accessible name, also used as title.' },
       { name: 'icon', type: 'ReactNode', description: 'Icon content. Prefer Icon over text glyphs.' },
@@ -512,23 +528,18 @@ export function App() {
     id: 'date-picker',
     title: 'Date picker',
     group: 'Inputs',
-    summary: 'Calendar, date, date-time, and date range pickers, plus analog and digital clocks. Dates are ISO strings and times are HH:MM.',
+    summary: 'Date field with a calendar popover. Dates are ISO strings.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Calendar', 'DatePicker', 'DateTimePicker', 'DateRangePicker', 'TimeClock', 'DigitalClock', 'DateField', 'TimeField'],
-    usage: `<Calendar value={date} onChange={setDate} />
-<DatePicker value={date} onChange={setDate} />
-<DateField value={date} onChange={setDate} />
-<TimeField value={time} onChange={setTime} />
-<DateTimePicker date={date} time={time} onChange={setDateTime} />
-<DateRangePicker start={range.start} end={range.end} onChange={setRange} />
-<TimeClock value={time} onChange={setTime} />
-<DigitalClock value={time} onChange={setTime} />`,
+    importNames: ['DatePicker'],
+    usage: `<DatePicker value={date} onChange={setDate} />`,
     props: [
       { name: 'value', type: 'string', description: 'ISO date, for example 2026-12-19.' },
       { name: 'onChange', type: '(value: string) => void', description: 'Called with the next ISO date.' },
       { name: 'min', type: 'string', description: 'Earliest selectable date.' },
       { name: 'max', type: 'string', description: 'Latest selectable date.' },
+      { name: 'placeholder', type: 'string', defaultValue: "'Select date'", description: 'Empty field hint.' },
     ],
+    notes: ['Calendar, Date field, Date time picker, Date range picker, Time clock, and Digital clock each have their own page.'],
   },
   {
     id: 'inline-fields',
@@ -571,38 +582,32 @@ export function App() {
     id: 'badge',
     title: 'Badge',
     group: 'Data display',
-    summary: 'Small status label. SegmentedTagBadge splits names such as product/ui.',
+    summary: 'Small status label.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Badge', 'SegmentedTagBadge', 'CountBadge'],
+    importNames: ['Badge'],
     usage: `<Badge>Default</Badge>
-<Badge color="#0d9488">Accent</Badge>
-<SegmentedTagBadge name="product/ui" />
-<CountBadge count={4}>
-  <Button variant="secondary">Inbox</Button>
-</CountBadge>`,
+<Badge color="#0d9488">Accent</Badge>`,
     props: [
       { name: 'color', type: 'string', description: 'Optional badge color.' },
-      { name: 'count', type: 'number', description: 'CountBadge value.' },
+      { name: 'children', type: 'ReactNode', description: 'Badge text.' },
     ],
+    notes: ['Count badge and Segmented tag badge have their own pages.'],
   },
   {
     id: 'avatar',
     title: 'Avatar',
     group: 'Data display',
-    summary: 'Initials avatar. UserAvatar derives a stable hue from a user id. AvatarBadge adds status or a count.',
+    summary: 'Initials avatar, with an optional image.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Avatar', 'UserAvatar', 'AvatarBadge'],
+    importNames: ['Avatar'],
     usage: `<Avatar name="Ada Lovelace" />
-<UserAvatar userId="ada" name="Ada Lovelace" />
-<UserAvatar userId="grace" name="Grace Hopper" size="lg" />
-<AvatarBadge status="online"><Avatar name="Ada Lovelace" /></AvatarBadge>
-<AvatarBadge count={3}><Avatar name="Alan Turing" /></AvatarBadge>`,
+<Avatar name="Grace Hopper" size="lg" />`,
     props: [
       { name: 'name', type: 'string', description: 'Display name used for initials.' },
       { name: 'src', type: 'string', description: 'Optional image URL.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", description: 'Avatar size.' },
-      { name: 'userId', type: 'string', description: 'UserAvatar seed for the background hue.' },
     ],
+    notes: ['User avatar, Avatar badge, and Avatar group have their own pages.'],
   },
   {
     id: 'list',
@@ -825,16 +830,16 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     group: 'Feedback',
     summary: 'Placeholder shapes while content loads.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Skeleton', 'PageLoadingSkeleton'],
+    importNames: ['Skeleton'],
     usage: `<Skeleton variant="circular" width={40} height={40} />
 <Skeleton variant="text" width="40%" />
-<Skeleton variant="rect" width={120} height={48} />
-<PageLoadingSkeleton />`,
+<Skeleton variant="rect" width={120} height={48} />`,
     props: [
       { name: 'variant', type: "'text' | 'circular' | 'rect'", description: 'Placeholder shape.' },
       { name: 'width', type: 'number | string', description: 'Width.' },
       { name: 'height', type: 'number | string', description: 'Height.' },
     ],
+    notes: ['Page loading skeleton has its own page.'],
   },
   {
     id: 'empty-state',
@@ -952,9 +957,9 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'tabs',
     title: 'Tabs',
     group: 'Navigation',
-    summary: 'Tab list with matching TabPanel content. PageTabs is the page-level variant.',
+    summary: 'Tab list with matching TabPanel content.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Tabs', 'TabPanel', 'PageTabs'],
+    importNames: ['Tabs', 'TabPanel'],
     usage: `<Tabs
   value={tab}
   onChange={setTab}
@@ -970,6 +975,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
       { name: 'tabs', type: 'Array<{ id, label }>', description: 'Tab definitions.' },
       { name: 'onChange', type: '(id: string) => void', description: 'Called with the next tab id.' },
     ],
+    notes: ['Page tabs has its own page.'],
   },
   {
     id: 'bottom-navigation',
@@ -1071,6 +1077,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'layout-primitives',
     title: 'Layout primitives',
     group: 'Layout',
+    hidden: true,
     summary: 'Box, Stack, Container, Grid, GridItem, Masonry, Paper, and Divider.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Box', 'Stack', 'Container', 'Grid', 'GridItem', 'Masonry', 'Paper', 'Divider'],
@@ -1101,6 +1108,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'page-chrome',
     title: 'Page chrome',
     group: 'Layout',
+    hidden: true,
     summary: 'Sticky page actions, collapsible filters, and a loading skeleton for page shells.',
     importPath: '@tiag0ss/tsui',
     importNames: ['PageStickyChrome', 'PageStickyActions', 'CollapsibleFilterPanel', 'PageLoadingSkeleton'],
@@ -1295,15 +1303,16 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'lightbox',
     title: 'Lightbox',
     group: 'Overlays',
-    summary: 'Full-screen image or Mermaid preview.',
+    summary: 'Full-screen image preview.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['ImageLightbox', 'MermaidLightbox'],
+    importNames: ['ImageLightbox'],
     usage: `<Button onClick={() => setSrc('https://picsum.photos/id/1015/1200/800')}>Open image</Button>
 <ImageLightbox src={src} alt="River" onClose={() => setSrc(null)} />`,
     props: [
       { name: 'src', type: 'string | null', description: 'Image URL. Null keeps the lightbox closed.' },
       { name: 'onClose', type: '() => void', description: 'Called on close or Escape.' },
     ],
+    notes: ['Mermaid lightbox has its own page.'],
   },
 
   {
@@ -1531,6 +1540,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'charts',
     title: 'Charts',
     group: 'Data display',
+    hidden: true,
     summary: 'Bar, line, area, scatter, pie, radar, heatmap, and gauge charts with axes, legend, and wheel zoom.',
     importPath: '@tiag0ss/tsui',
     importNames: ['BarChart', 'LineChart', 'AreaChart', 'ScatterChart', 'PieChart', 'RadarChart', 'HeatmapChart', 'GaugeChart'],
@@ -1570,15 +1580,15 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
   },
 
   { id: 'color-picker', title: 'Color picker', group: 'Inputs', summary: 'Saturation panel, hue slider, hex, and RGB fields.', importPath: '@tiag0ss/tsui', importNames: ['ColorPicker'], usage: `<ColorPicker value={color} onChange={setColor} />`, props: [{ name: 'value', type: 'string', description: 'Hex color.' }, { name: 'onChange', type: '(color: string) => void', description: 'Called with the next hex color.' }] },
-  { id: 'color-palette', title: 'Color palette', group: 'Inputs', summary: 'Swatch grid with a selected check and optional popover trigger.', importPath: '@tiag0ss/tsui', importNames: ['ColorPalette', 'ColorPalettePopover'], usage: `<ColorPalette value={color} onChange={setColor} />\n<ColorPalettePopover value={color} onChange={setColor} />`, props: [{ name: 'colors', type: 'string[]', description: 'Hex swatches. Defaults to the library palette.' }, { name: 'value', type: 'string', description: 'Selected hex color.' }] },
-  { id: 'file-uploader', title: 'File uploader', group: 'Inputs', summary: 'Drag-and-drop file picker. Pair it with Upload collection to show the queue.', importPath: '@tiag0ss/tsui', importNames: ['FileUploader', 'UploadCollection'], usage: `<FileUploader\n  multiple\n  onFiles={(next) => setFiles((current) => [\n    ...current,\n    ...next.map((file) => ({ id: \`\${file.name}-\${file.size}\`, name: file.name, size: file.size, status: 'done' })),\n  ])}\n/>\n<UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />`, props: [{ name: 'onFiles', type: '(files: File[]) => void', description: 'Called with the chosen files.' }, { name: 'accept', type: 'string', description: 'Native accept filter.' }, { name: 'multiple', type: 'boolean', description: 'Allows several files.' }, { name: 'disabled', type: 'boolean', description: 'Disables picking and dropping.' }, { name: 'label', type: 'string', description: 'Button label.' }, { name: 'dropLabel', type: 'string', description: 'Drop-area copy.' }] },
-  { id: 'multi-input', title: 'Multi input', group: 'Inputs', summary: 'Token input with optional suggestions. Tokenizer is the same control without suggestions.', importPath: '@tiag0ss/tsui', importNames: ['MultiInput', 'Tokenizer'], usage: `<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n// initial tokens: Ada`, props: [{ name: 'tokens', type: 'string[]', description: 'Current tokens.' }, { name: 'onTokensChange', type: '(tokens: string[]) => void', description: 'Called with the next token list.' }, { name: 'suggestions', type: 'string[]', description: 'Optional autocomplete values. Omit them for Tokenizer behaviour.' }, { name: 'placeholder', type: 'string', description: 'Empty-field hint.' }, { name: 'disabled', type: 'boolean', description: 'Disables adding and removing tokens.' }], notes: ['Tokenizer is Multi input without suggestions. Use Tokenizer when you only need free-text chips.'] },
+  { id: 'color-palette', title: 'Color palette', group: 'Inputs', summary: 'Swatch grid with a selected check.', importPath: '@tiag0ss/tsui', importNames: ['ColorPalette'], usage: `<ColorPalette value={color} onChange={setColor} />`, props: [{ name: 'colors', type: 'string[]', description: 'Hex swatches. Defaults to the library palette.' }, { name: 'value', type: 'string', description: 'Selected hex color.' }, { name: 'onChange', type: '(color: string) => void', description: 'Called with the next hex color.' }], notes: ['Color palette popover has its own page.'] },
+  { id: 'file-uploader', title: 'File uploader', group: 'Inputs', summary: 'Drag-and-drop file picker. Pair it with Upload collection to show the queue.', importPath: '@tiag0ss/tsui', importNames: ['FileUploader'], usage: `<FileUploader\n  multiple\n  onFiles={(files) => console.log(files)}\n/>`, props: [{ name: 'onFiles', type: '(files: File[]) => void', description: 'Called with the chosen files.' }, { name: 'accept', type: 'string', description: 'Native accept filter.' }, { name: 'multiple', type: 'boolean', description: 'Allows several files.' }, { name: 'disabled', type: 'boolean', description: 'Disables picking and dropping.' }, { name: 'label', type: 'string', description: 'Button label.' }, { name: 'dropLabel', type: 'string', description: 'Drop-area copy.' }], notes: ['Upload collection has its own page and lists the chosen files.'] },
+  { id: 'multi-input', title: 'Multi input', group: 'Inputs', summary: 'Token input with optional suggestions.', importPath: '@tiag0ss/tsui', importNames: ['MultiInput'], usage: `<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n// initial tokens: Ada`, props: [{ name: 'tokens', type: 'string[]', description: 'Current tokens.' }, { name: 'onTokensChange', type: '(tokens: string[]) => void', description: 'Called with the next token list.' }, { name: 'suggestions', type: 'string[]', description: 'Optional autocomplete values.' }, { name: 'placeholder', type: 'string', description: 'Empty-field hint.' }, { name: 'disabled', type: 'boolean', description: 'Disables adding and removing tokens.' }], notes: ['Tokenizer is the same control without suggestions and has its own page.'] },
   { id: 'search', title: 'Search', group: 'Inputs', summary: 'Search field with scopes, suggestions, and show more.', importPath: '@tiag0ss/tsui', importNames: ['Search'], usage: `<Search\n  value={query}\n  onChange={setQuery}\n  scope={scope}\n  onScopeChange={setScope}\n  scopes={[{ id: 'all', label: 'All' }, { id: 'people', label: 'People' }]}\n  suggestions={[\n    { id: '1', title: 'Ada Lovelace', description: 'Owner' },\n    { id: '2', title: 'Alan Turing', description: 'Editor' },\n    { id: '3', title: 'Grace Hopper', description: 'Reviewer' },\n    { id: '4', title: 'Linus Torvalds', description: 'Viewer' },\n    { id: '5', title: 'Margaret Hamilton', description: 'Owner' },\n    { id: '6', title: 'Katherine Johnson', description: 'Editor' },\n  ]}\n/>` },
   { id: 'range-slider', title: 'Range slider', group: 'Inputs', summary: 'Two-thumb slider for a numeric interval.', importPath: '@tiag0ss/tsui', importNames: ['RangeSlider'], usage: `<RangeSlider label="Score" value={range} onChange={setRange} min={0} max={100} />\n<RangeSlider label="Price" value={price} onChange={setPrice} min={10} max={80} step={5} />`, props: [{ name: 'value', type: '[number, number]', description: 'Start and end of the selected interval.' }, { name: 'onChange', type: '(value: [number, number]) => void', description: 'Called with the next interval.' }, { name: 'min', type: 'number', defaultValue: '0', description: 'Lowest selectable value.' }, { name: 'max', type: 'number', defaultValue: '100', description: 'Highest selectable value.' }, { name: 'step', type: 'number', defaultValue: '1', description: 'Increment between values.' }, { name: 'label', type: 'string', description: 'Visible field label.' }, { name: 'disabled', type: 'boolean', description: 'Disables both thumbs.' }] },
   { id: 'dynamic-date-range', title: 'Dynamic date range', group: 'Inputs', summary: 'Relative ranges such as Today or Last 7 days, plus a custom interval.', importPath: '@tiag0ss/tsui', importNames: ['DynamicDateRange'], usage: `<DynamicDateRange value={range} onChange={setRange} />` },
   { id: 'form-layout', title: 'Form', group: 'Layout', summary: 'Form grid with groups and labelled items.', importPath: '@tiag0ss/tsui', importNames: ['Form', 'FormGroup', 'FormItem'], usage: `<Form columns={2}>\n  <FormGroup title="Identity">\n    <FormItem label="Name" required>\n      <TextBox defaultValue="Ada" />\n    </FormItem>\n    <FormItem label="Role">\n      <TextBox defaultValue="Owner" />\n    </FormItem>\n  </FormGroup>\n</Form>` },
 
-  { id: 'icon', title: 'Icon', group: 'Data display', summary: 'Built-in stroke icon set.', importPath: '@tiag0ss/tsui', importNames: ['Icon', 'ICON_NAMES'], usage: `{ICON_NAMES.map((name) => (\n  <Icon key={name} name={name} />\n))}`, props: [{ name: 'name', type: 'IconName', description: 'Icon from ICON_NAMES.' }, { name: 'size', type: 'number', defaultValue: '16', description: 'Width and height in pixels.' }, { name: 'title', type: 'string', description: 'Accessible name. Omit for decorative icons.' }, { name: 'className', type: 'string', description: 'Extra class on the SVG.' }] },
+  { id: 'icon', title: 'Icon', group: 'Data display', summary: 'Lucide stroke icon. Pass a name from ICON_NAMES.', importPath: '@tiag0ss/tsui', importNames: ['Icon'], usage: `<Icon name="search" />\n<Icon name="settings" size={20} />\n<Icon name="pizza" size={20} />\n<Icon name="triangle-exclamation-point" title="Warning" />`, props: [{ name: 'name', type: 'IconName', description: 'Lucide icon name from ICON_NAMES.' }, { name: 'size', type: 'number', defaultValue: '16', description: 'Width and height in pixels.' }, { name: 'title', type: 'string', description: 'Accessible name. Omit for decorative icons.' }, { name: 'className', type: 'string', description: 'Extra class on the SVG.' }], notes: ['Icons come from Lucide. The full list lives on the Icons page, next to Theme.'] },
   { id: 'avatar-group', title: 'Avatar group', group: 'Data display', summary: 'Overlapping avatars with an overflow count.', importPath: '@tiag0ss/tsui', importNames: ['AvatarGroup'], usage: `<AvatarGroup items={[{ name: 'Ada' }, { name: 'Alan' }, { name: 'Grace' }, { name: 'Linus' }, { name: 'Margaret' }]} />` },
   { id: 'calendar-legend', title: 'Calendar legend', group: 'Inputs', summary: 'Legend of date types for Calendar.', importPath: '@tiag0ss/tsui', importNames: ['Calendar', 'CalendarLegend'], usage: `<Calendar value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>` },
   { id: 'carousel', title: 'Carousel', group: 'Data display', summary: 'Paged slides with previous, next, and dots.', importPath: '@tiag0ss/tsui', importNames: ['Carousel'], usage: `<Carousel>\n  <div>First slide</div>\n  <div>Second slide</div>\n  <div>Third slide</div>\n</Carousel>` },
@@ -1593,7 +1603,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
 
   { id: 'message-view', title: 'Message view', group: 'Feedback', summary: 'Grouped validation messages with a details dialog.', importPath: '@tiag0ss/tsui', importNames: ['MessageView', 'MessageViewButton'], usage: `<MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />\n{open ? (\n  <MessageView\n    items={[\n      { id: '1', title: 'Name is required', type: 'error', group: 'Form', details: 'Enter a name before saving.' },\n      { id: '2', title: 'Draft is unsaved', type: 'warning', group: 'Form' },\n    ]}\n  />\n) : null}`, props: [{ name: 'items', type: 'MessageViewItem[]', description: 'Messages with id, title, and optional subtitle, type, group, and details.' }, { name: 'emptyLabel', type: 'string', defaultValue: "'No messages'", description: 'Copy shown when items is empty.' }, { name: 'count', type: 'number', description: 'MessageViewButton count.' }, { name: 'onClick', type: '() => void', description: 'MessageViewButton click handler, usually toggling the list.' }], notes: ['Click a message to open its details. Message view button toggles the list.'] },
   { id: 'message-box', title: 'Message box', group: 'Overlays', summary: 'Typed confirm or alert dialog, including the imperative showMessageBox helper.', importPath: '@tiag0ss/tsui', importNames: ['MessageBox', 'showMessageBox'], usage: `<MessageBox\n  open={open}\n  type="confirm"\n  title="Delete board?"\n  message="Cards stay in the archive for 30 days."\n  confirmLabel="Delete"\n  onAction={onAction}\n/>\nconst action = await showMessageBox({\n  type: 'warning',\n  title: 'Unsaved changes',\n  message: 'Leave this page without saving?',\n});`, props: [{ name: 'type', type: "'confirm' | 'information' | 'warning' | 'error' | 'success'", description: 'Dialog tone and button set.' }, { name: 'title', type: 'string', description: 'Dialog title.' }, { name: 'message', type: 'ReactNode', description: 'Dialog body.' }] },
-  { id: 'time-clock', title: 'Time clock', group: 'Inputs', summary: 'Analog time clock and digital hour/minute columns. TimeClock defaults to 12-hour with AM/PM; set hour12={false} for 24-hour.', importPath: '@tiag0ss/tsui', importNames: ['TimeClock', 'DigitalClock'], usage: `<TimeClock value={time} onChange={setTime} hour12={false} />\n<TimeClock value={time} onChange={setTime} hour12 />\n<DigitalClock value={time} onChange={setTime} />`, props: [{ name: 'value', type: 'string', description: 'Time as HH:MM.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called with the next time.' }, { name: 'hour12', type: 'boolean', defaultValue: 'true', description: 'Shows AM/PM. Set false for a 24-hour face.' }, { name: 'min', type: 'string', description: 'Earliest allowed HH:MM.' }, { name: 'max', type: 'string', description: 'Latest allowed HH:MM.' }, { name: 'minuteStep', type: 'number', defaultValue: '5', description: 'DigitalClock minute increment.' }], notes: ['Digital clock already uses 00–23. Time field also uses 24-hour HH:MM.'] },
+  { id: 'time-clock', title: 'Time clock', group: 'Inputs', summary: 'Analog time clock. Defaults to 12-hour with AM/PM; set hour12={false} for 24-hour.', importPath: '@tiag0ss/tsui', importNames: ['TimeClock'], usage: `<TimeClock value={time} onChange={setTime} hour12={false} />\n<TimeClock value={time} onChange={setTime} hour12 />`, props: [{ name: 'value', type: 'string', description: 'Time as HH:MM.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called with the next time.' }, { name: 'hour12', type: 'boolean', defaultValue: 'true', description: 'Shows AM/PM. Set false for a 24-hour face.' }, { name: 'min', type: 'string', description: 'Earliest allowed HH:MM.' }, { name: 'max', type: 'string', description: 'Latest allowed HH:MM.' }], notes: ['Digital clock has its own page and uses 00–23. Time field also uses 24-hour HH:MM.'] },
   { id: 'time-range', title: 'Time range', group: 'Inputs', summary: 'Start and end time with optional clock pickers.', importPath: '@tiag0ss/tsui', importNames: ['TimeRangePicker'], usage: `<TimeRangePicker start={start} end={end} onChange={setRange} />` },
   { id: 'date-time-range', title: 'Date time range', group: 'Inputs', summary: 'Compact range field with a dual-month calendar, presets, and start/end times.', importPath: '@tiag0ss/tsui', importNames: ['DateTimeRangePicker'], usage: `<DateTimeRangePicker startDate={startDate} startTime={startTime} endDate={endDate} endTime={endTime} onChange={setRange} />` },
   { id: 'context-menu', title: 'Context menu', group: 'Navigation', summary: 'Right-click menu with nested items.', importPath: '@tiag0ss/tsui', importNames: ['ContextMenu'], usage: `<ContextMenu\n  items={[\n    { id: 'copy', label: 'Copy', onClick: copy },\n    { id: 'share', label: 'Share', children: [{ id: 'link', label: 'Copy link', onClick: copyLink }] },\n  ]}\n>\n  <div>Right click this area</div>\n</ContextMenu>` },
@@ -1706,7 +1716,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
   { id: 'time-picker', title: 'Time picker', group: 'Inputs', summary: 'Time field that stores HH:MM.', importPath: '@tiag0ss/tsui', importNames: ['TimePicker'], usage: `<TimePicker value={time} onChange={setTime} />` },
   { id: 'date-time-picker', title: 'Date time picker', group: 'Inputs', summary: 'Date and time on one control.', importPath: '@tiag0ss/tsui', importNames: ['DateTimePicker'], usage: `<DateTimePicker date={date} time={time} onChange={setDateTime} />` },
   { id: 'date-range-picker', title: 'Date range picker', group: 'Inputs', summary: 'Compact range field with presets and a dual-month calendar.', importPath: '@tiag0ss/tsui', importNames: ['DateRangePicker'], usage: `<DateRangePicker start={range.start} end={range.end} onChange={setRange} />` },
-  { id: 'tokenizer', title: 'Tokenizer', group: 'Inputs', summary: 'Token input without suggestions. Multi input is the same control with suggestions.', importPath: '@tiag0ss/tsui', importNames: ['Tokenizer', 'MultiInput'], usage: `<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder="Add a name" />`, props: [{ name: 'tokens', type: 'string[]', description: 'Current tokens.' }, { name: 'onTokensChange', type: '(tokens: string[]) => void', description: 'Called with the next token list.' }, { name: 'placeholder', type: 'string', description: 'Empty-field hint.' }], notes: ['Tokenizer is Multi input without the suggestions list. Press Enter to add a token.'] },
+  { id: 'tokenizer', title: 'Tokenizer', group: 'Inputs', summary: 'Token input without suggestions. Multi input is the same control with suggestions.', importPath: '@tiag0ss/tsui', importNames: ['Tokenizer'], usage: `<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder="Add a name" />`, props: [{ name: 'tokens', type: 'string[]', description: 'Current tokens.' }, { name: 'onTokensChange', type: '(tokens: string[]) => void', description: 'Called with the next token list.' }, { name: 'placeholder', type: 'string', description: 'Empty-field hint.' }], notes: ['Tokenizer is Multi input without the suggestions list. Press Enter to add a token.'] },
   { id: 'digital-clock', title: 'Digital clock', group: 'Inputs', summary: 'Hour and minute columns for picking a time. Hours are 00–23.', importPath: '@tiag0ss/tsui', importNames: ['DigitalClock'], usage: `<DigitalClock value={time} onChange={setTime} />`, props: [{ name: 'value', type: 'string', description: 'Time as HH:MM.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called with the next time.' }, { name: 'minuteStep', type: 'number', defaultValue: '5', description: 'Minute increment.' }, { name: 'min', type: 'string', description: 'Earliest allowed HH:MM.' }, { name: 'max', type: 'string', description: 'Latest allowed HH:MM.' }] },
   { id: 'color-palette-popover', title: 'Color palette popover', group: 'Inputs', summary: 'Trigger that opens a color palette.', importPath: '@tiag0ss/tsui', importNames: ['ColorPalettePopover'], usage: `<ColorPalettePopover value={color} onChange={setColor} />` },
 
@@ -1787,20 +1797,20 @@ for (const entry of CATALOG) {
 
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((entry) => [entry.id, entry])) as Record<string, DocEntry>;
 
-const UNSORTED_GROUPS = new Set(['Getting started', 'Theme', 'Content']);
+const UNSORTED_GROUPS = new Set(['Getting started', 'Theme', 'Icons', 'Content']);
 
 function sortPages(items: DocEntry[]) {
   return [...items].sort((a, b) => a.title.localeCompare(b.title, 'en'));
 }
 
 export function pagesInGroup(group: string) {
-  const pages = CATALOG.filter((entry) => entry.group === group && !entry.index);
+  const pages = CATALOG.filter((entry) => entry.group === group && !entry.index && !entry.hidden);
   return UNSORTED_GROUPS.has(group) ? pages : sortPages(pages);
 }
 
 export function catalogGroups() {
   return DOC_GROUPS.map((group) => {
-    const items = CATALOG.filter((entry) => entry.group === group);
+    const items = CATALOG.filter((entry) => entry.group === group && !entry.hidden);
     if (UNSORTED_GROUPS.has(group)) return { group, items };
     const index = items.filter((entry) => entry.index);
     return { group, items: [...index, ...sortPages(items.filter((entry) => !entry.index))] };

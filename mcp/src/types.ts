@@ -15,7 +15,9 @@ export type DocEntry = {
   usage?: string;
   props?: DocProp[];
   notes?: string[];
+  keywords?: string[];
   index?: boolean;
+  hidden?: boolean;
 };
 
 export type CatalogFile = {

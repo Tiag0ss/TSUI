@@ -4,6 +4,7 @@
   "groups": [
     "Getting started",
     "Theme",
+    "Icons",
     "Inputs",
     "Data display",
     "Feedback",
@@ -88,6 +89,31 @@
       ]
     },
     {
+      "id": "icons",
+      "title": "Icons",
+      "group": "Icons",
+      "summary": "Searchable list of the full Lucide icon set, grouped by letter.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ICON_NAMES",
+        "ICON_GROUPS",
+        "Icon"
+      ],
+      "usage": "{ICON_NAMES.map((name) => (\n  <Icon key={name} name={name} />\n))}",
+      "keywords": [
+        "lucide",
+        "icons",
+        "gallery",
+        "search",
+        "glyph"
+      ],
+      "notes": [
+        "The Icon component page documents props and a short usage example.",
+        "Click a tile to copy the Lucide icon name.",
+        "ICON_NAMES lists every canonical Lucide name."
+      ]
+    },
+    {
       "id": "inputs",
       "title": "Inputs",
       "group": "Inputs",
@@ -149,7 +175,7 @@
       "importNames": [
         "IconButton"
       ],
-      "usage": "<IconButton label=\"Search\" icon={<Icon name=\"search\" />} />\n<IconButton label=\"Close\" icon={<Icon name=\"close\" />} />",
+      "usage": "<IconButton label=\"Search\" icon={<Icon name=\"search\" />} />\n<IconButton label=\"Close\" icon={<Icon name=\"x\" />} />",
       "props": [
         {
           "name": "label",
@@ -935,19 +961,12 @@
       "id": "date-picker",
       "title": "Date picker",
       "group": "Inputs",
-      "summary": "Calendar, date, date-time, and date range pickers, plus analog and digital clocks. Dates are ISO strings and times are HH:MM.",
+      "summary": "Date field with a calendar popover. Dates are ISO strings.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Calendar",
-        "DatePicker",
-        "DateTimePicker",
-        "DateRangePicker",
-        "TimeClock",
-        "DigitalClock",
-        "DateField",
-        "TimeField"
+        "DatePicker"
       ],
-      "usage": "<Calendar value={date} onChange={setDate} />\n<DatePicker value={date} onChange={setDate} />\n<DateField value={date} onChange={setDate} />\n<TimeField value={time} onChange={setTime} />\n<DateTimePicker date={date} time={time} onChange={setDateTime} />\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />\n<TimeClock value={time} onChange={setTime} />\n<DigitalClock value={time} onChange={setTime} />",
+      "usage": "<DatePicker value={date} onChange={setDate} />",
       "props": [
         {
           "name": "value",
@@ -970,25 +989,14 @@
           "description": "Latest selectable date."
         },
         {
-          "name": "values",
-          "type": "string[]",
-          "description": "Values."
-        },
-        {
-          "name": "rangeStart",
+          "name": "placeholder",
           "type": "string",
-          "description": "Range Start."
-        },
-        {
-          "name": "rangeEnd",
-          "type": "string",
-          "description": "Range End."
-        },
-        {
-          "name": "legend",
-          "type": "CalendarLegendItem[]",
-          "description": "Legend."
+          "defaultValue": "'Select date'",
+          "description": "Empty field hint."
         }
+      ],
+      "notes": [
+        "Calendar, Date field, Date time picker, Date range picker, Time clock, and Digital clock each have their own page."
       ]
     },
     {
@@ -1082,14 +1090,12 @@
       "id": "badge",
       "title": "Badge",
       "group": "Data display",
-      "summary": "Small status label. SegmentedTagBadge splits names such as product/ui.",
+      "summary": "Small status label.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Badge",
-        "SegmentedTagBadge",
-        "CountBadge"
+        "Badge"
       ],
-      "usage": "<Badge>Default</Badge>\n<Badge color=\"#0d9488\">Accent</Badge>\n<SegmentedTagBadge name=\"product/ui\" />\n<CountBadge count={4}>\n  <Button variant=\"secondary\">Inbox</Button>\n</CountBadge>",
+      "usage": "<Badge>Default</Badge>\n<Badge color=\"#0d9488\">Accent</Badge>",
       "props": [
         {
           "name": "color",
@@ -1097,29 +1103,25 @@
           "description": "Optional badge color."
         },
         {
-          "name": "count",
-          "type": "number",
-          "description": "CountBadge value."
-        },
-        {
           "name": "children",
           "type": "ReactNode",
-          "description": "Nested content."
+          "description": "Badge text."
         }
+      ],
+      "notes": [
+        "Count badge and Segmented tag badge have their own pages."
       ]
     },
     {
       "id": "avatar",
       "title": "Avatar",
       "group": "Data display",
-      "summary": "Initials avatar. UserAvatar derives a stable hue from a user id. AvatarBadge adds status or a count.",
+      "summary": "Initials avatar, with an optional image.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Avatar",
-        "UserAvatar",
-        "AvatarBadge"
+        "Avatar"
       ],
-      "usage": "<Avatar name=\"Ada Lovelace\" />\n<UserAvatar userId=\"ada\" name=\"Ada Lovelace\" />\n<UserAvatar userId=\"grace\" name=\"Grace Hopper\" size=\"lg\" />\n<AvatarBadge status=\"online\"><Avatar name=\"Ada Lovelace\" /></AvatarBadge>\n<AvatarBadge count={3}><Avatar name=\"Alan Turing\" /></AvatarBadge>",
+      "usage": "<Avatar name=\"Ada Lovelace\" />\n<Avatar name=\"Grace Hopper\" size=\"lg\" />",
       "props": [
         {
           "name": "name",
@@ -1137,15 +1139,13 @@
           "description": "Avatar size."
         },
         {
-          "name": "userId",
-          "type": "string",
-          "description": "UserAvatar seed for the background hue."
-        },
-        {
           "name": "alt",
           "type": "string",
           "description": "Alt."
         }
+      ],
+      "notes": [
+        "User avatar, Avatar badge, and Avatar group have their own pages."
       ]
     },
     {
@@ -1611,10 +1611,9 @@
       "summary": "Placeholder shapes while content loads.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Skeleton",
-        "PageLoadingSkeleton"
+        "Skeleton"
       ],
-      "usage": "<Skeleton variant=\"circular\" width={40} height={40} />\n<Skeleton variant=\"text\" width=\"40%\" />\n<Skeleton variant=\"rect\" width={120} height={48} />\n<PageLoadingSkeleton />",
+      "usage": "<Skeleton variant=\"circular\" width={40} height={40} />\n<Skeleton variant=\"text\" width=\"40%\" />\n<Skeleton variant=\"rect\" width={120} height={48} />",
       "props": [
         {
           "name": "variant",
@@ -1636,6 +1635,9 @@
           "type": "string",
           "description": "Extra class name."
         }
+      ],
+      "notes": [
+        "Page loading skeleton has its own page."
       ]
     },
     {
@@ -1889,12 +1891,11 @@
       "id": "tabs",
       "title": "Tabs",
       "group": "Navigation",
-      "summary": "Tab list with matching TabPanel content. PageTabs is the page-level variant.",
+      "summary": "Tab list with matching TabPanel content.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "Tabs",
-        "TabPanel",
-        "PageTabs"
+        "TabPanel"
       ],
       "usage": "<Tabs\n  value={tab}\n  onChange={setTab}\n  tabs={[\n    { id: 'one', label: 'Overview' },\n    { id: 'two', label: 'Activity' },\n  ]}\n/>\n<TabPanel value=\"one\" active={tab}>Overview panel</TabPanel>\n<TabPanel value=\"two\" active={tab}>Activity panel</TabPanel>",
       "props": [
@@ -1913,6 +1914,9 @@
           "type": "(id: string) => void",
           "description": "Called with the next tab id."
         }
+      ],
+      "notes": [
+        "Page tabs has its own page."
       ]
     },
     {
@@ -2048,6 +2052,7 @@
       "id": "layout-primitives",
       "title": "Layout primitives",
       "group": "Layout",
+      "hidden": true,
       "summary": "Box, Stack, Container, Grid, GridItem, Masonry, Paper, and Divider.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
@@ -2098,6 +2103,7 @@
       "id": "page-chrome",
       "title": "Page chrome",
       "group": "Layout",
+      "hidden": true,
       "summary": "Sticky page actions, collapsible filters, and a loading skeleton for page shells.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
@@ -2522,11 +2528,10 @@
       "id": "lightbox",
       "title": "Lightbox",
       "group": "Overlays",
-      "summary": "Full-screen image or Mermaid preview.",
+      "summary": "Full-screen image preview.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "ImageLightbox",
-        "MermaidLightbox"
+        "ImageLightbox"
       ],
       "usage": "<Button onClick={() => setSrc('https://picsum.photos/id/1015/1200/800')}>Open image</Button>\n<ImageLightbox src={src} alt=\"River\" onClose={() => setSrc(null)} />",
       "props": [
@@ -2551,6 +2556,9 @@
           "defaultValue": "'Close'",
           "description": "Close Label."
         }
+      ],
+      "notes": [
+        "Mermaid lightbox has its own page."
       ]
     },
     {
@@ -3014,6 +3022,7 @@
       "id": "charts",
       "title": "Charts",
       "group": "Data display",
+      "hidden": true,
       "summary": "Bar, line, area, scatter, pie, radar, heatmap, and gauge charts with axes, legend, and wheel zoom.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
@@ -3088,13 +3097,12 @@
       "id": "color-palette",
       "title": "Color palette",
       "group": "Inputs",
-      "summary": "Swatch grid with a selected check and optional popover trigger.",
+      "summary": "Swatch grid with a selected check.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "ColorPalette",
-        "ColorPalettePopover"
+        "ColorPalette"
       ],
-      "usage": "<ColorPalette value={color} onChange={setColor} />\n<ColorPalettePopover value={color} onChange={setColor} />",
+      "usage": "<ColorPalette value={color} onChange={setColor} />",
       "props": [
         {
           "name": "colors",
@@ -3109,8 +3117,11 @@
         {
           "name": "onChange",
           "type": "(color: string) => void",
-          "description": "Called when the value changes."
+          "description": "Called with the next hex color."
         }
+      ],
+      "notes": [
+        "Color palette popover has its own page."
       ]
     },
     {
@@ -3120,10 +3131,9 @@
       "summary": "Drag-and-drop file picker. Pair it with Upload collection to show the queue.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "FileUploader",
-        "UploadCollection"
+        "FileUploader"
       ],
-      "usage": "<FileUploader\n  multiple\n  onFiles={(next) => setFiles((current) => [\n    ...current,\n    ...next.map((file) => ({ id: `${file.name}-${file.size}`, name: file.name, size: file.size, status: 'done' })),\n  ])}\n/>\n<UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />",
+      "usage": "<FileUploader\n  multiple\n  onFiles={(files) => console.log(files)}\n/>",
       "props": [
         {
           "name": "onFiles",
@@ -3155,17 +3165,19 @@
           "type": "string",
           "description": "Drop-area copy."
         }
+      ],
+      "notes": [
+        "Upload collection has its own page and lists the chosen files."
       ]
     },
     {
       "id": "multi-input",
       "title": "Multi input",
       "group": "Inputs",
-      "summary": "Token input with optional suggestions. Tokenizer is the same control without suggestions.",
+      "summary": "Token input with optional suggestions.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "MultiInput",
-        "Tokenizer"
+        "MultiInput"
       ],
       "usage": "<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n// initial tokens: Ada",
       "props": [
@@ -3182,7 +3194,7 @@
         {
           "name": "suggestions",
           "type": "string[]",
-          "description": "Optional autocomplete values. Omit them for Tokenizer behaviour."
+          "description": "Optional autocomplete values."
         },
         {
           "name": "placeholder",
@@ -3196,7 +3208,7 @@
         }
       ],
       "notes": [
-        "Tokenizer is Multi input without suggestions. Use Tokenizer when you only need free-text chips."
+        "Tokenizer is the same control without suggestions and has its own page."
       ]
     },
     {
@@ -3380,18 +3392,17 @@
       "id": "icon",
       "title": "Icon",
       "group": "Data display",
-      "summary": "Built-in stroke icon set.",
+      "summary": "Lucide stroke icon. Pass a name from ICON_NAMES.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Icon",
-        "ICON_NAMES"
+        "Icon"
       ],
-      "usage": "{ICON_NAMES.map((name) => (\n  <Icon key={name} name={name} />\n))}",
+      "usage": "<Icon name=\"search\" />\n<Icon name=\"settings\" size={20} />\n<Icon name=\"pizza\" size={20} />\n<Icon name=\"triangle-exclamation-point\" title=\"Warning\" />",
       "props": [
         {
           "name": "name",
           "type": "IconName",
-          "description": "Icon from ICON_NAMES."
+          "description": "Lucide icon name from ICON_NAMES."
         },
         {
           "name": "size",
@@ -3409,6 +3420,9 @@
           "type": "string",
           "description": "Extra class on the SVG."
         }
+      ],
+      "notes": [
+        "Icons come from Lucide. The full list lives on the Icons page, next to Theme."
       ]
     },
     {
@@ -3861,13 +3875,12 @@
       "id": "time-clock",
       "title": "Time clock",
       "group": "Inputs",
-      "summary": "Analog time clock and digital hour/minute columns. TimeClock defaults to 12-hour with AM/PM; set hour12={false} for 24-hour.",
+      "summary": "Analog time clock. Defaults to 12-hour with AM/PM; set hour12={false} for 24-hour.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "TimeClock",
-        "DigitalClock"
+        "TimeClock"
       ],
-      "usage": "<TimeClock value={time} onChange={setTime} hour12={false} />\n<TimeClock value={time} onChange={setTime} hour12 />\n<DigitalClock value={time} onChange={setTime} />",
+      "usage": "<TimeClock value={time} onChange={setTime} hour12={false} />\n<TimeClock value={time} onChange={setTime} hour12 />",
       "props": [
         {
           "name": "value",
@@ -3894,16 +3907,10 @@
           "name": "max",
           "type": "string",
           "description": "Latest allowed HH:MM."
-        },
-        {
-          "name": "minuteStep",
-          "type": "number",
-          "defaultValue": "5",
-          "description": "DigitalClock minute increment."
         }
       ],
       "notes": [
-        "Digital clock already uses 00–23. Time field also uses 24-hour HH:MM."
+        "Digital clock has its own page and uses 00–23. Time field also uses 24-hour HH:MM."
       ]
     },
     {
@@ -5019,8 +5026,7 @@
       "summary": "Token input without suggestions. Multi input is the same control with suggestions.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Tokenizer",
-        "MultiInput"
+        "Tokenizer"
       ],
       "usage": "<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder=\"Add a name\" />",
       "props": [

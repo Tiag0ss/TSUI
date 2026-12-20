@@ -22,6 +22,7 @@ import './playground.css';
 const GROUP_ICONS: Record<string, typeof icons.overview> = {
   'Getting started': icons.overview,
   Theme: icons.feedback,
+  Icons: icons.icons,
   Inputs: icons.forms,
   'Data display': icons.overview,
   Feedback: icons.feedback,
@@ -70,12 +71,12 @@ function PlaygroundInner() {
       .map((section) => {
         const items = section.items.filter((item) => {
           if (!needle) return true;
-          return `${item.title} ${item.summary} ${item.group} ${item.id} ${(item.importNames ?? []).join(' ')}`.toLowerCase().includes(needle);
+          return `${item.title} ${item.summary} ${item.group} ${item.id} ${(item.importNames ?? []).join(' ')} ${(item.keywords ?? []).join(' ')}`.toLowerCase().includes(needle);
         });
         if (items.length === 0) return null;
         const indexItem = items.find((item) => item.index);
         const children = items.filter((item) => !item.index);
-        if (section.group === 'Getting started' || section.group === 'Theme' || section.group === 'Content') {
+        if (section.group === 'Getting started' || section.group === 'Theme' || section.group === 'Icons' || section.group === 'Content') {
           return items.map((item) => ({
             id: item.id,
             label: item.title,

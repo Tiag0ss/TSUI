@@ -131,7 +131,7 @@ export { moveSelected, reorderByIndex } from './lib/order';
 export { toCsv, downloadText } from './lib/csv';
 export { TimeClock, DigitalClock } from './components/TimeClock';
 export { Icon, type IconName } from './components/Icon';
-export { ICON_NAMES } from './icons/paths';
+export { ICON_GROUPS, ICON_NAMES } from './icons/paths';
 export { ColorPicker, ColorPalette, ColorPalettePopover, DEFAULT_COLOR_PALETTE } from './components/ColorControls';
 export { FileUploader, UploadCollection, type UploadedFile } from './components/FileUpload';
 export { MultiInput, Tokenizer } from './components/MultiInput';

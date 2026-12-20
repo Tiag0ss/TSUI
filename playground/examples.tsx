@@ -6,7 +6,6 @@ import {
   AuthShell,
   Autocomplete,
   Avatar,
-  AvatarBadge,
   Backdrop,
   Badge,
   Banner,
@@ -15,7 +14,6 @@ import {
   Breadcrumbs,
   Button,
   ButtonGroup,
-  Calendar,
   Card,
   Checkbox,
   CheckboxGroup,
@@ -24,14 +22,9 @@ import {
   ClickAwayListener,
   CollapsibleFilterPanel,
   ConfirmModal,
-  CountBadge,
   DataGrid,
-  DateField,
   DatePicker,
-  DateRangePicker,
-  DateTimePicker,
   DateTimeRangePicker,
-  DigitalClock,
   Divider,
   Drawer,
   DropdownMenu,
@@ -63,7 +56,6 @@ import {
   NoSsr,
   NumberField,
   ObjectStatus,
-  PageLoadingSkeleton,
   Portal,
   PageStickyActions,
   PageStickyChrome,
@@ -82,7 +74,6 @@ import {
   showMessageBox,
   SearchableMultiSelect,
   SearchableSelect,
-  SegmentedTagBadge,
   Skeleton,
   Slider,
   SpeedDial,
@@ -97,7 +88,6 @@ import {
   TextArea,
   TextBox,
   TimeClock,
-  TimeField,
   TimeRangePicker,
   ThemeModePicker,
   ThemePalettePicker,
@@ -109,7 +99,6 @@ import {
   TransferList,
   TreeView,
   Typography,
-  UserAvatar,
   WhatsNewModal,
   useMediaQuery,
   useTheme,
@@ -205,16 +194,17 @@ function Demo({ children }: { children: ReactNode }) {
 const OVERVIEW_FEATURES = [
   { id: 'installation', title: 'Installation', text: 'Install the package, import styles, and wrap the tree in ThemeProvider.' },
   { id: 'theme', title: 'Theme', text: 'Switch mode, palette, and color-vision preferences from one provider.' },
+  { id: 'icons', title: 'Icons', text: 'Search the Lucide icon list by name and copy a glyph for Icon.' },
   { id: 'markdown', title: 'Markdown', text: 'Edit and render GFM, callouts, math, and Mermaid diagrams.' },
   { id: 'kanban', title: 'Kanban', text: 'Move cards across columns with filters and a column picker.' },
   { id: 'gantt', title: 'Gantt', text: 'Plan grouped work on a day, week, or month scale.' },
-  { id: 'charts', title: 'Charts', text: 'Bar, line, area, scatter, pie, radar, heatmap, and gauge charts.' },
+  { id: 'bar-chart', title: 'Charts', text: 'Bar, line, area, scatter, pie, radar, heatmap, and gauge charts.' },
   { id: 'mcp', title: 'MCP', text: 'Local stdio server that exposes TSUI docs to an AI client.' },
 ];
 
 function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
   const groups = catalogGroups().filter((section) => section.group !== 'Getting started');
-  const pageCount = CATALOG.filter((entry) => !entry.index).length;
+  const pageCount = CATALOG.filter((entry) => !entry.index && !entry.hidden).length;
 
   return (
     <div className="pg-overview">
@@ -442,7 +432,7 @@ function IconButtonExample() {
     <Demo>
       <div className="pg-row">
         <IconButton label="Search" icon={<Icon name="search" />} />
-        <IconButton label="Close" icon={<Icon name="close" />} />
+        <IconButton label="Close" icon={<Icon name="x" />} />
         <IconButton label="Settings" icon={<Icon name="settings" />} />
       </div>
     </Demo>
@@ -489,7 +479,7 @@ function SpeedDialExample() {
         <SpeedDial
           anchor="end"
           actions={[
-            { id: 'note', label: 'Note', icon: <Icon name="edit" size={16} />, onClick: () => showToast({ message: 'Note' }) },
+            { id: 'note', label: 'Note', icon: <Icon name="square-pen" size={16} />, onClick: () => showToast({ message: 'Note' }) },
             { id: 'task', label: 'Task', icon: <Icon name="check" size={16} />, onClick: () => showToast({ message: 'Task' }) },
             { id: 'file', label: 'File', icon: <Icon name="file" size={16} />, onClick: () => showToast({ message: 'File' }) },
           ]}
@@ -717,27 +707,9 @@ function TransferListExample() {
 
 function DatePickerExample() {
   const [date, setDate] = useState('2026-12-19');
-  const [time, setTime] = useState('09:30');
-  const [range, setRange] = useState({ start: '2026-12-18', end: '2026-12-22' });
   return (
     <Demo>
-      <Stack gap={3}>
-        <Calendar value={date} onChange={setDate} />
-        <DatePicker value={date} onChange={setDate} />
-        <DateField value={date} onChange={setDate} />
-        <TimeField value={time} onChange={setTime} />
-        <DateTimePicker
-          date={date}
-          time={time}
-          onChange={(next) => {
-            setDate(next.date);
-            setTime(next.time);
-          }}
-        />
-        <DateRangePicker start={range.start} end={range.end} onChange={setRange} />
-        <TimeClock value={time} onChange={setTime} />
-        <DigitalClock value={time} onChange={setTime} />
-      </Stack>
+      <DatePicker value={date} onChange={setDate} />
     </Demo>
   );
 }
@@ -755,10 +727,7 @@ function TimeClockExample() {
           12H
         </Button>
       </div>
-      <div className="pg-row">
-        <TimeClock value={time} onChange={setTime} hour12={hour12} />
-        <DigitalClock value={time} onChange={setTime} />
-      </div>
+      <TimeClock value={time} onChange={setTime} hour12={hour12} />
     </Demo>
   );
 }
@@ -821,11 +790,6 @@ function BadgeExample() {
       <div className="pg-row">
         <Badge>Default</Badge>
         <Badge color="#0d9488">Accent</Badge>
-        <SegmentedTagBadge name="product/ui" />
-        <SegmentedTagBadge name="design/system/tokens" color="#0d9488" />
-        <CountBadge count={4}>
-          <Button variant="secondary">Inbox</Button>
-        </CountBadge>
       </div>
     </Demo>
   );
@@ -836,14 +800,7 @@ function AvatarExample() {
     <Demo>
       <div className="pg-row">
         <Avatar name="Ada Lovelace" />
-        <UserAvatar userId="ada" name="Ada Lovelace" />
-        <UserAvatar userId="grace" name="Grace Hopper" size="lg" />
-        <AvatarBadge status="online">
-          <Avatar name="Ada Lovelace" />
-        </AvatarBadge>
-        <AvatarBadge count={3}>
-          <Avatar name="Alan Turing" />
-        </AvatarBadge>
+        <Avatar name="Grace Hopper" size="lg" />
       </div>
     </Demo>
   );
@@ -1050,9 +1007,6 @@ function SkeletonExample() {
         <Skeleton variant="circular" width={40} height={40} />
         <Skeleton variant="text" width="40%" />
         <Skeleton variant="rect" width={120} height={48} />
-      </div>
-      <div style={{ marginTop: '0.8rem' }}>
-        <PageLoadingSkeleton />
       </div>
     </Demo>
   );
@@ -1878,7 +1832,28 @@ const EXAMPLES: Record<string, (props: { navigate: (id: string) => void }) => Re
   scheduler: SchedulerExample,
   charts: ChartsExample,
   ...Object.fromEntries(Object.entries(GAP_EXAMPLES).map(([id, Example]) => [id, () => Example()])),
+  icon: IconExample,
 };
+
+function IconExample({ navigate }: { navigate: (id: string) => void }) {
+  return (
+    <Demo>
+      <div className="pg-row">
+        <Icon name="search" size={20} />
+        <Icon name="settings" size={20} />
+        <Icon name="house" size={20} />
+        <Icon name="pizza" size={20} />
+        <Icon name="rocket" size={20} />
+        <Icon name="triangle-exclamation-point" size={20} title="Warning" />
+      </div>
+      <div className="pg-row">
+        <Button size="sm" variant="secondary" onClick={() => navigate('icons')}>
+          Browse all icons
+        </Button>
+      </div>
+    </Demo>
+  );
+}
 
 export function DocExample({ id, navigate }: { id: string; navigate: (id: string) => void }) {
   const Example = EXAMPLES[id];

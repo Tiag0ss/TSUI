@@ -1767,7 +1767,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
   "Icon": [
     {
       "name": "name",
-      "type": "\"list\" | \"grid\" | \"success\" | \"warning\" | \"error\" | \"info\" | \"search\" | \"close\" | \"check\" | \"plus\" | \"minus\" | \"menu\" | \"more\" | \"chevron-left\" | \"chevron-right\" | \"chevron-down\" | \"chevron-up\" | \"user\" | \"settings\" | \"bell\" | \"home\" | \"folder\" | \"file\" | \"image\" | \"calendar\" | \"clock\" | \"upload\" | \"download\" | \"edit\" | \"trash\" | \"filter\" | \"sort\" | \"copy\" | \"link\" | \"star\" | \"eye\" | \"eye-off\" | \"lock\" | \"refresh\" | \"expand\" | \"collapse\" | \"pin\" | \"apps\" | \"barcode\" | \"palette\" | \"mail\" | \"send\" | \"phone\" | \"share\" | \"print\" | \"save\" | \"help\" | \"logout\" | \"login\" | \"arrow-left\" | \"arrow-right\" | \"arrow-up\" | \"arrow-down\" | \"play\" | \"pause\" | \"camera\" | \"mic\" | \"globe\" | \"map\" | \"tag\" | \"bookmark\" | \"heart\" | \"thumbs-up\" | \"code\" | \"table\" | \"chart\" | \"inbox\" | \"archive\" | \"flag\" | \"unlock\" | \"wifi\" | \"sun\" | \"moon\" | \"cloud\" | \"bolt\" | \"shield\" | \"key\" | \"paperclip\" | \"history\" | \"undo\" | \"redo\" | \"zoom-in\" | \"zoom-out\" | \"layers\" | \"box\" | \"building\" | \"briefcase\" | \"book\" | \"cart\" | \"credit-card\" | \"calculator\" | \"users\" | \"external-link\" | \"more-vertical\" | \"columns\" | \"panel-left\" | \"comment\" | \"at\" | \"hash\" | \"smile\" | \"target\"",
+      "type": "IconName",
       "description": "Field or icon name."
     },
     {
@@ -2322,12 +2322,12 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     },
     {
       "name": "onDragStart",
-      "type": "DragEventHandler<HTMLButtonElement>",
+      "type": "DragEventHandler<HTMLLIElement>",
       "description": "Called on drag start."
     },
     {
       "name": "onDragEnd",
-      "type": "DragEventHandler<HTMLButtonElement>",
+      "type": "DragEventHandler<HTMLLIElement>",
       "description": "Called on drag end."
     }
   ],

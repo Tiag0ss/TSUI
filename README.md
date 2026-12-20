@@ -311,3 +311,7 @@ Published files: `dist`, `assets`, `README.md`, `LICENSE`.
 </p>
 
 MIT © 2026 Tiag0ss. See [LICENSE](./LICENSE).
+
+Icons are the full [Lucide](https://lucide.dev) set, used through `lucide-react`. Pass a Lucide name such as `pizza` or `house` to `Icon`. Lucide is ISC-licensed; some of its icons come from Feather and are MIT-licensed.
+
+`LICENSE` also keeps the notices for KaTeX CSS and fonts, and for the highlight.js stylesheet, which ship inside the published package. Other runtime libraries stay external dependencies and keep their own license files.

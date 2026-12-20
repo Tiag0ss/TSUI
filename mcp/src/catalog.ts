@@ -1,7 +1,7 @@
 import catalogJson from '../data/catalog.json' with { type: 'json' };
 import type { CatalogFile, DocEntry } from './types';
 
-const UNSORTED_GROUPS = new Set(['Getting started', 'Theme', 'Content']);
+const UNSORTED_GROUPS = new Set(['Getting started', 'Theme', 'Icons', 'Content']);
 
 export const catalog = catalogJson as CatalogFile;
 
@@ -17,6 +17,7 @@ function haystack(entry: DocEntry): string {
     entry.summary,
     entry.importPath ?? '',
     ...(entry.importNames ?? []),
+    ...(entry.keywords ?? []),
   ]
     .join(' ')
     .toLowerCase();
@@ -25,14 +26,14 @@ function haystack(entry: DocEntry): string {
 export function listGroups() {
   return catalog.groups.map((group) => ({
     group,
-    pages: catalog.entries.filter((entry) => entry.group === group && !entry.index).length,
+    pages: catalog.entries.filter((entry) => entry.group === group && !entry.index && !entry.hidden).length,
   }));
 }
 
 export function listComponents(group?: string) {
   const selected = group
-    ? catalog.entries.filter((entry) => normalize(entry.group) === normalize(group))
-    : catalog.entries;
+    ? catalog.entries.filter((entry) => normalize(entry.group) === normalize(group) && !entry.hidden)
+    : catalog.entries.filter((entry) => !entry.hidden);
 
   if (group && selected.length === 0) {
     throw new Error(`Unknown group "${group}". Use one of: ${catalog.groups.join(', ')}.`);
@@ -62,6 +63,7 @@ export function searchDocs(query: string, limit = 12) {
   if (!needle) return [];
 
   return catalog.entries
+    .filter((entry) => !entry.hidden)
     .map((entry) => {
       const text = haystack(entry);
       const exact =
@@ -91,7 +93,8 @@ export function findEntries(idOrName: string): DocEntry[] {
   );
   if (byIdOrTitle.length > 0) return byIdOrTitle;
 
-  const byImport = catalog.entries.filter((entry) =>
+  const visible = catalog.entries.filter((entry) => !entry.hidden);
+  const byImport = visible.filter((entry) =>
     (entry.importNames ?? []).some((name) => normalize(name) === needle)
   );
   if (byImport.length === 1) return byImport;
@@ -100,7 +103,7 @@ export function findEntries(idOrName: string): DocEntry[] {
     return primary.length > 0 ? primary : byImport;
   }
 
-  return catalog.entries.filter((entry) => haystack(entry).includes(idOrName.trim().toLowerCase()));
+  return visible.filter((entry) => haystack(entry).includes(idOrName.trim().toLowerCase()));
 }
 
 export function formatEntry(entry: DocEntry): string {

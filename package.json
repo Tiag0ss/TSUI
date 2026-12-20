@@ -64,6 +64,7 @@
     "preview": "vite preview --config playground/vite.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "generate:icons": "node scripts/generate-icon-names.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "prepack": "pnpm build",
@@ -82,6 +83,7 @@
     "elkjs": "0.9.3",
     "highlight.js": "^11.11.1",
     "katex": "^0.16.22",
+    "lucide-react": "^1.94.0",
     "marked": "^16.0.0",
     "mermaid": "^11.17.2",
     "sanitize-html": "^2.17.0"

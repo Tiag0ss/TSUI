@@ -49,6 +49,12 @@ function humanize(name) {
 }
 
 function typeText(checker, type, node) {
+  const alias = type.aliasSymbol?.getName();
+  if (alias === 'IconName') return 'IconName';
+  if (type.isUnion?.()) {
+    const parts = type.types.filter((part) => !(part.flags & ts.TypeFlags.Undefined) && !(part.flags & ts.TypeFlags.Null));
+    if (parts.length === 1 && parts[0]?.aliasSymbol?.getName() === 'IconName') return 'IconName';
+  }
   const text = checker.typeToString(type, node, ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseFullyQualifiedType);
   return text
     .replace(/import\("[^"]+"\)\./g, '')
@@ -94,9 +100,11 @@ function collectLiteralProps(checker, type, node, into) {
     if (fromHtml) continue;
     const optional = Boolean(prop.flags & ts.SymbolFlags.Optional);
     const propType = checker.getTypeOfSymbolAtLocation(prop, decls[0] ?? node);
+    let rendered = typeText(checker, propType, decls[0] ?? node) || 'unknown';
+    if (propName === 'name' && rendered.includes('"pizza"') && rendered.includes('"zoom-out"')) rendered = 'IconName';
     into.set(propName, {
       name: propName,
-      type: typeText(checker, propType, decls[0] ?? node) || 'unknown',
+      type: rendered,
       optional,
       description: humanize(propName),
     });
