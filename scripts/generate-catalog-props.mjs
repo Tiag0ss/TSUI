@@ -51,6 +51,7 @@ const DESCRIPTIONS = {
   name: 'Field or icon name.',
   size: 'Control size.',
   variant: 'Visual variant.',
+  views: 'Saved views with id and label.',
   density: 'Row density. compact tightens padding; comfy is the default.',
   densityControl: 'Shows the Comfy and Compact toggle.',
   columnPicker: 'Shows the column visibility menu.',

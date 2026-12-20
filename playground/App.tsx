@@ -38,7 +38,7 @@ const PAGE_ALIASES: Record<string, string> = {
   tokenizer: 'multi-input',
   'page-tabs': 'tabs',
   'user-avatar': 'avatar',
-  'collapsible-filter-panel': 'filter-bar',
+  'collapsible-filter-panel': 'filter-toolbar',
   'confirm-modal': 'message-box',
   'time-field': 'time-picker',
   'time-clock': 'time-picker',

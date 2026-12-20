@@ -51,7 +51,7 @@ export function createServer() {
       title: 'Search TSUI docs',
       description: 'Search TSUI documentation by component name, id, group, summary, or import name.',
       inputSchema: z.object({
-        query: z.string().min(1).describe('Search text, such as Button, filter bar, or KanbanBoard.'),
+        query: z.string().min(1).describe('Search text, such as Button, filter toolbar, or KanbanBoard.'),
         limit: z.number().int().min(1).max(40).optional().describe('Maximum number of matches. Defaults to 12.'),
       }),
     },
@@ -64,7 +64,7 @@ export function createServer() {
       title: 'Get TSUI component docs',
       description: 'Return usage, props, notes, and the import path for one TSUI documentation page.',
       inputSchema: z.object({
-        name: z.string().min(1).describe('Component id, title, or export name, such as button, Filter bar, or DateRangePicker.'),
+        name: z.string().min(1).describe('Component id, title, or export name, such as button, Filter toolbar, or DateRangePicker.'),
       }),
     },
     async ({ name }) => {

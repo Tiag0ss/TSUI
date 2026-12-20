@@ -144,7 +144,7 @@ export function MediaGallery({ items }: { items: MediaGalleryItem[] }) {
   );
 }
 
-export function ObjectStatus({
+export function StatusText({
   children,
   state = 'none',
   inverted = false,
@@ -156,8 +156,8 @@ export function ObjectStatus({
   icon?: ReactNode;
 }) {
   return (
-    <span className={`tsui-object-status is-${state}${inverted ? ' is-inverted' : ''}`}>
-      {icon ?? <span className="tsui-object-status-dot" aria-hidden="true" />}
+    <span className={`tsui-status-text is-${state}${inverted ? ' is-inverted' : ''}`}>
+      {icon ?? <span className="tsui-status-text-dot" aria-hidden="true" />}
       {children}
     </span>
   );

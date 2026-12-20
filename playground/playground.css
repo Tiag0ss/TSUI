@@ -172,7 +172,7 @@ html.dark .pg-code .tok-builtin { color: #ffa657; }
   padding: 0.85rem 0;
 }
 
-.pg-dynamic-page { height: 22rem; }
+.pg-scroll-page { height: 22rem; }
 
 .pg-scroll-frame {
   height: 16rem;

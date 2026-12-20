@@ -64,7 +64,7 @@
 .tsui-float-label.is-on .tsui-label { background: var(--tsui-panel); padding: 0 0.2rem; }
 .tsui-float-label.is-on:focus-within .tsui-label,
 .tsui-float-label.is-on:has(.tsui-input:not(:placeholder-shown)) .tsui-label { top: -0.45rem; }
-.tsui-ifta-label {
+.tsui-inset-label {
   display: grid;
   gap: 0.15rem;
   border: 1px solid var(--tsui-border);
@@ -72,8 +72,8 @@
   padding: 0.35rem 0.65rem 0.4rem;
   background: var(--tsui-panel);
 }
-.tsui-ifta-label .tsui-label { font-size: 0.7rem; color: var(--tsui-muted); }
-.tsui-ifta-label .tsui-input { border: 0; padding: 0; height: auto; background: transparent; box-shadow: none; }
+.tsui-inset-label .tsui-label { font-size: 0.7rem; color: var(--tsui-muted); }
+.tsui-inset-label .tsui-input { border: 0; padding: 0; height: auto; background: transparent; box-shadow: none; }
 
 .tsui-input-group {
   display: flex;

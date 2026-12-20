@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-export function AnalyticalCardHeader({
+export function MetricHeader({
   title,
   subtitle,
   value,
@@ -16,12 +16,12 @@ export function AnalyticalCardHeader({
   state?: 'none' | 'success' | 'warning' | 'error';
 }) {
   return (
-    <div className={`tsui-analytical-header is-${state}`}>
+    <div className={`tsui-metric-header is-${state}`}>
       <div>
         <strong>{title}</strong>
         {subtitle ? <span>{subtitle}</span> : null}
       </div>
-      <div className="tsui-analytical-value">
+      <div className="tsui-metric-value">
         <span>{value}</span>
         {scale ? <small>{scale}</small> : null}
         {trend && trend !== 'none' ? <em className={`is-${trend}`}>{trend === 'up' ? '▲' : '▼'}</em> : null}
@@ -30,7 +30,7 @@ export function AnalyticalCardHeader({
   );
 }
 
-export function NumericSideIndicator({
+export function MetricStat({
   title,
   number,
   unit,
@@ -42,7 +42,7 @@ export function NumericSideIndicator({
   state?: 'none' | 'success' | 'warning' | 'error';
 }) {
   return (
-    <div className={`tsui-numeric-side is-${state}`}>
+    <div className={`tsui-metric-stat is-${state}`}>
       <span>{title}</span>
       <strong>
         {number}

@@ -175,15 +175,15 @@ import { Field, Form, FormItem, TextBox } from '@tiag0ss/tsui';
       Date / time / range pickers, Multi date, Dynamic date range<br />
       Inline fields, Calendar legend<br />
       Color picker, Color palette, File uploader, Upload collection<br />
-      Multi input, Search, Variant management
+      Multi input, Search, Saved views
     </td>
     <td>
       Typography, Badge, Count badge, Segmented tag badge<br />
       Avatar, Avatar group, Avatar badge, List, Data view, Order list<br />
       Table, Tree view, Organization chart, Accordion<br />
       Image list, Carousel, Media gallery, Compare, Icon<br />
-      Meter group, Inplace, Terminal, Object status, Expandable text<br />
-      Analytical card header, Numeric side indicator, KPI headers<br />
+      Meter group, Inplace, Terminal, Status text, Expandable text<br />
+      Metric header, Metric stat, KPI headers<br />
       Charts (bar, line, area, scatter, pie, radar, heatmap, gauge)<br />
       Dates are ISO <code>YYYY-MM-DD</code>. Times are <code>HH:MM</code>.
     </td>
@@ -195,21 +195,21 @@ import { Field, Form, FormItem, TextBox } from '@tiag0ss/tsui';
   <tr>
     <td>
       Banner, Toast, Tooltip, Spinner, Progress, Skeleton, Empty state<br />
-      Page loading skeleton, Notification list, Message view<br />
-      Sidebar, App bar, Shell bar, Product switch, User menu<br />
+      Page loading skeleton, Notification list, Validation list<br />
+      Sidebar, App bar, App header, App switcher, User menu<br />
       Breadcrumbs, Pagination, Bottom navigation, Link<br />
       Stepper, Wizard, Tabs, Menubar, Dropdown, Context menu
     </td>
     <td>
       Box, Stack, Grid, Paper, Card, Card header, Divider, Toolbar<br />
-      Form, Filter bar, Scroll area, Animate on scroll, Splitter<br />
-      Container, Bar, Page, Panel, Dynamic page, Dynamic side content<br />
-      Object page, Flexible columns, Navigation layout, Auth shell<br />
+      Form, Filter toolbar, Scroll area, Animate on scroll, Splitter<br />
+      Container, Bar, Page, Panel, Scroll page, Side content<br />
+      Detail page, Column layout, Navigation layout, Auth shell<br />
       Page chrome, Sticky actions, Masonry, Hero banner<br />
       Modal, Message box, Prompt modal, What's new, Drawer<br />
       Popover, Lightbox, Mermaid lightbox, Action sheet<br />
       Focus trap, Overlay manager, Barcode scanner<br />
-      Select dialog, View settings, User settings<br />
+      Picker dialog, View settings, User settings<br />
       Overlays portal to <code>document.body</code>.
     </td>
   </tr>
@@ -314,7 +314,7 @@ Default strings are English. Pass translated `labels` when needed. Overlay and i
 | --- | --- |
 | `labels` | Kanban, Gantt, Markdown editor, Select, Multi select, Table, Date pickers, Pagination |
 | `closeLabel` | Modal, Drawer, Image lightbox |
-| `showLabel` / `hideLabel` | Password, Filter bar |
+| `showLabel` / `hideLabel` | Password, Filter toolbar |
 | `decreaseLabel` / `increaseLabel` | Number field |
 | `collapseLabel` / `expandLabel` | Tree view |
 | `scopeLabel` | Search |

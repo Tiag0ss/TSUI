@@ -5,7 +5,7 @@ import '../src/styles/palettes.css';
 import '../src/styles/base.css';
 import '../src/styles/components.css';
 import '../src/styles/extras.css';
-import '../src/styles/prime.css';
+import '../src/styles/widgets.css';
 import '../src/styles/advanced.css';
 import '../src/styles/markdown.css';
 import '../src/styles/rtl.css';

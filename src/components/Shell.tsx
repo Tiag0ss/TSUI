@@ -5,13 +5,13 @@ import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 import { Popover } from './Popover';
 
-export function ShellBar({
+export function AppHeader({
   title,
   logo,
   search,
   notifications,
   notificationCount = 0,
-  productSwitch,
+  appSwitcher,
   userMenu,
   actions,
 }: {
@@ -20,18 +20,18 @@ export function ShellBar({
   search?: ReactNode;
   notifications?: ReactNode;
   notificationCount?: number;
-  productSwitch?: ReactNode;
+  appSwitcher?: ReactNode;
   userMenu?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
-    <header className="tsui-shellbar">
-      <div className="tsui-shellbar-brand">
+    <header className="tsui-app-header">
+      <div className="tsui-app-header-brand">
         {logo ?? <Icon name="grip" />}
         <strong>{title}</strong>
       </div>
-      {search ? <div className="tsui-shellbar-search">{search}</div> : <span className="tsui-shellbar-spacer" />}
-      <div className="tsui-shellbar-actions">
+      {search ? <div className="tsui-app-header-search">{search}</div> : <span className="tsui-app-header-spacer" />}
+      <div className="tsui-app-header-actions">
         {actions}
         {notifications ? (
           <Popover
@@ -44,21 +44,21 @@ export function ShellBar({
             {notifications}
           </Popover>
         ) : null}
-        {productSwitch}
+        {appSwitcher}
         {userMenu}
       </div>
     </header>
   );
 }
 
-export function ProductSwitch({
+export function AppSwitcher({
   items,
 }: {
   items: Array<{ id: string; title: string; subtitle?: string; onClick?: () => void }>;
 }) {
   return (
     <Popover anchor={<IconButton label="Products" icon={<Icon name="grid-3-x-3" />} />}>
-      <div className="tsui-product-switch">
+      <div className="tsui-app-switcher">
         {items.map((item) => (
           <button key={item.id} type="button" onClick={item.onClick}>
             <strong>{item.title}</strong>

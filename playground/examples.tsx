@@ -27,7 +27,7 @@ import {
   EmptyState,
   Fab,
   Field,
-  FilterBar,
+  FilterToolbar,
   GaugeChart,
   Grid,
   GridItem,
@@ -52,7 +52,7 @@ import {
   Modal,
   NoSsr,
   NumberField,
-  ObjectStatus,
+  StatusText,
   Portal,
   PageStickyActions,
   PageStickyChrome,
@@ -106,7 +106,7 @@ import { GanttChart, type GanttItem } from '@tiag0ss/tsui/gantt';
 import { KanbanBoard, type KanbanItem } from '@tiag0ss/tsui/kanban';
 import { MarkdownEditor, MarkdownPreview } from '@tiag0ss/tsui/markdown';
 import { CATALOG, catalogGroups, pagesInGroup } from './catalog';
-import { GAP_EXAMPLES } from './examplesGap';
+import { EXTRA_EXAMPLES } from './examplesExtra';
 
 export const SAMPLE_MD = `---
 title: Component gallery
@@ -279,11 +279,11 @@ function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
             <Button variant="ghost">Ghost</Button>
             <Chip label="Docs" selected />
             <Chip label="Library" />
-            <ObjectStatus state="success">Ready</ObjectStatus>
-            <ObjectStatus state="warning">Review</ObjectStatus>
+            <StatusText state="success">Ready</StatusText>
+            <StatusText state="warning">Review</StatusText>
           </div>
           <LinearProgress value={68} />
-          <Banner>Browse the menu by type, search for a component name such as FilterBar, or open the MCP page for the local docs server.</Banner>
+          <Banner>Browse the menu by type, search for a component name such as FilterToolbar, or open the MCP page for the local docs server.</Banner>
         </div>
       </section>
 
@@ -1223,9 +1223,9 @@ function LayoutPrimitivesExample() {
 function PageChromeExample() {
   return (
     <Demo>
-      <FilterBar title="Saved filters" collapsible activeCount={1} defaultOpen>
+      <FilterToolbar title="Saved filters" collapsible activeCount={1} defaultOpen>
         <Checkbox label="Assigned to me" defaultChecked />
-      </FilterBar>
+      </FilterToolbar>
       <PageStickyChrome>
         <strong>Order 1842</strong>
       </PageStickyChrome>
@@ -1841,7 +1841,7 @@ const EXAMPLES: Record<string, (props: { navigate: (id: string) => void }) => Re
   timeline: TimelineExample,
   scheduler: SchedulerExample,
   charts: ChartsExample,
-  ...Object.fromEntries(Object.entries(GAP_EXAMPLES).map(([id, Example]) => [id, () => Example()])),
+  ...Object.fromEntries(Object.entries(EXTRA_EXAMPLES).map(([id, Example]) => [id, () => Example()])),
   icon: IconExample,
 };
 

@@ -3,7 +3,7 @@ import { Button } from './Button';
 import { Icon } from './Icon';
 import { Modal } from './Modal';
 
-export type MessageViewItem = {
+export type ValidationListItem = {
   id: string;
   title: string;
   subtitle?: string;
@@ -19,24 +19,24 @@ const TYPE_ICON = {
   info: 'info',
 } as const;
 
-export function MessageView({
+export function ValidationList({
   items,
   emptyLabel = 'No messages',
 }: {
-  items: MessageViewItem[];
+  items: ValidationListItem[];
   emptyLabel?: string;
 }) {
-  const [active, setActive] = useState<MessageViewItem | null>(null);
+  const [active, setActive] = useState<ValidationListItem | null>(null);
   if (items.length === 0) return <p className="tsui-message-empty">{emptyLabel}</p>;
 
-  const groups = items.reduce<Record<string, MessageViewItem[]>>((acc, item) => {
+  const groups = items.reduce<Record<string, ValidationListItem[]>>((acc, item) => {
     const key = item.group ?? 'Messages';
     acc[key] = acc[key] ? [...acc[key], item] : [item];
     return acc;
   }, {});
 
   return (
-    <div className="tsui-message-view">
+    <div className="tsui-validation-list">
       {Object.entries(groups).map(([group, groupItems]) => (
         <section key={group}>
           <h3>
@@ -73,7 +73,7 @@ export function MessageView({
   );
 }
 
-export function MessageViewButton({
+export function ValidationListButton({
   count,
   onClick,
 }: {

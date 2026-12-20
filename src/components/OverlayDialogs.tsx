@@ -50,13 +50,13 @@ export function ActionSheet({
   );
 }
 
-export type SelectDialogItem = {
+export type PickerDialogItem = {
   id: string;
   title: string;
   description?: string;
 };
 
-export function SelectDialog({
+export function PickerDialog({
   open,
   title = 'Select',
   items,
@@ -67,7 +67,7 @@ export function SelectDialog({
 }: {
   open: boolean;
   title?: string;
-  items: SelectDialogItem[];
+  items: PickerDialogItem[];
   multiple?: boolean;
   selectedIds?: string[];
   onConfirm: (ids: string[]) => void;
@@ -132,7 +132,7 @@ export function SelectDialog({
   );
 }
 
-export function ViewSettingsDialog({
+export function ViewSettings({
   open,
   sortFields,
   filterFields,
@@ -216,22 +216,22 @@ export function ViewSettingsDialog({
   );
 }
 
-export function VariantManagement({
-  variants,
+export function SavedViews({
+  views,
   value,
   onChange,
   onSave,
 }: {
-  variants: Array<{ id: string; label: string }>;
+  views: Array<{ id: string; label: string }>;
   value: string;
   onChange: (id: string) => void;
   onSave?: () => void;
 }) {
   return (
-    <div className="tsui-variant">
+    <div className="tsui-saved-views">
       <SearchableSelect
         value={value}
-        options={variants.map((item) => ({ value: item.id, label: item.label }))}
+        options={views.map((item) => ({ value: item.id, label: item.label }))}
         onChange={onChange}
       />
       {onSave ? (

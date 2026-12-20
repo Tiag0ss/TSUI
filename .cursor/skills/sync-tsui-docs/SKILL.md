@@ -7,7 +7,7 @@ description: Realign TSUI playground Usage snippets with live Examples, generate
 
 ## Check
 
-1. For each changed page, compare `usage` in `playground/catalog.ts` with the live demo in `playground/examples.tsx` or `playground/examplesGap.tsx`.
+1. For each changed page, compare `usage` in `playground/catalog.ts` with the live demo in `playground/examples.tsx` or `playground/examplesExtra.tsx`.
 2. Usage must show the same components, variants, props, and sample values as the Example.
 3. Confirm Import names match the public exports used by Usage.
 4. Confirm removed page ids still resolve through `PAGE_ALIASES` in `playground/App.tsx`.

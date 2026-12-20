@@ -19,7 +19,7 @@ description: Add or extend a TSUI React component with source, styles, public ex
 ## Document
 
 1. Add a `playground/catalog.ts` entry: id, title, group, summary, importNames, usage, props, notes.
-2. Add a live example in `playground/examples.tsx` or `playground/examplesGap.tsx`.
+2. Add a live example in `playground/examples.tsx` or `playground/examplesExtra.tsx`.
 3. Make Usage match the Example exactly.
 4. Run `node scripts/generate-catalog-props.mjs`.
 5. Run `pnpm typecheck`, `pnpm test`, and `pnpm mcp:test`.

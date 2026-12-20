@@ -3,7 +3,7 @@ import { cx } from '../lib/cx';
 import { Button } from './Button';
 import { Icon } from './Icon';
 
-export function FilterBar({
+export function FilterToolbar({
   children,
   actions,
   applied,
@@ -32,14 +32,14 @@ export function FilterBar({
   const expanded = !collapsible || open;
 
   return (
-    <section className={cx('tsui-filter-bar', expanded ? 'is-open' : 'is-collapsed')}>
-      <div className="tsui-filter-bar-header">
-        <div className="tsui-filter-bar-title">
+    <section className={cx('tsui-filter-toolbar', expanded ? 'is-open' : 'is-collapsed')}>
+      <div className="tsui-filter-toolbar-header">
+        <div className="tsui-filter-toolbar-title">
           <Icon name="funnel" size={15} />
           <strong>{title}</strong>
-          {activeCount > 0 ? <span className="tsui-filter-bar-count">{activeCount}</span> : null}
+          {activeCount > 0 ? <span className="tsui-filter-toolbar-count">{activeCount}</span> : null}
         </div>
-        <div className="tsui-filter-bar-header-actions">
+        <div className="tsui-filter-toolbar-header-actions">
           {onClear && activeCount > 0 ? (
             <Button variant="ghost" size="sm" onClick={onClear}>
               {clearLabel}
@@ -53,17 +53,17 @@ export function FilterBar({
         </div>
       </div>
       {expanded ? (
-        <div className="tsui-filter-bar-body">
-          <div className="tsui-filter-bar-fields">{children}</div>
-          {actions ? <div className="tsui-filter-bar-actions">{actions}</div> : null}
+        <div className="tsui-filter-toolbar-body">
+          <div className="tsui-filter-toolbar-fields">{children}</div>
+          {actions ? <div className="tsui-filter-toolbar-actions">{actions}</div> : null}
         </div>
       ) : null}
-      {applied ? <div className="tsui-filter-bar-applied">{applied}</div> : null}
+      {applied ? <div className="tsui-filter-toolbar-applied">{applied}</div> : null}
     </section>
   );
 }
 
-export function FilterBarField({
+export function FilterToolbarField({
   label,
   children,
 }: {
@@ -71,8 +71,8 @@ export function FilterBarField({
   children: ReactNode;
 }) {
   return (
-    <div className="tsui-filter-bar-field">
-      <span className="tsui-filter-bar-label">{label}</span>
+    <div className="tsui-filter-toolbar-field">
+      <span className="tsui-filter-toolbar-label">{label}</span>
       {children}
     </div>
   );

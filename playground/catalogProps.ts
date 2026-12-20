@@ -1276,7 +1276,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Items to render."
     }
   ],
-  "ObjectStatus": [
+  "StatusText": [
     {
       "name": "children",
       "type": "ReactNode",
@@ -1558,7 +1558,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Empty Label."
     }
   ],
-  "FilterBar": [
+  "FilterToolbar": [
     {
       "name": "children",
       "type": "ReactNode",
@@ -1622,7 +1622,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Initial expanded state."
     }
   ],
-  "FilterBarField": [
+  "FilterToolbarField": [
     {
       "name": "label",
       "type": "ReactNode",
@@ -1657,7 +1657,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Nested content."
     }
   ],
-  "IftaLabel": [
+  "InsetLabel": [
     {
       "name": "label",
       "type": "ReactNode",
@@ -1690,151 +1690,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onEscape",
       "type": "(() => void)",
       "description": "Called on escape."
-    }
-  ],
-  "ActionSheet": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "description": "Whether the control is open."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "defaultValue": "'Actions'",
-      "description": "Heading or title."
-    },
-    {
-      "name": "actions",
-      "type": "{ id: string; label: string; danger?: boolean; onClick?: () => void; }[]",
-      "description": "Action controls."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "description": "Called when the overlay should close."
-    }
-  ],
-  "SelectDialog": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "description": "Whether the control is open."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "defaultValue": "'Select'",
-      "description": "Heading or title."
-    },
-    {
-      "name": "items",
-      "type": "SelectDialogItem[]",
-      "description": "Items to render."
-    },
-    {
-      "name": "multiple",
-      "type": "boolean",
-      "defaultValue": "false",
-      "description": "Multiple."
-    },
-    {
-      "name": "selectedIds",
-      "type": "string[]",
-      "description": "Selected Ids."
-    },
-    {
-      "name": "onConfirm",
-      "type": "(ids: string[]) => void",
-      "description": "Called on confirm."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "description": "Called when the overlay should close."
-    }
-  ],
-  "ViewSettingsDialog": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "description": "Whether the control is open."
-    },
-    {
-      "name": "sortFields",
-      "type": "{ id: string; label: string; }[]",
-      "description": "Sort Fields."
-    },
-    {
-      "name": "filterFields",
-      "type": "{ id: string; label: string; options: string[]; }[]",
-      "description": "Filter Fields."
-    },
-    {
-      "name": "groupFields",
-      "type": "{ id: string; label: string; }[]",
-      "description": "Group Fields."
-    },
-    {
-      "name": "onConfirm",
-      "type": "(value: { sortBy: string; descending: boolean; filters: Record<string, string>; groupBy: string; }) => void",
-      "description": "Called on confirm."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "description": "Called when the overlay should close."
-    }
-  ],
-  "VariantManagement": [
-    {
-      "name": "variants",
-      "type": "{ id: string; label: string; }[]",
-      "description": "Variants."
-    },
-    {
-      "name": "value",
-      "type": "string",
-      "description": "Current value."
-    },
-    {
-      "name": "onChange",
-      "type": "(id: string) => void",
-      "description": "Called when the value changes."
-    },
-    {
-      "name": "onSave",
-      "type": "(() => void)",
-      "description": "Called on save."
-    }
-  ],
-  "UserSettingsDialog": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "description": "Whether the control is open."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "description": "Called when the overlay should close."
-    }
-  ],
-  "BarcodeScannerDialog": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "description": "Whether the control is open."
-    },
-    {
-      "name": "onClose",
-      "type": "() => void",
-      "description": "Called when the overlay should close."
-    },
-    {
-      "name": "onScan",
-      "type": "(value: string) => void",
-      "description": "Called on scan."
     }
   ],
   "Icon": [
@@ -1908,7 +1763,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Called on item click."
     }
   ],
-  "AnalyticalCardHeader": [
+  "MetricHeader": [
     {
       "name": "title",
       "type": "string",
@@ -1941,7 +1796,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "State."
     }
   ],
-  "NumericSideIndicator": [
+  "MetricStat": [
     {
       "name": "title",
       "type": "string",
@@ -2552,31 +2407,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Alt Confirm Label."
     }
   ],
-  "MessageView": [
-    {
-      "name": "items",
-      "type": "MessageViewItem[]",
-      "description": "Items to render."
-    },
-    {
-      "name": "emptyLabel",
-      "type": "string",
-      "defaultValue": "'No messages'",
-      "description": "Empty Label."
-    }
-  ],
-  "MessageViewButton": [
-    {
-      "name": "count",
-      "type": "number",
-      "description": "Count."
-    },
-    {
-      "name": "onClick",
-      "type": "() => void",
-      "description": "Click handler."
-    }
-  ],
   "MeterGroup": [
     {
       "name": "items",
@@ -2776,6 +2606,151 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Called when an item is selected."
     }
   ],
+  "ActionSheet": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Whether the control is open."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "defaultValue": "'Actions'",
+      "description": "Heading or title."
+    },
+    {
+      "name": "actions",
+      "type": "{ id: string; label: string; danger?: boolean; onClick?: () => void; }[]",
+      "description": "Action controls."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "description": "Called when the overlay should close."
+    }
+  ],
+  "PickerDialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Whether the control is open."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "defaultValue": "'Select'",
+      "description": "Heading or title."
+    },
+    {
+      "name": "items",
+      "type": "PickerDialogItem[]",
+      "description": "Items to render."
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Multiple."
+    },
+    {
+      "name": "selectedIds",
+      "type": "string[]",
+      "description": "Selected Ids."
+    },
+    {
+      "name": "onConfirm",
+      "type": "(ids: string[]) => void",
+      "description": "Called on confirm."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "description": "Called when the overlay should close."
+    }
+  ],
+  "ViewSettings": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Whether the control is open."
+    },
+    {
+      "name": "sortFields",
+      "type": "{ id: string; label: string; }[]",
+      "description": "Sort Fields."
+    },
+    {
+      "name": "filterFields",
+      "type": "{ id: string; label: string; options: string[]; }[]",
+      "description": "Filter Fields."
+    },
+    {
+      "name": "groupFields",
+      "type": "{ id: string; label: string; }[]",
+      "description": "Group Fields."
+    },
+    {
+      "name": "onConfirm",
+      "type": "(value: { sortBy: string; descending: boolean; filters: Record<string, string>; groupBy: string; }) => void",
+      "description": "Called on confirm."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "description": "Called when the overlay should close."
+    }
+  ],
+  "SavedViews": [
+    {
+      "name": "views",
+      "type": "{ id: string; label: string; }[]",
+      "description": "Saved views with id and label."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Current value."
+    },
+    {
+      "name": "onChange",
+      "type": "(id: string) => void",
+      "description": "Called when the value changes."
+    },
+    {
+      "name": "onSave",
+      "type": "(() => void)",
+      "description": "Called on save."
+    }
+  ],
+  "UserSettingsDialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Whether the control is open."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "description": "Called when the overlay should close."
+    }
+  ],
+  "BarcodeScannerDialog": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Whether the control is open."
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "description": "Called when the overlay should close."
+    },
+    {
+      "name": "onScan",
+      "type": "(value: string) => void",
+      "description": "Called on scan."
+    }
+  ],
   "PageStickyChrome": [
     {
       "name": "children",
@@ -2852,7 +2827,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Default Collapsed."
     }
   ],
-  "DynamicPage": [
+  "ScrollPage": [
     {
       "name": "title",
       "type": "string",
@@ -2900,7 +2875,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Called on pinned change."
     }
   ],
-  "DynamicSideContent": [
+  "SideContent": [
     {
       "name": "main",
       "type": "ReactNode",
@@ -2947,11 +2922,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Extra class name."
     }
   ],
-  "FlexibleColumnLayout": [
+  "ColumnLayout": [
     {
       "name": "layout",
-      "type": "FlexibleColumnLayoutMode",
-      "defaultValue": "'TwoColumnsMidExpanded'",
+      "type": "ColumnLayoutMode",
+      "defaultValue": "'two-mid'",
       "description": "Layout."
     },
     {
@@ -2970,7 +2945,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "End."
     }
   ],
-  "ObjectPage": [
+  "DetailPage": [
     {
       "name": "title",
       "type": "string",
@@ -2988,7 +2963,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     },
     {
       "name": "sections",
-      "type": "ObjectPageSection[]",
+      "type": "DetailPageSection[]",
       "description": "Sections."
     }
   ],
@@ -3582,7 +3557,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Color."
     }
   ],
-  "ShellBar": [
+  "AppHeader": [
     {
       "name": "title",
       "type": "string",
@@ -3610,9 +3585,9 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Notification Count."
     },
     {
-      "name": "productSwitch",
+      "name": "appSwitcher",
       "type": "ReactNode",
-      "description": "Product Switch."
+      "description": "App Switcher."
     },
     {
       "name": "userMenu",
@@ -3625,7 +3600,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Action controls."
     }
   ],
-  "ProductSwitch": [
+  "AppSwitcher": [
     {
       "name": "items",
       "type": "{ id: string; title: string; subtitle?: string; onClick?: () => void; }[]",
@@ -4648,6 +4623,31 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "children",
       "type": "ReactNode",
       "description": "Nested content."
+    }
+  ],
+  "ValidationList": [
+    {
+      "name": "items",
+      "type": "ValidationListItem[]",
+      "description": "Items to render."
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "defaultValue": "'No messages'",
+      "description": "Empty Label."
+    }
+  ],
+  "ValidationListButton": [
+    {
+      "name": "count",
+      "type": "number",
+      "description": "Count."
+    },
+    {
+      "name": "onClick",
+      "type": "() => void",
+      "description": "Click handler."
     }
   ],
   "WhatsNewModal": [

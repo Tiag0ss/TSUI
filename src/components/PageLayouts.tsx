@@ -62,7 +62,7 @@ export function Panel({
   );
 }
 
-export function DynamicPage({
+export function ScrollPage({
   title,
   subtitle,
   actions,
@@ -110,13 +110,13 @@ export function DynamicPage({
   const headerVisible = Boolean(header) && (pinned || !collapsed);
 
   return (
-    <div className={cx('tsui-dynamic-page', className)}>
-      <div className="tsui-dynamic-page-title">
+    <div className={cx('tsui-scroll-page', className)}>
+      <div className="tsui-scroll-page-title">
         <div>
           <h2>{title}</h2>
           {subtitle ? <p>{subtitle}</p> : null}
         </div>
-        <div className="tsui-dynamic-page-actions">
+        <div className="tsui-scroll-page-actions">
           {actions}
           {header ? (
             <Button
@@ -131,24 +131,24 @@ export function DynamicPage({
           ) : null}
         </div>
       </div>
-      {headerVisible ? <div className="tsui-dynamic-page-header">{header}</div> : null}
+      {headerVisible ? <div className="tsui-scroll-page-header">{header}</div> : null}
       {header && !headerVisible ? (
         <button
           type="button"
-          className="tsui-dynamic-page-snap"
+          className="tsui-scroll-page-snap"
           onClick={() => setCollapsed(false)}
         >
           Show header
         </button>
       ) : null}
-      <div className="tsui-dynamic-page-body" ref={bodyRef} onScroll={onBodyScroll}>
+      <div className="tsui-scroll-page-body" ref={bodyRef} onScroll={onBodyScroll}>
         {children}
       </div>
     </div>
   );
 }
 
-export function DynamicSideContent({
+export function SideContent({
   main,
   side,
   sidePosition = 'end',
@@ -176,7 +176,7 @@ export function DynamicSideContent({
   return (
     <div
       className={cx(
-        'tsui-dynamic-side',
+        'tsui-side-content',
         `is-${sidePosition}`,
         stacked && 'is-stacked',
         !showSide && 'is-side-hidden',
@@ -192,39 +192,39 @@ export function DynamicSideContent({
   );
 }
 
-export type FlexibleColumnLayoutMode =
-  | 'OneColumn'
-  | 'TwoColumnsStartExpanded'
-  | 'TwoColumnsMidExpanded'
-  | 'ThreeColumnsMidExpanded';
+export type ColumnLayoutMode =
+  | 'one'
+  | 'two-start'
+  | 'two-mid'
+  | 'three';
 
-export function FlexibleColumnLayout({
-  layout = 'TwoColumnsMidExpanded',
+export function ColumnLayout({
+  layout = 'two-mid',
   start,
   mid,
   end,
 }: {
-  layout?: FlexibleColumnLayoutMode;
+  layout?: ColumnLayoutMode;
   start: ReactNode;
   mid?: ReactNode;
   end?: ReactNode;
 }) {
   return (
-    <div className={`tsui-fcl tsui-fcl-${layout}`}>
+    <div className={`tsui-column-layout tsui-column-layout-${layout}`}>
       <section>{start}</section>
-      {layout !== 'OneColumn' ? <section>{mid}</section> : null}
-      {layout === 'ThreeColumnsMidExpanded' ? <section>{end}</section> : null}
+      {layout !== 'one' ? <section>{mid}</section> : null}
+      {layout === 'three' ? <section>{end}</section> : null}
     </div>
   );
 }
 
-export type ObjectPageSection = {
+export type DetailPageSection = {
   id: string;
   title: string;
   content: ReactNode;
 };
 
-export function ObjectPage({
+export function DetailPage({
   title,
   subtitle,
   header,
@@ -233,10 +233,10 @@ export function ObjectPage({
   title: string;
   subtitle?: string;
   header?: ReactNode;
-  sections: ObjectPageSection[];
+  sections: DetailPageSection[];
 }) {
   return (
-    <article className="tsui-object-page">
+    <article className="tsui-detail-page">
       <header>
         <h2>{title}</h2>
         {subtitle ? <p>{subtitle}</p> : null}

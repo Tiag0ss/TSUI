@@ -21,7 +21,7 @@ export function FloatLabel({
   );
 }
 
-export function IftaLabel({
+export function InsetLabel({
   label,
   htmlFor,
   children,
@@ -31,7 +31,7 @@ export function IftaLabel({
   children: ReactNode;
 }) {
   return (
-    <div className="tsui-ifta-label">
+    <div className="tsui-inset-label">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>

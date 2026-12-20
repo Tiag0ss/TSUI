@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import {
   ActionSheet,
   AnimateOnScroll,
-  AnalyticalCardHeader,
+  MetricHeader,
   AreaChart,
   Avatar,
   AvatarBadge,
@@ -29,14 +29,14 @@ import {
   DateTimePicker,
   Divider,
   DynamicDateRange,
-  DynamicPage,
-  DynamicSideContent,
+  ScrollPage,
+  SideContent,
   ExpandableText,
   FileUploader,
   Chip,
-  FilterBar,
-  FilterBarField,
-  FlexibleColumnLayout,
+  FilterToolbar,
+  FilterToolbarField,
+  ColumnLayout,
   FloatLabel,
   FocusTrap,
   Form,
@@ -50,7 +50,7 @@ import {
   Icon,
   ICON_GROUPS,
   ICON_NAMES,
-  IftaLabel,
+  InsetLabel,
   Inplace,
   InputGroup,
   InputGroupAddon,
@@ -61,8 +61,8 @@ import {
   LineChart,
   Masonry,
   MediaGallery,
-  MessageView,
-  MessageViewButton,
+  ValidationList,
+  ValidationListButton,
   MeterGroup,
   Modal,
   MultiDatePicker,
@@ -71,9 +71,9 @@ import {
   OrganizationChart,
   NavigationLayout,
   NotificationList,
-  NumericSideIndicator,
-  ObjectPage,
-  ObjectStatus,
+  MetricStat,
+  DetailPage,
+  StatusText,
   Page,
   PageLoadingSkeleton,
   PageStickyActions,
@@ -82,17 +82,17 @@ import {
   Paper,
   PieChart,
   RadarChart,
-  ProductSwitch,
+  AppSwitcher,
   RangeSlider,
   ScatterChart,
   ScrollArea,
   Search,
   SearchableSelect,
   SegmentedTagBadge,
-  SelectDialog,
+  PickerDialog,
   Stack,
   Table,
-  ShellBar,
+  AppHeader,
   SplitButton,
   SplitterLayout,
   Terminal,
@@ -104,8 +104,8 @@ import {
   UploadCollection,
   UserMenu,
   UserSettingsDialog,
-  VariantManagement,
-  ViewSettingsDialog,
+  SavedViews,
+  ViewSettings,
   Wizard,
   createOverlayManager,
   resolveDynamicDateRange,
@@ -132,7 +132,7 @@ const CHART = [
   { label: 'Fri', value: 11 },
 ];
 
-export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
+export const EXTRA_EXAMPLES: Record<string, () => ReactNode> = {
   'color-picker': function ColorPickerExample() {
     const [color, setColor] = useState('#0d9488');
     return (
@@ -332,7 +332,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   'expandable-text': () => (
     <Demo>
       <ExpandableText>
-        TSUI now includes the remaining UI5 React surfaces: color, upload, search, layouts, and dialogs. This paragraph is long enough to collapse until the reader asks for the rest of the copy.
+        TSUI includes forms, overlays, tables, Markdown, and boards in one library. This paragraph is long enough to collapse until the reader asks for the rest of the copy.
       </ExpandableText>
     </Demo>
   ),
@@ -351,36 +351,36 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       />
     </Demo>
   ),
-  'object-status': () => (
+  'status-text': () => (
     <Demo>
       <div className="pg-row">
-        <ObjectStatus state="success">Active</ObjectStatus>
-        <ObjectStatus state="warning">Pending</ObjectStatus>
-        <ObjectStatus state="error">Blocked</ObjectStatus>
-        <ObjectStatus state="info">In review</ObjectStatus>
-        <ObjectStatus>Draft</ObjectStatus>
+        <StatusText state="success">Active</StatusText>
+        <StatusText state="warning">Pending</StatusText>
+        <StatusText state="error">Blocked</StatusText>
+        <StatusText state="info">In review</StatusText>
+        <StatusText>Draft</StatusText>
       </div>
       <div className="pg-row" style={{ marginTop: '0.75rem' }}>
-        <ObjectStatus state="success" inverted>
+        <StatusText state="success" inverted>
           Active
-        </ObjectStatus>
-        <ObjectStatus state="warning" inverted>
+        </StatusText>
+        <StatusText state="warning" inverted>
           Pending
-        </ObjectStatus>
-        <ObjectStatus state="error" inverted>
+        </StatusText>
+        <StatusText state="error" inverted>
           Blocked
-        </ObjectStatus>
+        </StatusText>
       </div>
     </Demo>
   ),
-  'analytical-card-header': () => (
+  'metric-header': () => (
     <Demo>
-      <AnalyticalCardHeader title="Revenue" subtitle="This month" value="12.4" scale="k EUR" trend="up" state="success" />
+      <MetricHeader title="Revenue" subtitle="This month" value="12.4" scale="k EUR" trend="up" state="success" />
     </Demo>
   ),
-  'numeric-side-indicator': () => (
+  'metric-stat': () => (
     <Demo>
-      <NumericSideIndicator title="Open tasks" number={18} unit="items" state="warning" />
+      <MetricStat title="Open tasks" number={18} unit="items" state="warning" />
     </Demo>
   ),
   'hero-banner': () => (
@@ -396,7 +396,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Card>
     </Demo>
   ),
-  'message-view': function MessageViewExample() {
+  'validation-list': function ValidationListExample() {
     const [open, setOpen] = useState(true);
     const items = [
       { id: '1', title: 'Name is required', type: 'error' as const, group: 'Form', details: 'Enter a name before saving.' },
@@ -404,21 +404,21 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     ];
     return (
       <Demo>
-        <MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />
-        {open ? <MessageView items={items} /> : <p className="pg-muted">Messages hidden.</p>}
+        <ValidationListButton count={items.length} onClick={() => setOpen((value) => !value)} />
+        {open ? <ValidationList items={items} /> : <p className="pg-muted">Messages hidden.</p>}
       </Demo>
     );
   },
-  'shell-bar': function ShellBarExample() {
+  'app-header': function AppHeaderExample() {
     const [query, setQuery] = useState('');
     return (
       <Demo>
-        <ShellBar
+        <AppHeader
           title="TSUI"
           search={<Search value={query} onChange={setQuery} />}
           notificationCount={2}
           notifications={<NotificationList items={[{ id: '1', title: 'New comment', time: 'now' }]} />}
-          productSwitch={<ProductSwitch items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }]} />}
+          appSwitcher={<AppSwitcher items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }]} />}
           userMenu={<UserMenu name="Ada" subtitle="Owner" items={[{ id: 'out', label: 'Sign out' }]} />}
         />
       </Demo>
@@ -524,20 +524,20 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Page>
     </Demo>
   ),
-  'dynamic-page': () => (
+  'scroll-page': () => (
     <Demo>
       <p className="pg-muted">Unpin the header, then scroll the order list. Pin keeps the filters visible while scrolling.</p>
-      <DynamicPage
-        className="pg-dynamic-page"
+      <ScrollPage
+        className="pg-scroll-page"
         title="Orders"
         subtitle="This week"
         actions={<Button size="sm">New order</Button>}
         header={
-          <FilterBar>
-            <FilterBarField label="Customer">
+          <FilterToolbar>
+            <FilterToolbarField label="Customer">
               <TextBox placeholder="Customer" />
-            </FilterBarField>
-          </FilterBar>
+            </FilterToolbarField>
+          </FilterToolbar>
         }
       >
         <div className="pg-stack">
@@ -548,10 +548,10 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
             </Paper>
           ))}
         </div>
-      </DynamicPage>
+      </ScrollPage>
     </Demo>
   ),
-  'dynamic-side-content': function DynamicSideContentExample() {
+  'side-content': function SideContentExample() {
     const [sidePosition, setSidePosition] = useState<'start' | 'end'>('end');
     const [showSide, setShowSide] = useState(true);
     const [equalSplit, setEqualSplit] = useState(false);
@@ -571,7 +571,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
             Equal split
           </Button>
         </div>
-        <DynamicSideContent
+        <SideContent
           sidePosition={sidePosition}
           showSide={showSide}
           equalSplit={equalSplit}
@@ -592,14 +592,14 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Demo>
     );
   },
-  'flexible-column-layout': () => (
+  'column-layout': () => (
     <Demo>
-      <FlexibleColumnLayout start={<p>List</p>} mid={<p>Detail</p>} />
+      <ColumnLayout start={<p>List</p>} mid={<p>Detail</p>} />
     </Demo>
   ),
-  'object-page': () => (
+  'detail-page': () => (
     <Demo>
-      <ObjectPage
+      <DetailPage
         title="Ada Lovelace"
         subtitle="Owner"
         sections={[
@@ -609,7 +609,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       />
     </Demo>
   ),
-  'filter-bar': function FilterBarExample() {
+  'filter-toolbar': function FilterToolbarExample() {
     const people = [
       { id: '1', name: 'Ada Lovelace', role: 'Editor', status: 'Active' },
       { id: '2', name: 'Grace Hopper', role: 'Admin', status: 'Active' },
@@ -643,7 +643,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     return (
       <Demo>
         <div style={{ display: 'grid', gap: '0.8rem' }}>
-          <FilterBar
+          <FilterToolbar
             collapsible
             activeCount={chips.length}
             onClear={clear}
@@ -666,10 +666,10 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
             }
             actions={<Button onClick={() => setApplied({ name, role, status })}>Apply</Button>}
           >
-            <FilterBarField label="Name">
+            <FilterToolbarField label="Name">
               <TextBox value={name} onChange={(event) => setName(event.target.value)} placeholder="Search people" />
-            </FilterBarField>
-            <FilterBarField label="Role">
+            </FilterToolbarField>
+            <FilterToolbarField label="Role">
               <SearchableSelect
                 value={role}
                 onChange={setRole}
@@ -681,8 +681,8 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
                   { value: 'Viewer', label: 'Viewer' },
                 ]}
               />
-            </FilterBarField>
-            <FilterBarField label="Status">
+            </FilterToolbarField>
+            <FilterToolbarField label="Status">
               <SearchableSelect
                 value={status}
                 onChange={setStatus}
@@ -694,8 +694,8 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
                   { value: 'Disabled', label: 'Disabled' },
                 ]}
               />
-            </FilterBarField>
-          </FilterBar>
+            </FilterToolbarField>
+          </FilterToolbar>
           <p className="pg-muted">{rows.length === 1 ? '1 person' : `${rows.length} people`}</p>
           <Table
             columns={[
@@ -719,13 +719,13 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Demo>
     );
   },
-  'select-dialog': function SelectDialogExample() {
+  'picker-dialog': function PickerDialogExample() {
     const [open, setOpen] = useState(false);
     const [ids, setIds] = useState<string[]>([]);
     return (
       <Demo>
         <Button onClick={() => setOpen(true)}>Select people</Button>
-        <SelectDialog
+        <PickerDialog
           open={open}
           multiple
           items={[
@@ -745,7 +745,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     return (
       <Demo>
         <Button onClick={() => setOpen(true)}>View settings</Button>
-        <ViewSettingsDialog
+        <ViewSettings
           open={open}
           sortFields={[{ id: 'name', label: 'Name' }, { id: 'role', label: 'Role' }]}
           filterFields={[{ id: 'role', label: 'Role', options: ['Owner', 'Editor'] }]}
@@ -756,15 +756,15 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Demo>
     );
   },
-  'variant-management': function VariantExample() {
+  'saved-views': function SavedViewsExample() {
     const [view, setView] = useState('default');
     return (
       <Demo>
-        <VariantManagement
+        <SavedViews
           value={view}
           onChange={setView}
           onSave={() => undefined}
-          variants={[
+          views={[
             { id: 'default', label: 'Standard' },
             { id: 'compact', label: 'Compact' },
           ]}
@@ -895,9 +895,9 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <PageLoadingSkeleton />
     </Demo>
   ),
-  'product-switch': () => (
+  'app-switcher': () => (
     <Demo>
-      <ProductSwitch
+      <AppSwitcher
         items={[
           { id: 'docs', title: 'Docs', subtitle: 'Library' },
           { id: 'boards', title: 'Boards', subtitle: 'Kanban' },
@@ -1127,9 +1127,9 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
           <FloatLabel label="Username" htmlFor="float-user">
             <TextBox id="float-user" placeholder=" " value={user} onChange={(event) => setUser(event.target.value)} />
           </FloatLabel>
-          <IftaLabel label="Email" htmlFor="ifta-email">
-            <TextBox id="ifta-email" defaultValue="ada@example.com" />
-          </IftaLabel>
+          <InsetLabel label="Email" htmlFor="inset-email">
+            <TextBox id="inset-email" defaultValue="ada@example.com" />
+          </InsetLabel>
         </div>
       </Demo>
     );
