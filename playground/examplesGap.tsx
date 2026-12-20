@@ -432,11 +432,27 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Demo>
     );
   },
-  'navigation-layout': () => (
-    <Demo>
-      <NavigationLayout navigation={<p>Inbox · Archive</p>}>Main content</NavigationLayout>
-    </Demo>
-  ),
+  'navigation-layout': function NavigationLayoutExample() {
+    const [section, setSection] = useState('Inbox');
+    return (
+      <Demo>
+        <NavigationLayout
+          navigation={
+            <nav className="pg-nav-layout-menu" aria-label="Mailbox">
+              {['Inbox', 'Archive', 'Sent'].map((item) => (
+                <Button key={item} size="sm" variant={section === item ? 'secondary' : 'ghost'} onClick={() => setSection(item)}>
+                  {item}
+                </Button>
+              ))}
+            </nav>
+          }
+        >
+          <strong>{section}</strong>
+          <p className="pg-muted">This shell places a collapsible navigation slot beside page content. Use Sidebar for the app rail.</p>
+        </NavigationLayout>
+      </Demo>
+    );
+  },
   toolbar: function ToolbarExample() {
     const [filter, setFilter] = useState('all');
     const [status, setStatus] = useState('Ready');
@@ -501,9 +517,12 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   ),
   'dynamic-page': () => (
     <Demo>
+      <p className="pg-muted">Unpin the header, then scroll the order list. Pin keeps the filters visible while scrolling.</p>
       <DynamicPage
+        className="pg-dynamic-page"
         title="Orders"
         subtitle="This week"
+        actions={<Button size="sm">New order</Button>}
         header={
           <FilterBar>
             <FilterBarField label="Customer">
@@ -512,15 +531,58 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
           </FilterBar>
         }
       >
-        Order list
+        <div className="pg-stack">
+          {Array.from({ length: 12 }, (_, index) => (
+            <Paper key={index}>
+              <strong>Order {1840 + index}</strong>
+              <p className="pg-muted">Customer {index % 2 === 0 ? 'Northwind' : 'Contoso'} · {index % 3 === 0 ? 'Open' : 'Shipped'}</p>
+            </Paper>
+          ))}
+        </div>
       </DynamicPage>
     </Demo>
   ),
-  'dynamic-side-content': () => (
-    <Demo>
-      <DynamicSideContent main={<p>Main content</p>} side={<p>Side details</p>} />
-    </Demo>
-  ),
+  'dynamic-side-content': function DynamicSideContentExample() {
+    const [sidePosition, setSidePosition] = useState<'start' | 'end'>('end');
+    const [showSide, setShowSide] = useState(true);
+    const [equalSplit, setEqualSplit] = useState(false);
+    return (
+      <Demo>
+        <div className="pg-row" style={{ marginBottom: '0.75rem' }}>
+          <Button size="sm" variant={sidePosition === 'start' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('start')}>
+            Side start
+          </Button>
+          <Button size="sm" variant={sidePosition === 'end' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('end')}>
+            Side end
+          </Button>
+          <Button size="sm" variant={showSide ? 'secondary' : 'ghost'} onClick={() => setShowSide((value) => !value)}>
+            {showSide ? 'Hide side' : 'Show side'}
+          </Button>
+          <Button size="sm" variant={equalSplit ? 'secondary' : 'ghost'} onClick={() => setEqualSplit((value) => !value)}>
+            Equal split
+          </Button>
+        </div>
+        <DynamicSideContent
+          sidePosition={sidePosition}
+          showSide={showSide}
+          equalSplit={equalSplit}
+          sideWidth="18rem"
+          main={
+            <Paper>
+              <strong>Invoice 2048</strong>
+              <p className="pg-muted">Main content stays flexible. The side pane can move, hide, or share the width equally.</p>
+            </Paper>
+          }
+          side={
+            <>
+              <strong>Details</strong>
+              <p className="pg-muted">Due 12 Jan · EUR 1,240 · Status Open</p>
+            </>
+          }
+        />
+      </Demo>
+    );
+  },
   'flexible-column-layout': () => (
     <Demo>
       <FlexibleColumnLayout start={<p>List</p>} mid={<p>Detail</p>} />
@@ -939,11 +1001,30 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Stack>
     </Demo>
   ),
-  container: () => (
-    <Demo>
-      <Container maxWidth="md">Page content</Container>
-    </Demo>
-  ),
+  container: function ContainerExample() {
+    const [maxWidth, setMaxWidth] = useState<'sm' | 'md' | 'lg' | 'xl' | false>('md');
+    return (
+      <Demo>
+        <div className="pg-row" style={{ marginBottom: '0.75rem' }}>
+          {(['sm', 'md', 'lg', 'xl', false] as const).map((value) => (
+            <Button key={String(value)} size="sm" variant={maxWidth === value ? 'secondary' : 'ghost'} onClick={() => setMaxWidth(value)}>
+              {value === false ? 'Full' : value}
+            </Button>
+          ))}
+        </div>
+        <div className="pg-container-stage">
+          <Container maxWidth={maxWidth}>
+            <Paper>
+              <strong>Centered column</strong>
+              <p className="pg-muted">
+                maxWidth {maxWidth === false ? 'false' : maxWidth}. The column stays in the middle of the page and stops growing past the selected width.
+              </p>
+            </Paper>
+          </Container>
+        </div>
+      </Demo>
+    );
+  },
   grid: () => (
     <Demo>
       <Grid columns={3} gap={3}>
@@ -994,24 +1075,38 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   },
   'page-sticky-chrome': () => (
     <Demo>
-      <PageStickyChrome>
+      <p className="pg-muted">Scroll inside the frame. The title strip stays at the top.</p>
+      <div className="pg-scroll-frame">
+        <PageStickyChrome>
+          <div className="pg-row">
+            <strong>Order 1842</strong>
+            <span className="pg-muted">Open</span>
+          </div>
+        </PageStickyChrome>
+        <div className="pg-scroll-body">
+          {Array.from({ length: 10 }, (_, index) => (
+            <p key={index}>Line {index + 1}. Page sticky chrome keeps the page header in view while the body scrolls.</p>
+          ))}
+        </div>
+      </div>
+    </Demo>
+  ),
+  'page-sticky-actions': () => (
+    <Demo>
+      <p className="pg-muted">Scroll inside the frame. Publish and Discard stay at the bottom.</p>
+      <div className="pg-scroll-frame">
+        <div className="pg-scroll-body">
+          {Array.from({ length: 10 }, (_, index) => (
+            <p key={index}>Line {index + 1}. Page sticky actions keep the commit row in view while the body scrolls.</p>
+          ))}
+        </div>
         <PageStickyActions>
           <Button size="sm">Publish</Button>
           <Button size="sm" variant="ghost">
             Discard
           </Button>
         </PageStickyActions>
-      </PageStickyChrome>
-    </Demo>
-  ),
-  'page-sticky-actions': () => (
-    <Demo>
-      <PageStickyActions>
-        <Button size="sm">Publish</Button>
-        <Button size="sm" variant="ghost">
-          Discard
-        </Button>
-      </PageStickyActions>
+      </div>
     </Demo>
   ),
   'bar-chart': () => (

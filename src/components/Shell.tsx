@@ -99,15 +99,32 @@ export function UserMenu({
 export function NavigationLayout({
   navigation,
   children,
+  defaultOpen = true,
+  open: openProp,
+  onOpenChange,
 }: {
   navigation: ReactNode;
   children: ReactNode;
+  defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(true);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen);
+  const open = openProp ?? uncontrolledOpen;
+
+  function setOpen(next: boolean) {
+    if (openProp == null) setUncontrolledOpen(next);
+    onOpenChange?.(next);
+  }
+
   return (
     <div className={`tsui-nav-layout${open ? '' : ' is-collapsed'}`}>
       <aside>
-        <IconButton label={open ? 'Collapse navigation' : 'Expand navigation'} icon={<Icon name="menu" />} onClick={() => setOpen((value) => !value)} />
+        <IconButton
+          label={open ? 'Collapse navigation' : 'Expand navigation'}
+          icon={<Icon name="menu" />}
+          onClick={() => setOpen(!open)}
+        />
         {open ? navigation : null}
       </aside>
       <div className="tsui-nav-layout-main">{children}</div>

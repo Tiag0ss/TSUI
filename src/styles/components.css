@@ -579,7 +579,7 @@
   z-index: 10;
   background: var(--tsui-bg);
   border-bottom: 1px solid var(--tsui-border);
-  padding-bottom: 0.5rem;
+  padding: 0.55rem 0.75rem;
 }
 .tsui-sticky-actions {
   position: sticky;
@@ -587,7 +587,7 @@
   z-index: 10;
   background: var(--tsui-bg);
   border-top: 1px solid var(--tsui-border);
-  padding-top: 0.5rem;
+  padding: 0.55rem 0.75rem;
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;

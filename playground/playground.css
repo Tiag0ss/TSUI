@@ -124,6 +124,34 @@
   padding: 1rem;
 }
 
+.pg-container-stage {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--tsui-accent) 8%, transparent), transparent 18%, transparent 82%, color-mix(in srgb, var(--tsui-accent) 8%, transparent)),
+    var(--tsui-surface);
+  border: 1px dashed var(--tsui-border);
+  border-radius: var(--tsui-radius-sm);
+  padding: 0.85rem 0;
+}
+
+.pg-dynamic-page { height: 22rem; }
+
+.pg-scroll-frame {
+  height: 16rem;
+  overflow: auto;
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius-sm);
+  background: var(--tsui-bg);
+}
+
+.pg-scroll-body { padding: 0.85rem 0.9rem 1.2rem; }
+.pg-scroll-body p { margin: 0 0 0.7rem; }
+
+.pg-nav-layout-menu {
+  display: grid;
+  gap: 0.3rem;
+}
+.pg-nav-layout-menu .tsui-btn { justify-content: flex-start; }
+
 .pg-fab-stage {
   position: relative;
   min-height: 14rem;

@@ -99,7 +99,7 @@
         "ICON_GROUPS",
         "Icon"
       ],
-      "usage": "{ICON_NAMES.map((name) => (\n  <Icon key={name} name={name} />\n))}",
+      "usage": "<TextBox value={query} onChange={(event) => setQuery(event.target.value)} placeholder=\"Search icons\" />\n{ICON_GROUPS.map((group) => ({\n  ...group,\n  names: group.names.filter((name) => !query || name.includes(query) || group.title.toLowerCase().includes(query)),\n}))\n  .filter((group) => group.names.length)\n  .map((group) => (\n    <section key={group.id}>\n      <h4>{group.title}</h4>\n      {group.names.map((name) => (\n        <button key={name} type=\"button\" title={`Copy ${name}`} onClick={() => navigator.clipboard.writeText(name)}>\n          <Icon name={name} size={22} />\n          <span>{name}</span>\n        </button>\n      ))}\n    </section>\n  ))}",
       "keywords": [
         "lucide",
         "icons",
@@ -175,7 +175,7 @@
       "importNames": [
         "IconButton"
       ],
-      "usage": "<IconButton label=\"Search\" icon={<Icon name=\"search\" />} />\n<IconButton label=\"Close\" icon={<Icon name=\"x\" />} />",
+      "usage": "<IconButton label=\"Search\" icon={<Icon name=\"search\" />} />\n<IconButton label=\"Close\" icon={<Icon name=\"x\" />} />\n<IconButton label=\"Settings\" icon={<Icon name=\"settings\" />} />",
       "props": [
         {
           "name": "label",
@@ -276,7 +276,7 @@
       "importNames": [
         "SpeedDial"
       ],
-      "usage": "<div style={{ position: 'relative', minHeight: 220 }}>\n  <SpeedDial\n    anchor=\"end\"\n    actions={[\n      { id: 'note', label: 'Note', onClick: createNote },\n      { id: 'task', label: 'Task', onClick: createTask },\n    ]}\n  />\n</div>",
+      "usage": "<div style={{ position: 'relative', minHeight: 220 }}>\n  <SpeedDial\n    anchor=\"end\"\n    actions={[\n      { id: 'note', label: 'Note', icon: <Icon name=\"square-pen\" size={16} />, onClick: createNote },\n      { id: 'task', label: 'Task', icon: <Icon name=\"check\" size={16} />, onClick: createTask },\n      { id: 'file', label: 'File', icon: <Icon name=\"file\" size={16} />, onClick: createFile },\n    ]}\n  />\n</div>",
       "props": [
         {
           "name": "actions",
@@ -315,7 +315,7 @@
         "TextBox",
         "Field"
       ],
-      "usage": "<Field label=\"Email\" htmlFor=\"email\" error={invalid ? 'Enter a valid email address.' : undefined}>\n  <TextBox id=\"email\" type=\"email\" value={email} invalid={invalid} onChange={(event) => setEmail(event.target.value)} />\n</Field>",
+      "usage": "const [email, setEmail] = useState('ada@example.com');\nconst invalid = email.length > 0 && !email.includes('@');\n<Field label=\"Email\" htmlFor=\"doc-email\" error={invalid ? 'Enter a valid email address.' : undefined}>\n  <TextBox id=\"doc-email\" type=\"email\" value={email} invalid={invalid} onChange={(event) => setEmail(event.target.value)} />\n</Field>",
       "props": [
         {
           "name": "invalid",
@@ -343,7 +343,7 @@
       "importNames": [
         "TextArea"
       ],
-      "usage": "<TextArea rows={4} autoResize value={notes} onChange={(event) => setNotes(event.target.value)} />",
+      "usage": "const [notes, setNotes] = useState('Ship the docs with realistic copy.');\n<TextArea rows={4} autoResize value={notes} onChange={(event) => setNotes(event.target.value)} />",
       "props": [
         {
           "name": "autoResize",
@@ -385,7 +385,7 @@
       "importNames": [
         "NumberField"
       ],
-      "usage": "<NumberField value={qty} onChange={setQty} min={0} max={12} />",
+      "usage": "const [qty, setQty] = useState(3);\n<NumberField value={qty} onChange={setQty} min={0} max={12} />",
       "props": [
         {
           "name": "value",
@@ -436,7 +436,7 @@
         "Field",
         "Label"
       ],
-      "usage": "<Field label=\"Full name\" htmlFor=\"name\" required hint=\"Shown on comments and assignments.\">\n  <TextBox id=\"name\" defaultValue=\"Ada Lovelace\" />\n</Field>",
+      "usage": "<Field label=\"Full name\" htmlFor=\"doc-name\" required hint=\"Shown on comments and assignments.\">\n  <TextBox id=\"doc-name\" defaultValue=\"Ada Lovelace\" />\n</Field>",
       "props": [
         {
           "name": "label",
@@ -628,7 +628,7 @@
       "importNames": [
         "SearchableMultiSelect"
       ],
-      "usage": "<SearchableMultiSelect\n  values={tags}\n  onChange={setTags}\n  allowCreate\n  onCreateOption={createLabel}\n  options={[\n    { value: 'ui', label: 'UI' },\n    { value: 'docs', label: 'Docs' },\n    { value: 'infra', label: 'Infra' },\n  ]}\n/>",
+      "usage": "const [tags, setTags] = useState(['ui', 'docs']);\n<SearchableMultiSelect\n  values={tags}\n  onChange={setTags}\n  allowCreate\n  onCreateOption={createLabel}\n  options={[\n    { value: 'ui', label: 'UI' },\n    { value: 'docs', label: 'Docs' },\n    { value: 'infra', label: 'Infra' },\n  ]}\n/>",
       "props": [
         {
           "name": "values",
@@ -729,7 +729,7 @@
       "importNames": [
         "Slider"
       ],
-      "usage": "<Slider label=\"Volume\" value={volume} onChange={setVolume} />",
+      "usage": "const [volume, setVolume] = useState(40);\n<Slider label=\"Volume\" value={volume} onChange={setVolume} />",
       "props": [
         {
           "name": "value",
@@ -781,7 +781,7 @@
       "importNames": [
         "Rating"
       ],
-      "usage": "<Rating value={score} onChange={setScore} />",
+      "usage": "const [score, setScore] = useState(4);\n<Rating value={score} onChange={setScore} />",
       "props": [
         {
           "name": "value",
@@ -966,7 +966,7 @@
       "importNames": [
         "DatePicker"
       ],
-      "usage": "<DatePicker value={date} onChange={setDate} />",
+      "usage": "const [date, setDate] = useState('2026-12-19');\n<DatePicker value={date} onChange={setDate} />",
       "props": [
         {
           "name": "value",
@@ -1009,7 +1009,7 @@
         "InlineTextField",
         "InlineDateField"
       ],
-      "usage": "<InlineTextField value={name} onChange={(event) => setName(event.target.value)} />\n<InlineDateField value={due} onChange={(event) => setDue(event.target.value)} />",
+      "usage": "const [name, setName] = useState('Ada Lovelace');\nconst [due, setDue] = useState('2026-12-22');\n<InlineTextField value={name} onChange={(event) => setName(event.target.value)} />\n<InlineDateField value={due} onChange={(event) => setDue(event.target.value)} />",
       "props": [
         {
           "name": "value",
@@ -1192,7 +1192,7 @@
       "importNames": [
         "Table"
       ],
-      "usage": "<Table\n  selectable\n  growing\n  growStep={4}\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right' },\n  ]}\n  rows={people}\n/>",
+      "usage": "<Table\n  selectable\n  growing\n  growStep={4}\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, sortValue: (row) => row.name, editable: true },\n    { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, sortValue: (row) => row.score, align: 'right', editable: true },\n  ]}\n  rows={[\n    { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n    { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n    { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n    { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n    { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n    { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n    { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n  ]}\n/>",
       "props": [
         {
           "name": "columns",
@@ -1299,7 +1299,7 @@
       "importNames": [
         "DataGrid"
       ],
-      "usage": "<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true, pin: 'left', width: '12rem' },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true },\n  ]}\n  rows={people}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setPeople}\n/>",
+      "usage": "<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true, pin: 'left', width: '12rem', sortValue: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true, sortValue: (row) => row.score },\n  ]}\n  rows={[\n    { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n    { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n    { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n    { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n    { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n    { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n    { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n  ]}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setPeople}\n/>\n<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },\n  ]}\n  rows={[\n    {\n      id: 'eng',\n      name: 'Engineering',\n      role: 'Team',\n      score: 92,\n      children: [\n        { id: 'ada', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n        { id: 'alan', name: 'Alan Turing', role: 'Viewer', score: 88 },\n      ],\n    },\n    {\n      id: 'ops',\n      name: 'Operations',\n      role: 'Team',\n      score: 90,\n      children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],\n    },\n  ]}\n  getChildren={(row) => row.children}\n  defaultExpandedIds={['eng']}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  aggregations={{ score: 'sum' }}\n  onRowsChange={setTeams}\n/>",
       "props": [
         {
           "name": "columns",
@@ -1378,7 +1378,7 @@
       "importNames": [
         "TreeView"
       ],
-      "usage": "<TreeView\n  defaultExpandedIds={['docs']}\n  nodes={[\n    { id: 'docs', label: 'Docs', children: [{ id: 'readme', label: 'README' }, { id: 'api', label: 'API', children: [{ id: 'table', label: 'Table' }] }] },\n    { id: 'src', label: 'src', children: [{ id: 'index', label: 'index.ts' }] },\n  ]}\n/>",
+      "usage": "<TreeView\n  selectedId={selectedId}\n  onSelect={setSelectedId}\n  defaultExpandedIds={['docs', 'api']}\n  nodes={[\n    { id: 'docs', label: 'Docs', children: [{ id: 'readme', label: 'README' }, { id: 'api', label: 'API', children: [{ id: 'table', label: 'Table' }] }] },\n    { id: 'src', label: 'src', children: [{ id: 'index', label: 'index.ts' }] },\n  ]}\n/>",
       "props": [
         {
           "name": "nodes",
@@ -1440,7 +1440,7 @@
       "importNames": [
         "ImageList"
       ],
-      "usage": "<ImageList\n  items={[\n    { id: '1', src: river, alt: 'River', title: 'River' },\n    { id: '2', src: canyon, alt: 'Canyon', title: 'Canyon' },\n    { id: '3', src: dog, alt: 'Dog', title: 'Dog' },\n  ]}\n/>",
+      "usage": "<ImageList\n  items={[\n    { id: '1', src: 'https://picsum.photos/id/1015/400/240', alt: 'River', title: 'River' },\n    { id: '2', src: 'https://picsum.photos/id/1016/400/240', alt: 'Canyon', title: 'Canyon' },\n    { id: '3', src: 'https://picsum.photos/id/1025/400/240', alt: 'Dog', title: 'Dog' },\n  ]}\n/>",
       "props": [
         {
           "name": "items",
@@ -1501,7 +1501,7 @@
         "ToastProvider",
         "useToast"
       ],
-      "usage": "const { showToast } = useToast();\nshowToast({ title: 'Saved', message: 'Profile updated.', tone: 'success' });\nshowToast({ message: 'Could not reach the server.', tone: 'error' });",
+      "usage": "const { showToast } = useToast();\n<Button onClick={() => showToast({ title: 'Saved', message: 'Profile updated.', tone: 'success' })}>Success toast</Button>\n<Button variant=\"danger\" onClick={() => showToast({ message: 'Could not reach the server.', tone: 'error' })}>Error toast</Button>",
       "props": [
         {
           "name": "message",
@@ -1692,9 +1692,10 @@
       "summary": "App rail with pin, hover expand, nested items, and section labels.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Sidebar"
+        "Sidebar",
+        "UserAvatar"
       ],
-      "usage": "<Sidebar brand=\"TSUI\" persistKey=\"app.sidebar\" items={items} />",
+      "usage": "<Sidebar\n  brand=\"TSUI\"\n  persistKey=\"tsui.sidebar.pinned\"\n  defaultGroupsOpen={Boolean(query)}\n  items={menu}\n  header={\n    <>\n      <strong>TSUI</strong>\n      <span>Docs</span>\n    </>\n  }\n  footer={\n    <>\n      <UserAvatar userId=\"tiago\" name=\"Tiago\" size=\"sm\" />\n      <span>Playground user</span>\n    </>\n  }\n/>",
       "props": [
         {
           "name": "items",
@@ -1731,7 +1732,7 @@
         {
           "name": "header",
           "type": "ReactNode",
-          "description": "Header."
+          "description": "Header content."
         },
         {
           "name": "footer",
@@ -1742,7 +1743,7 @@
           "name": "defaultPinned",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Default Pinned."
+          "description": "Initial pin state."
         },
         {
           "name": "onPinnedChange",
@@ -2112,7 +2113,7 @@
         "CollapsibleFilterPanel",
         "PageLoadingSkeleton"
       ],
-      "usage": "<CollapsibleFilterPanel title=\"Saved filters\" activeCount={1} defaultOpen>\n  <Checkbox label=\"Assigned to me\" defaultChecked />\n</CollapsibleFilterPanel>\n<PageStickyChrome>\n  <PageStickyActions>\n    <Button size=\"sm\">Publish</Button>\n    <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n  </PageStickyActions>\n</PageStickyChrome>",
+      "usage": "<CollapsibleFilterPanel title=\"Saved filters\" activeCount={1} defaultOpen>\n  <Checkbox label=\"Assigned to me\" defaultChecked />\n</CollapsibleFilterPanel>\n<PageStickyChrome>\n  <strong>Order 1842</strong>\n</PageStickyChrome>\n{Array.from({ length: 8 }, (_, index) => (\n  <p key={index}>Line {index + 1}. Scroll to keep the sticky chrome and actions in view.</p>\n))}\n<PageStickyActions>\n  <Button size=\"sm\">Publish</Button>\n  <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n</PageStickyActions>",
       "props": [
         {
           "name": "title",
@@ -2128,6 +2129,11 @@
           "name": "children",
           "type": "ReactNode",
           "description": "Nested content."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class name."
         }
       ]
     },
@@ -2140,7 +2146,7 @@
       "importNames": [
         "AuthShell"
       ],
-      "usage": "<AuthShell title=\"Sign in\" description=\"Use your workspace account.\" footer=\"Need an invite? Ask an admin.\">\n  <form onSubmit={continueWithEmail}>\n    <Field label=\"Email\" htmlFor=\"auth-email\">\n      <TextBox id=\"auth-email\" type=\"email\" value={email} onChange={(event) => setEmail(event.target.value)} />\n    </Field>\n    <Button type=\"submit\">Continue</Button>\n  </form>\n</AuthShell>",
+      "usage": "const [step, setStep] = useState('email');\nconst [email, setEmail] = useState('ada@example.com');\nconst [password, setPassword] = useState('');\n<AuthShell\n  title={step === 'done' ? 'Welcome back' : step === 'password' ? 'Enter password' : 'Sign in'}\n  description={step === 'done' ? `Signed in as ${email}.` : step === 'password' ? `Continue as ${email}.` : 'Use your workspace account.'}\n  footer={step === 'done' ? undefined : 'Need an invite? Ask an admin.'}\n>\n  {step === 'email' ? (\n    <form onSubmit={continueWithEmail}>\n      <Field label=\"Email\" htmlFor=\"auth-email\" error={error || undefined}>\n        <TextBox id=\"auth-email\" type=\"email\" value={email} onChange={(event) => setEmail(event.target.value)} />\n      </Field>\n      <Button type=\"submit\">Continue</Button>\n    </form>\n  ) : null}\n  {step === 'password' ? (\n    <form onSubmit={signIn}>\n      <Field label=\"Password\" htmlFor=\"auth-password\" error={error || undefined} hint=\"Any password works in this demo.\">\n        <PasswordInput id=\"auth-password\" value={password} onChange={(event) => setPassword(event.target.value)} />\n      </Field>\n      <Button type=\"submit\" loading={loading}>Sign in</Button>\n      <Button type=\"button\" variant=\"ghost\" onClick={useDifferentEmail}>Use a different email</Button>\n    </form>\n  ) : null}\n  {step === 'done' ? (\n    <>\n      <Banner tone=\"success\">You are signed in.</Banner>\n      <Button variant=\"secondary\" onClick={startOver}>Start over</Button>\n    </>\n  ) : null}\n</AuthShell>",
       "props": [
         {
           "name": "title",
@@ -2266,7 +2272,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "title",
@@ -2322,7 +2328,7 @@
       "importNames": [
         "PromptModal"
       ],
-      "usage": "<Button onClick={() => setOpen(true)}>Rename view</Button>\n<PromptModal\n  open={open}\n  title=\"Rename view\"\n  label=\"Name\"\n  initialValue={name}\n  onCancel={close}\n  onConfirm={save}\n/>",
+      "usage": "<Button onClick={() => setOpen(true)}>Rename view</Button>\n<PromptModal\n  open={open}\n  title=\"Rename view\"\n  label=\"Name\"\n  initialValue=\"Release checklist\"\n  onCancel={close}\n  onConfirm={save}\n/>",
       "props": [
         {
           "name": "label",
@@ -2342,7 +2348,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "title",
@@ -2414,7 +2420,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "mode",
@@ -2471,7 +2477,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "title",
@@ -2824,7 +2830,7 @@
       "importNames": [
         "KanbanBoard"
       ],
-      "usage": "<KanbanBoard\n  columns={[\n    { id: 'backlog', label: 'Backlog' },\n    { id: 'ready', label: 'Ready' },\n    { id: 'doing', label: 'Doing', color: '#0d9488' },\n    { id: 'review', label: 'Review' },\n    { id: 'done', label: 'Done' },\n  ]}\n  items={items}\n  filters={[\n    { id: 'q', label: 'Search', type: 'search', placeholder: 'Search cards' },\n    { id: 'owner', label: 'Owner', type: 'select', field: 'meta.owner', options: [{ value: 'Ada', label: 'Ada' }] },\n  ]}\n  onItemMove={(payload) => setItems(payload.items)}\n  onItemClick={(item) => showToast({ message: item.title })}\n/>",
+      "usage": "<KanbanBoard\n  columns={[\n    { id: 'backlog', label: 'Backlog' },\n    { id: 'ready', label: 'Ready' },\n    { id: 'doing', label: 'Doing', color: '#0d9488' },\n    { id: 'review', label: 'Review' },\n    { id: 'done', label: 'Done' },\n  ]}\n  items={[\n    { id: '1', columnId: 'backlog', title: 'Audit tokens', subtitle: 'Light and dark', badge: 'design', meta: { owner: 'Ada' } },\n    { id: '2', columnId: 'ready', title: 'Form kit', subtitle: 'Labels, password, selects', color: '#0d9488' },\n    { id: '3', columnId: 'doing', title: 'Markdown editor', subtitle: 'Toolbar and upload', badge: 'docs', color: '#0369a1' },\n    { id: '4', columnId: 'doing', title: 'Gantt tree', subtitle: 'Parent and child rows' },\n    { id: '5', columnId: 'review', title: 'Docs shell', subtitle: 'Menu by type', color: '#7c3aed' },\n    { id: '6', columnId: 'done', title: 'Theme pickers', badge: 'done' },\n  ]}\n  filters={[\n    { id: 'q', label: 'Search', type: 'search', placeholder: 'Search cards' },\n    { id: 'owner', label: 'Owner', type: 'select', field: 'meta.owner', options: [{ value: 'Ada', label: 'Ada' }] },\n  ]}\n  onItemMove={(payload) => setItems(payload.items)}\n  onItemClick={(item) => showToast({ message: item.title })}\n/>",
       "props": [
         {
           "name": "columns",
@@ -3035,7 +3041,7 @@
         "HeatmapChart",
         "GaugeChart"
       ],
-      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n\n<BarChart data={chart} />\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>\n<AreaChart data={chart} />\n<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />\n<PieChart data={chart.slice(0, 3)} />\n<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support']}\n  series={[{ label: 'TSUI', values: [8, 9, 7, 6] }]}\n/>\n<HeatmapChart data={[{ x: 'Mon', y: 'Open', value: 4 }, { x: 'Tue', y: 'Open', value: 7 }]} />\n<GaugeChart value={72} label=\"Coverage\" />",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n\n<BarChart data={chart} />\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>\n<AreaChart data={chart} />\n<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />\n<PieChart data={chart.slice(0, 3)} />\n<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support', 'Themes']}\n  series={[\n    { label: 'TSUI', values: [8, 9, 7, 6, 9] },\n    { label: 'Target', values: [7, 8, 8, 7, 8] },\n  ]}\n/>\n<HeatmapChart\n  data={[\n    { x: 'Mon', y: 'Open', value: 4 },\n    { x: 'Tue', y: 'Open', value: 7 },\n    { x: 'Wed', y: 'Open', value: 3 },\n    { x: 'Mon', y: 'Closed', value: 2 },\n    { x: 'Tue', y: 'Closed', value: 5 },\n    { x: 'Wed', y: 'Closed', value: 6 },\n  ]}\n/>\n<GaugeChart value={72} label=\"Coverage\" />",
       "props": [
         {
           "name": "data",
@@ -3079,7 +3085,7 @@
       "importNames": [
         "ColorPicker"
       ],
-      "usage": "<ColorPicker value={color} onChange={setColor} />",
+      "usage": "const [color, setColor] = useState('#0d9488');\n<ColorPicker value={color} onChange={setColor} />",
       "props": [
         {
           "name": "value",
@@ -3102,7 +3108,7 @@
       "importNames": [
         "ColorPalette"
       ],
-      "usage": "<ColorPalette value={color} onChange={setColor} />",
+      "usage": "const [color, setColor] = useState('#2563eb');\n<ColorPalette value={color} onChange={setColor} />",
       "props": [
         {
           "name": "colors",
@@ -3133,7 +3139,7 @@
       "importNames": [
         "FileUploader"
       ],
-      "usage": "<FileUploader\n  multiple\n  onFiles={(files) => console.log(files)}\n/>",
+      "usage": "<FileUploader multiple onFiles={(next) => setNames(next.map((file) => file.name))} />",
       "props": [
         {
           "name": "onFiles",
@@ -3179,7 +3185,7 @@
       "importNames": [
         "MultiInput"
       ],
-      "usage": "<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n// initial tokens: Ada",
+      "usage": "const [tokens, setTokens] = useState(['Ada']);\n<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />",
       "props": [
         {
           "name": "tokens",
@@ -3297,7 +3303,7 @@
       "importNames": [
         "RangeSlider"
       ],
-      "usage": "<RangeSlider label=\"Score\" value={range} onChange={setRange} min={0} max={100} />\n<RangeSlider label=\"Price\" value={price} onChange={setPrice} min={10} max={80} step={5} />",
+      "usage": "const [range, setRange] = useState([20, 70]);\nconst [price, setPrice] = useState([15, 45]);\n<RangeSlider label=\"Score\" value={range} onChange={setRange} min={0} max={100} />\n<RangeSlider label=\"Price\" value={price} onChange={setPrice} min={10} max={80} step={5} />",
       "props": [
         {
           "name": "value",
@@ -3348,7 +3354,7 @@
       "importNames": [
         "DynamicDateRange"
       ],
-      "usage": "<DynamicDateRange value={range} onChange={setRange} />",
+      "usage": "const [range, setRange] = useState(() => resolveDynamicDateRange('thisWeek'));\n<DynamicDateRange value={range} onChange={setRange} />",
       "props": [
         {
           "name": "value",
@@ -3397,7 +3403,7 @@
       "importNames": [
         "Icon"
       ],
-      "usage": "<Icon name=\"search\" />\n<Icon name=\"settings\" size={20} />\n<Icon name=\"pizza\" size={20} />\n<Icon name=\"triangle-exclamation-point\" title=\"Warning\" />",
+      "usage": "<Icon name=\"search\" size={20} />\n<Icon name=\"settings\" size={20} />\n<Icon name=\"house\" size={20} />\n<Icon name=\"pizza\" size={20} />\n<Icon name=\"rocket\" size={20} />\n<Icon name=\"triangle-exclamation-point\" size={20} title=\"Warning\" />\n<Button size=\"sm\" variant=\"secondary\">Browse all icons</Button>",
       "props": [
         {
           "name": "name",
@@ -3465,7 +3471,7 @@
         "Calendar",
         "CalendarLegend"
       ],
-      "usage": "<Calendar value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>",
+      "usage": "const [value, setValue] = useState('2026-12-19');\n<Calendar value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>",
       "props": [
         {
           "name": "value",
@@ -3577,7 +3583,7 @@
       "importNames": [
         "MediaGallery"
       ],
-      "usage": "<MediaGallery\n  items={[\n    { id: '1', src: river, alt: 'River', title: 'River' },\n    { id: '2', src: canyon, alt: 'Canyon', title: 'Canyon' },\n    { id: '3', src: pug, alt: 'Pug', title: 'Pug' },\n  ]}\n/>",
+      "usage": "<MediaGallery\n  items={[\n    { id: '1', src: 'https://picsum.photos/id/1015/640/360', alt: 'River', title: 'River' },\n    { id: '2', src: 'https://picsum.photos/id/1016/640/360', alt: 'Canyon', title: 'Canyon' },\n    { id: '3', src: 'https://picsum.photos/id/1025/640/360', alt: 'Pug', title: 'Pug' },\n  ]}\n/>",
       "props": [
         {
           "name": "items",
@@ -3669,7 +3675,7 @@
         {
           "name": "subtitle",
           "type": "string",
-          "description": "Subtitle."
+          "description": "Secondary line under the title."
         },
         {
           "name": "value",
@@ -3747,7 +3753,7 @@
         {
           "name": "subtitle",
           "type": "string",
-          "description": "Subtitle."
+          "description": "Secondary line under the title."
         },
         {
           "name": "image",
@@ -3757,7 +3763,7 @@
         {
           "name": "actions",
           "type": "ReactNode",
-          "description": "Actions."
+          "description": "Action controls."
         }
       ]
     },
@@ -3792,7 +3798,7 @@
         "MessageView",
         "MessageViewButton"
       ],
-      "usage": "<MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />\n{open ? (\n  <MessageView\n    items={[\n      { id: '1', title: 'Name is required', type: 'error', group: 'Form', details: 'Enter a name before saving.' },\n      { id: '2', title: 'Draft is unsaved', type: 'warning', group: 'Form' },\n    ]}\n  />\n) : null}",
+      "usage": "<MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />\n{open ? (\n  <MessageView\n    items={[\n      { id: '1', title: 'Name is required', type: 'error', group: 'Form', details: 'Enter a name before saving.' },\n      { id: '2', title: 'Draft is unsaved', type: 'warning', group: 'Form', subtitle: 'Save before leaving the page.' },\n    ]}\n  />\n) : null}",
       "props": [
         {
           "name": "items",
@@ -3830,7 +3836,7 @@
         "MessageBox",
         "showMessageBox"
       ],
-      "usage": "<MessageBox\n  open={open}\n  type=\"confirm\"\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  confirmLabel=\"Delete\"\n  onAction={onAction}\n/>\nconst action = await showMessageBox({\n  type: 'warning',\n  title: 'Unsaved changes',\n  message: 'Leave this page without saving?',\n});",
+      "usage": "<Button variant=\"danger\" onClick={() => setOpen(true)}>Confirm with MessageBox</Button>\n<Button variant=\"secondary\" onClick={async () => {\n  const action = await showMessageBox({\n    type: 'warning',\n    title: 'Unsaved changes',\n    message: 'Leave this page without saving?',\n  });\n  showToast({ message: `Action: ${action}` });\n}}>Imperative warning</Button>\n<MessageBox\n  open={open}\n  type=\"confirm\"\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  confirmLabel=\"Delete\"\n  onAction={onAction}\n/>",
       "props": [
         {
           "name": "type",
@@ -3850,7 +3856,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "confirmLabel",
@@ -3880,7 +3886,7 @@
       "importNames": [
         "TimeClock"
       ],
-      "usage": "<TimeClock value={time} onChange={setTime} hour12={false} />\n<TimeClock value={time} onChange={setTime} hour12 />",
+      "usage": "const [time, setTime] = useState('09:30');\nconst [hour12, setHour12] = useState(false);\n<Button size=\"sm\" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>24H</Button>\n<Button size=\"sm\" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>12H</Button>\n<TimeClock value={time} onChange={setTime} hour12={hour12} />",
       "props": [
         {
           "name": "value",
@@ -3922,7 +3928,7 @@
       "importNames": [
         "TimeRangePicker"
       ],
-      "usage": "<TimeRangePicker start={start} end={end} onChange={setRange} />",
+      "usage": "const [range, setRange] = useState({ start: '09:00', end: '17:30' });\n<TimeRangePicker start={range.start} end={range.end} onChange={setRange} />",
       "props": [
         {
           "name": "start",
@@ -3966,7 +3972,7 @@
       "importNames": [
         "DateTimeRangePicker"
       ],
-      "usage": "<DateTimeRangePicker startDate={startDate} startTime={startTime} endDate={endDate} endTime={endTime} onChange={setRange} />",
+      "usage": "const [range, setRange] = useState({ startDate: '2026-12-18', startTime: '09:00', endDate: '2026-12-22', endTime: '17:30' });\n<DateTimeRangePicker {...range} onChange={setRange} />",
       "props": [
         {
           "name": "startDate",
@@ -4072,7 +4078,7 @@
         {
           "name": "actions",
           "type": "ReactNode",
-          "description": "Actions."
+          "description": "Action controls."
         }
       ]
     },
@@ -4142,23 +4148,43 @@
       "id": "navigation-layout",
       "title": "Navigation layout",
       "group": "Layout",
-      "summary": "Collapsible side navigation beside page content.",
+      "summary": "Page shell with a collapsible navigation slot beside the main content.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "NavigationLayout"
       ],
-      "usage": "<NavigationLayout navigation={<p>Inbox · Archive</p>}>Main content</NavigationLayout>",
+      "usage": "<NavigationLayout\n  navigation={\n    <nav aria-label=\"Mailbox\">\n      {['Inbox', 'Archive', 'Sent'].map((item) => (\n        <Button key={item} size=\"sm\" variant={section === item ? 'secondary' : 'ghost'} onClick={() => setSection(item)}>\n          {item}\n        </Button>\n      ))}\n    </nav>\n  }\n>\n  <strong>{section}</strong>\n  <p>This shell places a collapsible navigation slot beside page content. Use Sidebar for the app rail.</p>\n</NavigationLayout>",
       "props": [
         {
           "name": "navigation",
           "type": "ReactNode",
-          "description": "Navigation."
+          "description": "Content shown in the side slot while the layout is expanded."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "Nested content."
+          "description": "Main page content."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Starts expanded when the open state is uncontrolled."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Controlled expanded state."
+        },
+        {
+          "name": "onOpenChange",
+          "type": "(open: boolean) => void",
+          "description": "Called when the menu button expands or collapses the slot."
         }
+      ],
+      "notes": [
+        "This is a two-column page shell. Collapse hides the navigation slot and leaves the menu button.",
+        "Sidebar is the app rail, with pin, hover expand, items, and persistence. Use that for the product menu."
       ]
     },
     {
@@ -4174,6 +4200,10 @@
         "ToolbarSelect"
       ],
       "usage": "<Toolbar overflow={<Button variant=\"toolbar\" onClick={archive}>Archive</Button>}>\n  <Button variant=\"toolbar\" onClick={createItem}>New</Button>\n  <ToolbarSeparator />\n  <ToolbarSelect value={filter} onChange={(event) => setFilter(event.target.value)} aria-label=\"Filter\">\n    <option value=\"all\">All</option>\n    <option value=\"open\">Open</option>\n  </ToolbarSelect>\n  <ToolbarSpacer />\n  <Button variant=\"toolbar\" onClick={save}>Save</Button>\n</Toolbar>",
+      "notes": [
+        "Toolbar lays out commands on a page. Wrap it in Page sticky chrome when the bar should stay at the top while the page scrolls.",
+        "Page sticky actions is the bottom commit row, such as Publish and Discard."
+      ],
       "props": [
         {
           "name": "children",
@@ -4183,7 +4213,7 @@
         {
           "name": "overflow",
           "type": "ReactNode",
-          "description": "Overflow."
+          "description": "Content shown in the overflow menu."
         }
       ]
     },
@@ -4270,7 +4300,7 @@
         {
           "name": "header",
           "type": "ReactNode",
-          "description": "Header."
+          "description": "Header content."
         },
         {
           "name": "children",
@@ -4300,7 +4330,7 @@
         {
           "name": "header",
           "type": "ReactNode",
-          "description": "Header."
+          "description": "Header content."
         },
         {
           "name": "footer",
@@ -4318,7 +4348,7 @@
       "id": "dynamic-page",
       "title": "Dynamic page",
       "group": "Layout",
-      "summary": "Page title with a pinnable header.",
+      "summary": "Page title with a header that can stay pinned while the body scrolls.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "DynamicPage",
@@ -4326,62 +4356,119 @@
         "FilterBarField",
         "TextBox"
       ],
-      "usage": "<DynamicPage\n  title=\"Orders\"\n  subtitle=\"This week\"\n  header={\n    <FilterBar>\n      <FilterBarField label=\"Customer\">\n        <TextBox placeholder=\"Customer\" />\n      </FilterBarField>\n    </FilterBar>\n  }\n>\n  Order list\n</DynamicPage>",
+      "usage": "<DynamicPage\n  className=\"pg-dynamic-page\"\n  title=\"Orders\"\n  subtitle=\"This week\"\n  actions={<Button size=\"sm\">New order</Button>}\n  header={\n    <FilterBar>\n      <FilterBarField label=\"Customer\">\n        <TextBox placeholder=\"Customer\" />\n      </FilterBarField>\n    </FilterBar>\n  }\n>\n  {Array.from({ length: 12 }, (_, index) => (\n    <Paper key={index}>\n      <strong>Order {1840 + index}</strong>\n      <p>Customer {index % 2 === 0 ? 'Northwind' : 'Contoso'} · {index % 3 === 0 ? 'Open' : 'Shipped'}</p>\n    </Paper>\n  ))}\n</DynamicPage>",
       "props": [
         {
           "name": "title",
           "type": "string",
-          "description": "Heading or title."
+          "description": "Page title. Stays visible while the body scrolls."
         },
         {
           "name": "subtitle",
           "type": "string",
-          "description": "Subtitle."
+          "description": "Secondary line under the title."
         },
         {
           "name": "actions",
           "type": "ReactNode",
-          "description": "Actions."
+          "description": "Actions shown beside the pin control."
         },
         {
           "name": "header",
           "type": "ReactNode",
-          "description": "Header."
+          "description": "Header content such as filters. Pin keeps it expanded during scroll."
         },
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "Nested content."
+          "description": "Scrollable page body."
+        },
+        {
+          "name": "pinned",
+          "type": "boolean",
+          "description": "Controlled pin state. When true, the header stays expanded."
+        },
+        {
+          "name": "defaultPinned",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Initial pin state when uncontrolled."
+        },
+        {
+          "name": "onPinnedChange",
+          "type": "(pinned: boolean) => void",
+          "description": "Called when the pin control changes."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class name. Give the page a height so the body can scroll."
         }
+      ],
+      "notes": [
+        "Pin keeps the header expanded while the body scrolls. Unpin lets the header collapse after the body leaves the top.",
+        "When the header is collapsed, Show header brings it back without scrolling to the top."
       ]
     },
     {
       "id": "dynamic-side-content",
       "title": "Dynamic side content",
       "group": "Layout",
-      "summary": "Main content with a responsive side pane.",
+      "summary": "Main content with a responsive side pane that can change width, side, and visibility.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "DynamicSideContent"
       ],
-      "usage": "<DynamicSideContent main={<p>Main content</p>} side={<p>Side details</p>} />",
+      "usage": "<Button size=\"sm\" variant={sidePosition === 'start' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('start')}>Side start</Button>\n<Button size=\"sm\" variant={sidePosition === 'end' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('end')}>Side end</Button>\n<Button size=\"sm\" variant={showSide ? 'secondary' : 'ghost'} onClick={() => setShowSide((value) => !value)}>{showSide ? 'Hide side' : 'Show side'}</Button>\n<Button size=\"sm\" variant={equalSplit ? 'secondary' : 'ghost'} onClick={() => setEqualSplit((value) => !value)}>Equal split</Button>\n<DynamicSideContent\n  sidePosition={sidePosition}\n  showSide={showSide}\n  equalSplit={equalSplit}\n  sideWidth=\"18rem\"\n  main={\n    <Paper>\n      <strong>Invoice 2048</strong>\n      <p>Main content stays flexible. The side pane can move, hide, or share the width equally.</p>\n    </Paper>\n  }\n  side={\n    <>\n      <strong>Details</strong>\n      <p>Due 12 Jan · EUR 1,240 · Status Open</p>\n    </>\n  }\n/>",
       "props": [
         {
           "name": "main",
           "type": "ReactNode",
-          "description": "Main."
+          "description": "Primary content."
         },
         {
           "name": "side",
           "type": "ReactNode",
-          "description": "Side."
+          "description": "Side pane content."
         },
         {
           "name": "sidePosition",
-          "type": "\"end\" | \"start\"",
+          "type": "'start' | 'end'",
           "defaultValue": "'end'",
-          "description": "Side Position."
+          "description": "Places the side pane before or after the main content on wide screens."
+        },
+        {
+          "name": "sideWidth",
+          "type": "number | string",
+          "defaultValue": "'16rem'",
+          "description": "Width of the side pane. Numbers are treated as pixels."
+        },
+        {
+          "name": "showSide",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Hides the side pane when false."
+        },
+        {
+          "name": "equalSplit",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Gives main and side equal columns on wide screens."
+        },
+        {
+          "name": "stackBelow",
+          "type": "number",
+          "defaultValue": "900",
+          "description": "Viewport width in pixels below which the panes stack."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class name."
         }
+      ],
+      "notes": [
+        "Below stackBelow the side pane moves under the main content."
       ]
     },
     {
@@ -4437,12 +4524,12 @@
         {
           "name": "subtitle",
           "type": "string",
-          "description": "Subtitle."
+          "description": "Secondary line under the title."
         },
         {
           "name": "header",
           "type": "ReactNode",
-          "description": "Header."
+          "description": "Header content."
         },
         {
           "name": "sections",
@@ -4466,7 +4553,7 @@
         "Chip",
         "Table"
       ],
-      "usage": "<FilterBar\n  collapsible\n  activeCount={appliedCount}\n  onClear={clear}\n  applied={appliedChips}\n  actions={<Button onClick={apply}>Apply</Button>}\n>\n  <FilterBarField label=\"Name\">\n    <TextBox value={name} onChange={(event) => setName(event.target.value)} placeholder=\"Search people\" />\n  </FilterBarField>\n  <FilterBarField label=\"Role\">\n    <SearchableSelect\n      value={role}\n      onChange={setRole}\n      placeholder=\"All roles\"\n      options={[\n        { value: '', label: 'All roles' },\n        { value: 'Admin', label: 'Admin' },\n        { value: 'Editor', label: 'Editor' },\n        { value: 'Viewer', label: 'Viewer' },\n      ]}\n    />\n  </FilterBarField>\n  <FilterBarField label=\"Status\">\n    <SearchableSelect\n      value={status}\n      onChange={setStatus}\n      placeholder=\"All statuses\"\n      options={[\n        { value: '', label: 'All statuses' },\n        { value: 'Active', label: 'Active' },\n        { value: 'Invited', label: 'Invited' },\n        { value: 'Disabled', label: 'Disabled' },\n      ]}\n    />\n  </FilterBarField>\n</FilterBar>\n<Table columns={columns} rows={filteredPeople} emptyMessage=\"No people match these filters.\" />",
+      "usage": "const people = [\n  { id: '1', name: 'Ada Lovelace', role: 'Editor', status: 'Active' },\n  { id: '2', name: 'Grace Hopper', role: 'Admin', status: 'Active' },\n  { id: '3', name: 'Alan Turing', role: 'Viewer', status: 'Invited' },\n  { id: '4', name: 'Katherine Johnson', role: 'Editor', status: 'Active' },\n  { id: '5', name: 'Donald Knuth', role: 'Admin', status: 'Disabled' },\n];\n<FilterBar\n  collapsible\n  activeCount={appliedCount}\n  onClear={clear}\n  applied={appliedChips}\n  actions={<Button onClick={apply}>Apply</Button>}\n>\n  <FilterBarField label=\"Name\">\n    <TextBox value={name} onChange={(event) => setName(event.target.value)} placeholder=\"Search people\" />\n  </FilterBarField>\n  <FilterBarField label=\"Role\">\n    <SearchableSelect\n      value={role}\n      onChange={setRole}\n      placeholder=\"All roles\"\n      options={[\n        { value: '', label: 'All roles' },\n        { value: 'Admin', label: 'Admin' },\n        { value: 'Editor', label: 'Editor' },\n        { value: 'Viewer', label: 'Viewer' },\n      ]}\n    />\n  </FilterBarField>\n  <FilterBarField label=\"Status\">\n    <SearchableSelect\n      value={status}\n      onChange={setStatus}\n      placeholder=\"All statuses\"\n      options={[\n        { value: '', label: 'All statuses' },\n        { value: 'Active', label: 'Active' },\n        { value: 'Invited', label: 'Invited' },\n        { value: 'Disabled', label: 'Disabled' },\n      ]}\n    />\n  </FilterBarField>\n</FilterBar>\n<Table\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'status', header: 'Status', accessor: (row) => row.status },\n  ]}\n  rows={filteredPeople}\n  emptyMessage=\"No people match these filters.\"\n/>",
       "props": [
         {
           "name": "children",
@@ -4516,7 +4603,7 @@
           "name": "defaultOpen",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Default Open."
+          "description": "Initial expanded state."
         }
       ]
     },
@@ -4534,7 +4621,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "title",
@@ -4545,7 +4632,7 @@
         {
           "name": "actions",
           "type": "{ id: string; label: string; danger?: boolean; onClick?: () => void; }[]",
-          "description": "Actions."
+          "description": "Action controls."
         },
         {
           "name": "onClose",
@@ -4568,7 +4655,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "title",
@@ -4618,7 +4705,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "sortFields",
@@ -4694,7 +4781,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "onClose",
@@ -4713,7 +4800,7 @@
         "UploadCollection",
         "FileUploader"
       ],
-      "usage": "<FileUploader multiple onFiles={addFiles} />\n<UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />",
+      "usage": "<FileUploader multiple onFiles={addFiles} />\n<UploadCollection\n  items={[\n    { id: '1', name: 'notes.md', size: 2400, status: 'done' },\n    { id: '2', name: 'diagram.png', size: 88000, status: 'uploading', progress: 45 },\n  ]}\n  onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))}\n/>",
       "props": [
         {
           "name": "items",
@@ -4750,7 +4837,7 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "onClose",
@@ -4796,7 +4883,7 @@
       "importNames": [
         "Calendar"
       ],
-      "usage": "<Calendar value={date} onChange={setDate} />",
+      "usage": "const [date, setDate] = useState('2026-12-19');\n<Calendar value={date} onChange={setDate} />",
       "props": [
         {
           "name": "value",
@@ -4849,7 +4936,7 @@
       "importNames": [
         "DateField"
       ],
-      "usage": "<DateField value={date} onChange={setDate} />",
+      "usage": "const [date, setDate] = useState('2026-12-19');\n<DateField value={date} onChange={setDate} />",
       "props": [
         {
           "name": "value",
@@ -4901,7 +4988,7 @@
       "importNames": [
         "TimeField"
       ],
-      "usage": "<TimeField value={time} onChange={setTime} />",
+      "usage": "const [time, setTime] = useState('09:30');\n<TimeField value={time} onChange={setTime} />",
       "props": [
         {
           "name": "value",
@@ -4939,7 +5026,7 @@
       "importNames": [
         "TimePicker"
       ],
-      "usage": "<TimePicker value={time} onChange={setTime} />",
+      "usage": "const [time, setTime] = useState('09:30');\n<TimePicker value={time} onChange={setTime} />",
       "props": [
         {
           "name": "value",
@@ -4962,7 +5049,7 @@
       "importNames": [
         "DateTimePicker"
       ],
-      "usage": "<DateTimePicker date={date} time={time} onChange={setDateTime} />",
+      "usage": "const [value, setValue] = useState({ date: '2026-12-19', time: '09:30' });\n<DateTimePicker date={value.date} time={value.time} onChange={setValue} />",
       "props": [
         {
           "name": "date",
@@ -4990,7 +5077,7 @@
       "importNames": [
         "DateRangePicker"
       ],
-      "usage": "<DateRangePicker start={range.start} end={range.end} onChange={setRange} />",
+      "usage": "const [range, setRange] = useState({ start: '2026-12-18', end: '2026-12-22' });\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />",
       "props": [
         {
           "name": "start",
@@ -5028,7 +5115,7 @@
       "importNames": [
         "Tokenizer"
       ],
-      "usage": "<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder=\"Add a name\" />",
+      "usage": "const [tokens, setTokens] = useState(['Ada']);\n<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder=\"Add a name\" />",
       "props": [
         {
           "name": "tokens",
@@ -5059,7 +5146,7 @@
       "importNames": [
         "DigitalClock"
       ],
-      "usage": "<DigitalClock value={time} onChange={setTime} />",
+      "usage": "const [time, setTime] = useState('09:30');\n<DigitalClock value={time} onChange={setTime} />",
       "props": [
         {
           "name": "value",
@@ -5098,7 +5185,7 @@
       "importNames": [
         "ColorPalettePopover"
       ],
-      "usage": "<ColorPalettePopover value={color} onChange={setColor} />",
+      "usage": "const [color, setColor] = useState('#2563eb');\n<ColorPalettePopover value={color} onChange={setColor} />",
       "props": [
         {
           "name": "colors",
@@ -5167,7 +5254,7 @@
       "importNames": [
         "SegmentedTagBadge"
       ],
-      "usage": "<SegmentedTagBadge name=\"product/ui\" />\n<SegmentedTagBadge name=\"design/system/tokens\" color=\"#0d9488\" />",
+      "usage": "<SegmentedTagBadge name=\"product/ui\" />\n<SegmentedTagBadge name=\"design/system/tokens\" color=\"#0d9488\" />\n<SegmentedTagBadge name=\"docs\" />",
       "props": [
         {
           "name": "name",
@@ -5335,7 +5422,7 @@
         {
           "name": "subtitle",
           "type": "string",
-          "description": "Subtitle."
+          "description": "Secondary line under the title."
         },
         {
           "name": "items",
@@ -5422,19 +5509,27 @@
       "importNames": [
         "Container"
       ],
-      "usage": "<Container maxWidth=\"md\">Page content</Container>",
+      "usage": "{(['sm', 'md', 'lg', 'xl', false] as const).map((value) => (\n  <Button key={String(value)} size=\"sm\" variant={maxWidth === value ? 'secondary' : 'ghost'} onClick={() => setMaxWidth(value)}>\n    {value === false ? 'Full' : value}\n  </Button>\n))}\n<Container maxWidth={maxWidth}>\n  <Paper>\n    <strong>Centered column</strong>\n    <p>maxWidth {maxWidth === false ? 'false' : maxWidth}. The column stays in the middle of the page and stops growing past the selected width.</p>\n  </Paper>\n</Container>",
       "props": [
         {
           "name": "maxWidth",
-          "type": "false | \"sm\" | \"md\" | \"lg\" | \"xl\"",
+          "type": "false | 'sm' | 'md' | 'lg' | 'xl'",
           "defaultValue": "'lg'",
-          "description": "Max Width."
+          "description": "Column width: sm 40rem, md 56rem, lg 72rem, xl 88rem. false uses the full parent width."
         },
         {
           "name": "children",
           "type": "ReactNode",
           "description": "Nested content."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class name."
         }
+      ],
+      "notes": [
+        "The column is centered and keeps horizontal padding. Switch maxWidth to see the column grow or shrink."
       ]
     },
     {
@@ -5531,7 +5626,7 @@
       "importNames": [
         "Divider"
       ],
-      "usage": "<Divider />",
+      "usage": "<p>Above</p>\n<Divider />\n<p>Below</p>",
       "props": [
         {
           "name": "orientation",
@@ -5620,36 +5715,54 @@
       "id": "page-sticky-chrome",
       "title": "Page sticky chrome",
       "group": "Layout",
-      "summary": "Sticky wrapper for page-level actions.",
+      "summary": "Sticky wrapper that keeps page header content at the top while the body scrolls.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "PageStickyChrome"
       ],
-      "usage": "<PageStickyChrome>\n  <PageStickyActions>\n    <Button size=\"sm\">Publish</Button>\n    <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n  </PageStickyActions>\n</PageStickyChrome>",
+      "usage": "<div className=\"pg-scroll-frame\">\n  <PageStickyChrome>\n    <strong>Order 1842</strong>\n    <span>Open</span>\n  </PageStickyChrome>\n  {Array.from({ length: 10 }, (_, index) => (\n    <p key={index}>Line {index + 1}. Page sticky chrome keeps the page header in view while the body scrolls.</p>\n  ))}\n</div>",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "Nested content."
+          "description": "Header content such as a title, filters, or Toolbar."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class name."
         }
+      ],
+      "notes": [
+        "Place this at the start of a scrolling region. It sticks to the top.",
+        "Use Toolbar inside chrome when the page needs an action bar. Page sticky actions belong at the end of the body."
       ]
     },
     {
       "id": "page-sticky-actions",
       "title": "Page sticky actions",
       "group": "Layout",
-      "summary": "Action row used inside Page sticky chrome.",
+      "summary": "Sticky action row that stays at the bottom of a scrolling page.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "PageStickyActions"
       ],
-      "usage": "<PageStickyActions>\n  <Button size=\"sm\">Publish</Button>\n  <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n</PageStickyActions>",
+      "usage": "<div className=\"pg-scroll-frame\">\n  {Array.from({ length: 10 }, (_, index) => (\n    <p key={index}>Line {index + 1}. Page sticky actions keep the commit row in view while the body scrolls.</p>\n  ))}\n  <PageStickyActions>\n    <Button size=\"sm\">Publish</Button>\n    <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n  </PageStickyActions>\n</div>",
       "props": [
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "Nested content."
+          "description": "Commit actions such as Publish and Discard."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class name."
         }
+      ],
+      "notes": [
+        "Place this after the page body. It sticks to the bottom of the nearest scrolling region.",
+        "This is a positioning wrapper. Toolbar is the command bar with spacer, separator, select, and overflow."
       ]
     },
     {
@@ -5684,7 +5797,7 @@
       "importNames": [
         "BarChart"
       ],
-      "usage": "<BarChart data={chart} />",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<BarChart data={chart} />",
       "props": [
         {
           "name": "data",
@@ -5724,7 +5837,7 @@
       "importNames": [
         "LineChart"
       ],
-      "usage": "<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>",
       "props": [
         {
           "name": "data",
@@ -5764,7 +5877,7 @@
       "importNames": [
         "AreaChart"
       ],
-      "usage": "<AreaChart data={chart} />",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<AreaChart data={chart} />",
       "props": [
         {
           "name": "data",
@@ -5804,7 +5917,7 @@
       "importNames": [
         "ScatterChart"
       ],
-      "usage": "<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />",
       "props": [
         {
           "name": "data",
@@ -5828,7 +5941,7 @@
       "importNames": [
         "PieChart"
       ],
-      "usage": "<PieChart data={chart.slice(0, 3)} />",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<PieChart data={chart.slice(0, 3)} />",
       "props": [
         {
           "name": "data",
@@ -5852,7 +5965,7 @@
       "importNames": [
         "RadarChart"
       ],
-      "usage": "<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support']}\n  series={[{ label: 'TSUI', values: [8, 9, 7, 6] }]}\n/>",
+      "usage": "<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support', 'Themes']}\n  series={[\n    { label: 'TSUI', values: [8, 9, 7, 6, 9] },\n    { label: 'Target', values: [7, 8, 8, 7, 8] },\n  ]}\n/>",
       "props": [
         {
           "name": "categories",
@@ -5881,7 +5994,7 @@
       "importNames": [
         "HeatmapChart"
       ],
-      "usage": "<HeatmapChart data={[{ x: 'Mon', y: 'Open', value: 4 }, { x: 'Tue', y: 'Open', value: 7 }]} />",
+      "usage": "<HeatmapChart\n  data={[\n    { x: 'Mon', y: 'Open', value: 4 },\n    { x: 'Tue', y: 'Open', value: 7 },\n    { x: 'Wed', y: 'Open', value: 3 },\n    { x: 'Mon', y: 'Closed', value: 2 },\n    { x: 'Tue', y: 'Closed', value: 5 },\n    { x: 'Wed', y: 'Closed', value: 6 },\n  ]}\n/>",
       "props": [
         {
           "name": "data",
@@ -5905,7 +6018,7 @@
       "importNames": [
         "GaugeChart"
       ],
-      "usage": "<GaugeChart value={72} min={0} max={100} label=\"Coverage\" />",
+      "usage": "<GaugeChart value={72} label=\"Coverage\" />",
       "props": [
         {
           "name": "value",
@@ -5990,7 +6103,7 @@
       "importNames": [
         "InputOtp"
       ],
-      "usage": "<InputOtp value={code} onChange={setCode} length={6} />",
+      "usage": "const [code, setCode] = useState('');\n<InputOtp value={code} onChange={setCode} />",
       "props": [
         {
           "name": "value",
@@ -6031,7 +6144,7 @@
       "importNames": [
         "Knob"
       ],
-      "usage": "<Knob value={value} onChange={setValue} min={0} max={100} />",
+      "usage": "const [value, setValue] = useState(42);\n<Knob value={value} onChange={setValue} />",
       "props": [
         {
           "name": "value",
@@ -6091,7 +6204,7 @@
         "FloatLabel",
         "IftaLabel"
       ],
-      "usage": "<FloatLabel label=\"Username\" htmlFor=\"user\">\n  <TextBox id=\"user\" placeholder=\" \" />\n</FloatLabel>",
+      "usage": "<FloatLabel label=\"Username\" htmlFor=\"float-user\">\n  <TextBox id=\"float-user\" placeholder=\" \" value={user} onChange={(event) => setUser(event.target.value)} />\n</FloatLabel>\n<IftaLabel label=\"Email\" htmlFor=\"ifta-email\">\n  <TextBox id=\"ifta-email\" defaultValue=\"ada@example.com\" />\n</IftaLabel>",
       "props": [
         {
           "name": "label",
@@ -6128,7 +6241,7 @@
       "importNames": [
         "useKeyFilter"
       ],
-      "usage": "const digits = useKeyFilter('int');\n<TextBox {...digits} />",
+      "usage": "const digits = useKeyFilter('int');\n<TextBox {...digits} placeholder=\"Digits only\" />",
       "props": [
         {
           "name": "pattern",
@@ -6165,7 +6278,7 @@
       "importNames": [
         "Listbox"
       ],
-      "usage": "<Listbox\n  filter\n  options={[{ value: 'lis', label: 'Lisbon' }, { value: 'opo', label: 'Porto' }]}\n  value={city}\n  onChange={setCity}\n/>",
+      "usage": "const [city, setCity] = useState('lis');\n<Listbox\n  filter\n  options={[\n    { value: 'lis', label: 'Lisbon' },\n    { value: 'opo', label: 'Porto' },\n    { value: 'far', label: 'Faro' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>",
       "props": [
         {
           "name": "options",
@@ -6211,7 +6324,7 @@
       "importNames": [
         "MultiDatePicker"
       ],
-      "usage": "<MultiDatePicker values={dates} onChange={setDates} />",
+      "usage": "const [dates, setDates] = useState(['2026-12-20']);\n<MultiDatePicker values={dates} onChange={setDates} />",
       "props": [
         {
           "name": "values",
@@ -6250,7 +6363,7 @@
       "importNames": [
         "DataView"
       ],
-      "usage": "<DataView\n  items={products}\n  renderItem={(item, layout) => <Card>{item.name}</Card>}\n/>",
+      "usage": "<DataView\n  items={[\n    { id: '1', name: 'Docs', role: 'Library' },\n    { id: '2', name: 'Boards', role: 'Kanban' },\n    { id: '3', name: 'Gantt', role: 'Plan' },\n    { id: '4', name: 'Theme', role: 'Tokens' },\n  ]}\n  pageSize={3}\n  renderItem={(item, layout) => (\n    <Card>\n      <strong>{item.name}</strong>\n      <p>{layout === 'grid' ? item.role : `${item.role} surface`}</p>\n    </Card>\n  )}\n/>",
       "props": [
         {
           "name": "items",
@@ -6312,7 +6425,7 @@
       "importNames": [
         "OrderList"
       ],
-      "usage": "<OrderList items={items} onChange={setItems} />",
+      "usage": "<OrderList\n  items={[\n    { id: '1', label: 'Inbox' },\n    { id: '2', label: 'Archive' },\n    { id: '3', label: 'Drafts' },\n  ]}\n  onChange={setItems}\n/>",
       "props": [
         {
           "name": "items",
@@ -6335,7 +6448,7 @@
       "importNames": [
         "OrganizationChart"
       ],
-      "usage": "<OrganizationChart nodes={org} selectedId={id} onSelect={setId} />",
+      "usage": "<OrganizationChart\n  selectedId={id}\n  onSelect={setId}\n  nodes={[{\n    id: 'ceo',\n    label: 'Ada Lovelace',\n    title: 'Chief Executive',\n    children: [\n      {\n        id: 'eng',\n        label: 'Alan Turing',\n        title: 'Engineering',\n        children: [\n          { id: 'fe', label: 'Grace Hopper', title: 'Frontend' },\n          { id: 'be', label: 'Ken Thompson', title: 'Backend' },\n          { id: 'qa', label: 'Margaret Hamilton', title: 'Quality' },\n        ],\n      },\n      {\n        id: 'des',\n        label: 'Susan Kare',\n        title: 'Design',\n        children: [{ id: 'ux', label: 'Don Norman', title: 'Research' }],\n      },\n      { id: 'ops', label: 'Radia Perlman', title: 'Operations' },\n    ],\n  }]}\n/>",
       "props": [
         {
           "name": "nodes",
@@ -6366,7 +6479,7 @@
       "importNames": [
         "MeterGroup"
       ],
-      "usage": "<MeterGroup items={[{ label: 'Apps', value: 24 }, { label: 'Media', value: 18 }]} />",
+      "usage": "<MeterGroup\n  items={[\n    { label: 'Apps', value: 24, color: '#0d9488' },\n    { label: 'Media', value: 18, color: '#2563eb' },\n    { label: 'System', value: 12, color: '#d97706' },\n  ]}\n/>",
       "props": [
         {
           "name": "items",
@@ -6396,7 +6509,7 @@
       "importNames": [
         "Inplace"
       ],
-      "usage": "<Inplace display={name}>\n  <TextBox value={name} onChange={(event) => setName(event.target.value)} />\n</Inplace>",
+      "usage": "const [name, setName] = useState('Ada Lovelace');\n<Inplace display={name}>\n  <TextBox value={name} onChange={(event) => setName(event.target.value)} />\n</Inplace>",
       "notes": [
         "Click the value to edit. Click outside, Escape, or Enter returns to the display."
       ],
@@ -6414,13 +6527,13 @@
         {
           "name": "open",
           "type": "boolean",
-          "description": "Whether the overlay is open."
+          "description": "Whether the control is open."
         },
         {
           "name": "defaultOpen",
           "type": "boolean",
           "defaultValue": "false",
-          "description": "Default Open."
+          "description": "Initial expanded state."
         },
         {
           "name": "onOpenChange",
@@ -6444,7 +6557,7 @@
       "importNames": [
         "Terminal"
       ],
-      "usage": "<Terminal onCommand={(command) => command === 'help' ? 'help, clear' : command} />",
+      "usage": "<Terminal onCommand={(command) => (command === 'help' ? 'Commands: help, ping' : command === 'ping' ? 'pong' : `Unknown: ${command}`)} />",
       "props": [
         {
           "name": "welcome",
@@ -6474,7 +6587,7 @@
       "importNames": [
         "ScrollArea"
       ],
-      "usage": "<ScrollArea height={180}>{items}</ScrollArea>",
+      "usage": "<ScrollArea height={140}>\n  {Array.from({ length: 12 }, (_, index) => (\n    <p key={index}>Scrollable row {index + 1}</p>\n  ))}\n</ScrollArea>",
       "props": [
         {
           "name": "children",
@@ -6502,7 +6615,7 @@
       "importNames": [
         "AnimateOnScroll"
       ],
-      "usage": "<AnimateOnScroll>\n  <Card>Visible on scroll</Card>\n</AnimateOnScroll>",
+      "usage": "<ScrollArea height={220}>\n  <p>Scroll to reveal the cards.</p>\n  <div style={{ height: 180 }} />\n  <AnimateOnScroll>\n    <Card>This card rises into view.</Card>\n  </AnimateOnScroll>\n  <div style={{ height: 80 }} />\n  <AnimateOnScroll animation=\"fade\">\n    <Card>This card fades in and stays visible.</Card>\n  </AnimateOnScroll>\n</ScrollArea>",
       "notes": [
         "The animation runs once when the content enters the nearest scroll area or the viewport.",
         "Set once={false} to hide the content again after it leaves."
@@ -6536,7 +6649,7 @@
       "importNames": [
         "Compare"
       ],
-      "usage": "<Compare before=\"/photo.jpg\" after=\"/photo.jpg\" afterStyle={{ filter: 'grayscale(1)' }} />",
+      "usage": "<Compare\n  before=\"https://picsum.photos/id/1015/800/360\"\n  after=\"https://picsum.photos/id/1015/800/360\"\n  beforeAlt=\"Colour photograph\"\n  afterAlt=\"Black and white photograph\"\n  afterStyle={{ filter: 'grayscale(1) contrast(1.08)' }}\n/>",
       "notes": [
         "Use the same scene for before and after so the slider reveals a real difference."
       ],
@@ -6584,7 +6697,7 @@
       "importNames": [
         "FocusTrap"
       ],
-      "usage": "<FocusTrap>\n  <TextBox />\n  <Button>Save</Button>\n</FocusTrap>",
+      "usage": "<FocusTrap>\n  <TextBox placeholder=\"Name\" />\n  <Button>Save</Button>\n</FocusTrap>",
       "props": [
         {
           "name": "children",
@@ -6613,7 +6726,7 @@
       "importNames": [
         "createOverlayManager"
       ],
-      "usage": "const dialog = createOverlayManager(({ title, onClose }) => (\n  <Modal open title={title} onClose={onClose}>Saved</Modal>\n));\n\ndialog.open({ title: 'Done' });\n<dialog.Viewport />;",
+      "usage": "const dialog = createOverlayManager(({ title, onClose }) => (\n  <Modal open title={title} onClose={onClose}>Overlay opened from anywhere.</Modal>\n));\n\n<Button onClick={() => dialog.open({ title: 'Saved' })}>Open overlay</Button>\n<dialog.Viewport />",
       "props": [
         {
           "name": "render",

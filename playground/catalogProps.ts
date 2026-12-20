@@ -358,7 +358,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "invisible",
@@ -553,7 +553,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "defaultOpen",
       "type": "boolean",
       "defaultValue": "false",
-      "description": "Default Open."
+      "description": "Initial expanded state."
     },
     {
       "name": "children",
@@ -663,7 +663,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "title",
@@ -1243,7 +1243,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "title",
@@ -1254,7 +1254,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "side",
       "type": "\"left\" | \"right\"",
       "defaultValue": "'right'",
-      "description": "Side."
+      "description": "Side pane content."
     },
     {
       "name": "size",
@@ -1506,7 +1506,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "actions",
       "type": "ReactNode",
-      "description": "Actions."
+      "description": "Action controls."
     },
     {
       "name": "applied",
@@ -1546,7 +1546,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "defaultOpen",
       "type": "boolean",
       "defaultValue": "true",
-      "description": "Default Open."
+      "description": "Initial expanded state."
     }
   ],
   "FilterBarField": [
@@ -1623,7 +1623,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "title",
@@ -1634,7 +1634,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "actions",
       "type": "{ id: string; label: string; danger?: boolean; onClick?: () => void; }[]",
-      "description": "Actions."
+      "description": "Action controls."
     },
     {
       "name": "onClose",
@@ -1646,7 +1646,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "title",
@@ -1685,7 +1685,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "sortFields",
@@ -1739,7 +1739,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "onClose",
@@ -1751,7 +1751,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "onClose",
@@ -1844,7 +1844,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "subtitle",
       "type": "string",
-      "description": "Subtitle."
+      "description": "Secondary line under the title."
     },
     {
       "name": "value",
@@ -1900,7 +1900,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "subtitle",
       "type": "string",
-      "description": "Subtitle."
+      "description": "Secondary line under the title."
     },
     {
       "name": "image",
@@ -1910,7 +1910,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "actions",
       "type": "ReactNode",
-      "description": "Actions."
+      "description": "Action controls."
     }
   ],
   "InlineTextField": [
@@ -1972,13 +1972,13 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "defaultOpen",
       "type": "boolean",
       "defaultValue": "false",
-      "description": "Default Open."
+      "description": "Initial expanded state."
     },
     {
       "name": "onOpenChange",
@@ -2181,7 +2181,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "maxWidth",
       "type": "false | \"sm\" | \"md\" | \"lg\" | \"xl\"",
       "defaultValue": "'lg'",
-      "description": "Max Width."
+      "description": "Maximum column width."
     },
     {
       "name": "children",
@@ -2389,7 +2389,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "type",
@@ -2500,7 +2500,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "title",
@@ -2686,6 +2686,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "children",
       "type": "ReactNode",
       "description": "Nested content."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Extra class name."
     }
   ],
   "PageStickyActions": [
@@ -2693,6 +2698,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "children",
       "type": "ReactNode",
       "description": "Nested content."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Extra class name."
     }
   ],
   "Bar": [
@@ -2716,7 +2726,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "header",
       "type": "ReactNode",
-      "description": "Header."
+      "description": "Header content."
     },
     {
       "name": "footer",
@@ -2733,7 +2743,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "header",
       "type": "ReactNode",
-      "description": "Header."
+      "description": "Header content."
     },
     {
       "name": "children",
@@ -2756,40 +2766,90 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "subtitle",
       "type": "string",
-      "description": "Subtitle."
+      "description": "Secondary line under the title."
     },
     {
       "name": "actions",
       "type": "ReactNode",
-      "description": "Actions."
+      "description": "Action controls."
     },
     {
       "name": "header",
       "type": "ReactNode",
-      "description": "Header."
+      "description": "Header content."
     },
     {
       "name": "children",
       "type": "ReactNode",
       "description": "Nested content."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Extra class name."
+    },
+    {
+      "name": "pinned",
+      "type": "boolean",
+      "description": "Whether the header stays expanded."
+    },
+    {
+      "name": "defaultPinned",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Initial pin state."
+    },
+    {
+      "name": "onPinnedChange",
+      "type": "((pinned: boolean) => void)",
+      "description": "Called on pinned change."
     }
   ],
   "DynamicSideContent": [
     {
       "name": "main",
       "type": "ReactNode",
-      "description": "Main."
+      "description": "Primary content."
     },
     {
       "name": "side",
       "type": "ReactNode",
-      "description": "Side."
+      "description": "Side pane content."
     },
     {
       "name": "sidePosition",
       "type": "\"end\" | \"start\"",
       "defaultValue": "'end'",
-      "description": "Side Position."
+      "description": "Side pane position."
+    },
+    {
+      "name": "sideWidth",
+      "type": "string | number",
+      "defaultValue": "'16rem'",
+      "description": "Side pane width."
+    },
+    {
+      "name": "showSide",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Whether the side pane is visible."
+    },
+    {
+      "name": "equalSplit",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Whether main and side share the width equally."
+    },
+    {
+      "name": "stackBelow",
+      "type": "number",
+      "defaultValue": "900",
+      "description": "Viewport width below which the layout stacks."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "description": "Extra class name."
     }
   ],
   "FlexibleColumnLayout": [
@@ -2824,12 +2884,12 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "subtitle",
       "type": "string",
-      "description": "Subtitle."
+      "description": "Secondary line under the title."
     },
     {
       "name": "header",
       "type": "ReactNode",
-      "description": "Header."
+      "description": "Header content."
     },
     {
       "name": "sections",
@@ -2889,7 +2949,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "subtitle",
       "type": "ReactNode",
-      "description": "Subtitle."
+      "description": "Secondary line under the title."
     },
     {
       "name": "avatar",
@@ -2948,7 +3008,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "anchor",
@@ -2995,7 +3055,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "title",
@@ -3399,7 +3459,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "actions",
       "type": "ReactNode",
-      "description": "Actions."
+      "description": "Action controls."
     }
   ],
   "ProductSwitch": [
@@ -3418,7 +3478,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "subtitle",
       "type": "string",
-      "description": "Subtitle."
+      "description": "Secondary line under the title."
     },
     {
       "name": "items",
@@ -3430,12 +3490,28 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "navigation",
       "type": "ReactNode",
-      "description": "Navigation."
+      "description": "Navigation slot content."
     },
     {
       "name": "children",
       "type": "ReactNode",
       "description": "Nested content."
+    },
+    {
+      "name": "defaultOpen",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Initial expanded state."
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "description": "Whether the control is open."
+    },
+    {
+      "name": "onOpenChange",
+      "type": "((open: boolean) => void)",
+      "description": "Called on open change."
     }
   ],
   "Sidebar": [
@@ -3458,7 +3534,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "header",
       "type": "ReactNode",
-      "description": "Header."
+      "description": "Header content."
     },
     {
       "name": "footer",
@@ -3468,13 +3544,13 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "pinned",
       "type": "boolean",
-      "description": "Pinned."
+      "description": "Whether the header stays expanded."
     },
     {
       "name": "defaultPinned",
       "type": "boolean",
       "defaultValue": "false",
-      "description": "Default Pinned."
+      "description": "Initial pin state."
     },
     {
       "name": "persistKey",
@@ -3585,7 +3661,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "actions",
       "type": "SpeedDialAction[]",
-      "description": "Actions."
+      "description": "Action controls."
     },
     {
       "name": "anchor",
@@ -3930,7 +4006,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "overflow",
       "type": "ReactNode",
-      "description": "Overflow."
+      "description": "Content shown in the overflow menu."
     }
   ],
   "ToolbarSelect": [
@@ -4089,7 +4165,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "open",
       "type": "boolean",
-      "description": "Whether the overlay is open."
+      "description": "Whether the control is open."
     },
     {
       "name": "mode",

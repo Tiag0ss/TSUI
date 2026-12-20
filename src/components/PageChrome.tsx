@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-export function PageStickyChrome({ children }: { children: ReactNode }) {
-  return <div className="tsui-sticky-chrome">{children}</div>;
+export function PageStickyChrome({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={className ? `tsui-sticky-chrome ${className}` : 'tsui-sticky-chrome'}>{children}</div>;
 }
 
-export function PageStickyActions({ children }: { children: ReactNode }) {
+export function PageStickyActions({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="tsui-sticky-actions" role="toolbar" aria-label="Page actions">
+    <div className={className ? `tsui-sticky-actions ${className}` : 'tsui-sticky-actions'} role="toolbar" aria-label="Page actions">
       {children}
     </div>
   );

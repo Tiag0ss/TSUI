@@ -1200,13 +1200,17 @@ function PageChromeExample() {
         <Checkbox label="Assigned to me" defaultChecked />
       </CollapsibleFilterPanel>
       <PageStickyChrome>
-        <PageStickyActions>
-          <Button size="sm">Publish</Button>
-          <Button size="sm" variant="ghost">
-            Discard
-          </Button>
-        </PageStickyActions>
+        <strong>Order 1842</strong>
       </PageStickyChrome>
+      {Array.from({ length: 8 }, (_, index) => (
+        <p key={index}>Line {index + 1}. Scroll to keep the sticky chrome and actions in view.</p>
+      ))}
+      <PageStickyActions>
+        <Button size="sm">Publish</Button>
+        <Button size="sm" variant="ghost">
+          Discard
+        </Button>
+      </PageStickyActions>
     </Demo>
   );
 }

@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { cx } from '../lib/cx';
+import { Button } from './Button';
 import { Icon } from './Icon';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 
@@ -65,16 +67,49 @@ export function DynamicPage({
   actions,
   header,
   children,
+  className,
+  pinned: pinnedProp,
+  defaultPinned = true,
+  onPinnedChange,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
   header?: ReactNode;
   children: ReactNode;
+  className?: string;
+  pinned?: boolean;
+  defaultPinned?: boolean;
+  onPinnedChange?: (pinned: boolean) => void;
 }) {
-  const [pinned, setPinned] = useState(true);
+  const [uncontrolledPinned, setUncontrolledPinned] = useState(defaultPinned);
+  const pinned = pinnedProp ?? uncontrolledPinned;
+  const [collapsed, setCollapsed] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (pinned) setCollapsed(false);
+  }, [pinned]);
+
+  function setPinned(next: boolean) {
+    if (pinnedProp == null) setUncontrolledPinned(next);
+    onPinnedChange?.(next);
+  }
+
+  function onBodyScroll() {
+    if (pinned || !header) return;
+    const top = bodyRef.current?.scrollTop ?? 0;
+    if (top <= 12) {
+      setCollapsed(false);
+      return;
+    }
+    setCollapsed(true);
+  }
+
+  const headerVisible = Boolean(header) && (pinned || !collapsed);
+
   return (
-    <div className="tsui-dynamic-page">
+    <div className={cx('tsui-dynamic-page', className)}>
       <div className="tsui-dynamic-page-title">
         <div>
           <h2>{title}</h2>
@@ -82,13 +117,32 @@ export function DynamicPage({
         </div>
         <div className="tsui-dynamic-page-actions">
           {actions}
-          <button type="button" onClick={() => setPinned((value) => !value)}>
-            <Icon name="pin" /> {pinned ? 'Unpin' : 'Pin'}
-          </button>
+          {header ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Icon name={pinned ? 'pin' : 'pin-off'} />}
+              aria-pressed={pinned}
+              onClick={() => setPinned(!pinned)}
+            >
+              {pinned ? 'Unpin' : 'Pin'}
+            </Button>
+          ) : null}
         </div>
       </div>
-      {pinned && header ? <div className="tsui-dynamic-page-header">{header}</div> : null}
-      <div className="tsui-dynamic-page-body">{children}</div>
+      {headerVisible ? <div className="tsui-dynamic-page-header">{header}</div> : null}
+      {header && !headerVisible ? (
+        <button
+          type="button"
+          className="tsui-dynamic-page-snap"
+          onClick={() => setCollapsed(false)}
+        >
+          Show header
+        </button>
+      ) : null}
+      <div className="tsui-dynamic-page-body" ref={bodyRef} onScroll={onBodyScroll}>
+        {children}
+      </div>
     </div>
   );
 }
@@ -97,17 +151,42 @@ export function DynamicSideContent({
   main,
   side,
   sidePosition = 'end',
+  sideWidth = '16rem',
+  showSide = true,
+  equalSplit = false,
+  stackBelow = 900,
+  className,
 }: {
   main: ReactNode;
   side: ReactNode;
   sidePosition?: 'start' | 'end';
+  sideWidth?: number | string;
+  showSide?: boolean;
+  equalSplit?: boolean;
+  stackBelow?: number;
+  className?: string;
 }) {
-  const wide = useMediaQuery('(min-width: 900px)');
+  const wide = useMediaQuery(`(min-width: ${stackBelow}px)`);
+  const width = typeof sideWidth === 'number' ? `${sideWidth}px` : sideWidth;
+  const stacked = !wide;
+  const columns = !showSide || stacked ? '1fr' : equalSplit ? '1fr 1fr' : sidePosition === 'start' ? `${width} 1fr` : `1fr ${width}`;
+  const style = { gridTemplateColumns: columns } as CSSProperties;
+
   return (
-    <div className={`tsui-dynamic-side is-${sidePosition}${wide ? '' : ' is-stacked'}`}>
-      {sidePosition === 'start' && wide ? <aside>{side}</aside> : null}
+    <div
+      className={cx(
+        'tsui-dynamic-side',
+        `is-${sidePosition}`,
+        stacked && 'is-stacked',
+        !showSide && 'is-side-hidden',
+        equalSplit && 'is-equal',
+        className,
+      )}
+      style={style}
+    >
+      {showSide && sidePosition === 'start' && wide ? <aside>{side}</aside> : null}
       <div>{main}</div>
-      {sidePosition === 'end' || !wide ? <aside>{side}</aside> : null}
+      {showSide && (sidePosition === 'end' || stacked) ? <aside>{side}</aside> : null}
     </div>
   );
 }
