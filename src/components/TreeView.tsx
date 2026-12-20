@@ -15,6 +15,8 @@ function TreeItems({
   onToggle,
   onSelect,
   depth,
+  collapseLabel = 'Collapse',
+  expandLabel = 'Expand',
 }: {
   nodes: TreeNode[];
   expanded: Set<string>;
@@ -22,6 +24,8 @@ function TreeItems({
   onToggle: (id: string) => void;
   onSelect?: (id: string) => void;
   depth: number;
+  collapseLabel?: string;
+  expandLabel?: string;
 }) {
   return (
     <ul className="tsui-tree" role={depth === 0 ? 'tree' : 'group'}>
@@ -30,9 +34,9 @@ function TreeItems({
         const open = expanded.has(node.id);
         return (
           <li key={node.id} role="treeitem" aria-expanded={hasChildren ? open : undefined} aria-selected={selectedId === node.id}>
-            <div className={`tsui-tree-row${selectedId === node.id ? ' is-selected' : ''}`} style={{ paddingLeft: `${0.35 + depth * 0.95}rem` }}>
+            <div className={`tsui-tree-row${selectedId === node.id ? ' is-selected' : ''}`} style={{ paddingInlineStart: `${0.35 + depth * 0.95}rem` }}>
               {hasChildren ? (
-                <button type="button" className="tsui-tree-toggle" onClick={() => onToggle(node.id)} aria-label={open ? 'Collapse' : 'Expand'}>
+                <button type="button" className="tsui-tree-toggle" onClick={() => onToggle(node.id)} aria-label={open ? collapseLabel : expandLabel}>
                   <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
                 </button>
               ) : (
@@ -51,6 +55,8 @@ function TreeItems({
                 onToggle={onToggle}
                 onSelect={onSelect}
                 depth={depth + 1}
+                collapseLabel={collapseLabel}
+                expandLabel={expandLabel}
               />
             ) : null}
           </li>
@@ -65,11 +71,15 @@ export function TreeView({
   defaultExpandedIds,
   selectedId,
   onSelect,
+  collapseLabel,
+  expandLabel,
 }: {
   nodes: TreeNode[];
   defaultExpandedIds?: string[];
   selectedId?: string;
   onSelect?: (id: string) => void;
+  collapseLabel?: string;
+  expandLabel?: string;
 }) {
   const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds ?? nodes.map((node) => node.id)));
   return (
@@ -80,6 +90,8 @@ export function TreeView({
         selectedId={selectedId}
         onSelect={onSelect}
         depth={0}
+        collapseLabel={collapseLabel}
+        expandLabel={expandLabel}
         onToggle={(id) =>
           setExpanded((current) => {
             const next = new Set(current);

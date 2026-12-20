@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FocusTrap } from './FocusTrap';
+import { Icon } from './Icon';
 import { IconButton } from './IconButton';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -59,7 +60,7 @@ export function Modal({
               <h2 id={titleId} className="tsui-modal-title">
                 {title}
               </h2>
-              <IconButton label={closeLabel} icon="×" onClick={onClose} />
+              <IconButton label={closeLabel} icon={<Icon name="x" />} onClick={onClose} />
             </div>
           ) : null}
           <div className="tsui-modal-body">{children}</div>

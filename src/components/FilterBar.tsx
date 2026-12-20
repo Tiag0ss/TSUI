@@ -11,6 +11,8 @@ export function FilterBar({
   activeCount = 0,
   onClear,
   clearLabel = 'Clear',
+  hideLabel = 'Hide filters',
+  showLabel = 'Show filters',
   collapsible = false,
   defaultOpen = true,
 }: {
@@ -21,6 +23,8 @@ export function FilterBar({
   activeCount?: number;
   onClear?: () => void;
   clearLabel?: string;
+  hideLabel?: string;
+  showLabel?: string;
   collapsible?: boolean;
   defaultOpen?: boolean;
 }) {
@@ -43,7 +47,7 @@ export function FilterBar({
           ) : null}
           {collapsible ? (
             <Button variant="ghost" size="sm" onClick={() => setOpen((value) => !value)}>
-              {expanded ? 'Hide filters' : 'Show filters'}
+              {expanded ? hideLabel : showLabel}
             </Button>
           ) : null}
         </div>

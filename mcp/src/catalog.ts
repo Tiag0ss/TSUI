@@ -66,11 +66,11 @@ export function searchDocs(query: string, limit = 12) {
     .filter((entry) => !entry.hidden)
     .map((entry) => {
       const text = haystack(entry);
-      const exact =
-        normalize(entry.id) === normalize(query) ||
-        normalize(entry.title) === normalize(query) ||
-        (entry.importNames ?? []).some((name) => normalize(name) === normalize(query));
-      const score = exact ? 100 : text.includes(needle) ? 10 : 0;
+      const names = entry.importNames ?? [];
+      const idOrTitle = normalize(entry.id) === normalize(query) || normalize(entry.title) === normalize(query);
+      const primary = normalize(names[0] ?? '') === normalize(query);
+      const imported = names.some((name) => normalize(name) === normalize(query));
+      const score = idOrTitle ? 300 : primary ? 200 : imported ? 100 : text.includes(needle) ? 10 : 0;
       return { entry, score };
     })
     .filter((item) => item.score > 0)

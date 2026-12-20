@@ -1,18 +1,20 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Chip } from './Chip';
-import type { SelectOption } from './SearchableSelect';
+import type { SelectLabels, SelectOption } from './SearchableSelect';
 import { TextBox } from './TextBox';
+import { useFieldControl } from './Field';
 
 export function SearchableMultiSelect({
   values,
   onChange,
   options,
-  placeholder = 'Select',
+  placeholder,
   disabled = false,
   allowCreate = false,
   createLabel = 'Add',
   onCreateOption,
+  labels,
 }: {
   values: Array<string | number>;
   onChange: (values: Array<string | number>) => void;
@@ -22,19 +24,23 @@ export function SearchableMultiSelect({
   allowCreate?: boolean;
   createLabel?: string;
   onCreateOption?: (inputValue: string) => void;
+  labels?: SelectLabels & { create?: string };
 }) {
+  const field = useFieldControl();
+  const listId = useId();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState('');
+  const [active, setActive] = useState(0);
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resolvedPlaceholder = placeholder ?? labels?.placeholder ?? 'Select';
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
     return options.filter(
-      (option) =>
-        option.label.toLowerCase().includes(q) || (option.subtitle || '').toLowerCase().includes(q)
+      (option) => option.label.toLowerCase().includes(q) || (option.subtitle || '').toLowerCase().includes(q),
     );
   }, [options, search]);
 
@@ -84,6 +90,7 @@ export function SearchableMultiSelect({
     };
     update();
     inputRef.current?.focus();
+    setActive(0);
     window.addEventListener('resize', update);
     window.addEventListener('scroll', update, true);
     return () => {
@@ -92,16 +99,47 @@ export function SearchableMultiSelect({
     };
   }, [open]);
 
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!open && (event.key === 'ArrowDown' || event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      if (!disabled) setOpen(true);
+      return;
+    }
+    if (!open) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      setSearch('');
+      return;
+    }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActive((index) => Math.max(0, Math.min(filtered.length - 1, index + (event.key === 'ArrowDown' ? 1 : -1))));
+    }
+    if (event.key === 'Enter' && filtered[active] && event.target === inputRef.current) {
+      event.preventDefault();
+      toggle(filtered[active]!.value);
+    }
+  };
+
   return (
-    <div ref={rootRef} className="tsui-multiselect">
+    <div ref={rootRef} className="tsui-multiselect" onKeyDown={onKeyDown}>
       <div
         className={`tsui-multiselect-trigger ${disabled ? 'is-disabled' : ''}`}
+        role="combobox"
+        tabIndex={disabled ? -1 : 0}
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-haspopup="listbox"
+        aria-invalid={field?.invalid || undefined}
+        aria-describedby={field?.describedBy}
+        id={field?.id}
         onClick={() => {
           if (!disabled) setOpen((value) => !value);
         }}
       >
         <div className="tsui-multiselect-values">
-          {selected.length === 0 ? <span className="tsui-multiselect-placeholder">{placeholder}</span> : null}
+          {selected.length === 0 ? <span className="tsui-multiselect-placeholder">{resolvedPlaceholder}</span> : null}
           {selected.map((option) => (
             <Chip
               key={String(option.value)}
@@ -122,12 +160,16 @@ export function SearchableMultiSelect({
                 <TextBox
                   ref={inputRef}
                   value={search}
-                  placeholder="Search"
+                  placeholder={labels?.search ?? 'Search'}
                   disabled={disabled}
-                  onChange={(event) => setSearch(event.target.value)}
+                  aria-controls={listId}
+                  onChange={(event) => {
+                    setSearch(event.target.value);
+                    setActive(0);
+                  }}
                 />
               </div>
-              <div className="tsui-multiselect-options">
+              <div id={listId} className="tsui-multiselect-options" role="listbox" aria-multiselectable="true">
                 {canCreate ? (
                   <button
                     type="button"
@@ -137,15 +179,17 @@ export function SearchableMultiSelect({
                       setSearch('');
                     }}
                   >
-                    {createLabel} “{search.trim()}”
+                    {labels?.create ?? createLabel} “{search.trim()}”
                   </button>
                 ) : null}
-                {filtered.length === 0 ? <div className="tsui-select-option">No results found</div> : null}
-                {filtered.map((option) => (
+                {filtered.length === 0 ? <div className="tsui-select-option">{labels?.noResults ?? 'No results found'}</div> : null}
+                {filtered.map((option, index) => (
                   <button
                     key={String(option.value)}
                     type="button"
-                    className={`tsui-select-option ${isSelected(option.value) ? 'is-active' : ''}`}
+                    role="option"
+                    aria-selected={isSelected(option.value)}
+                    className={`tsui-select-option ${isSelected(option.value) || index === active ? 'is-active' : ''}`}
                     onClick={() => toggle(option.value)}
                   >
                     <span className="tsui-multiselect-check" aria-hidden>
@@ -159,7 +203,7 @@ export function SearchableMultiSelect({
                 ))}
               </div>
             </div>,
-            document.body
+            document.body,
           )
         : null}
     </div>

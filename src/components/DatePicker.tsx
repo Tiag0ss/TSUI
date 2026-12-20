@@ -23,8 +23,29 @@ import { Popover } from './Popover';
 import { TextBox } from './TextBox';
 import { DigitalClock, TimeClock } from './TimeClock';
 import { TimePicker } from './TimePicker';
+import { useFieldControl } from './Field';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+export type DatePickerLabels = {
+  weekdays?: string[];
+  previousMonth?: string;
+  nextMonth?: string;
+  today?: string;
+  last7?: string;
+  last30?: string;
+  thisMonth?: string;
+  start?: string;
+  end?: string;
+  pickRange?: string;
+  day?: string;
+  days?: string;
+  done?: string;
+  startTime?: string;
+  endTime?: string;
+  rangePlaceholder?: string;
+  dateTimeRangePlaceholder?: string;
+};
 
 const RANGE_PRESETS: Array<{ kind: DynamicDateKind; label: string }> = [
   { kind: 'today', label: 'Today' },
@@ -32,6 +53,20 @@ const RANGE_PRESETS: Array<{ kind: DynamicDateKind; label: string }> = [
   { kind: 'last30', label: 'Last 30 days' },
   { kind: 'thisMonth', label: 'This month' },
 ];
+
+function presetLabel(kind: DynamicDateKind, fallback: string, labels?: DatePickerLabels) {
+  if (kind === 'today') return labels?.today ?? fallback;
+  if (kind === 'last7') return labels?.last7 ?? fallback;
+  if (kind === 'last30') return labels?.last30 ?? fallback;
+  if (kind === 'thisMonth') return labels?.thisMonth ?? fallback;
+  return fallback;
+}
+
+function rangeCountLabel(days: number, labels?: DatePickerLabels) {
+  if (!days) return labels?.pickRange ?? 'Pick a start and end date';
+  if (days === 1) return `1 ${labels?.day ?? 'day'}`;
+  return `${days} ${labels?.days ?? 'days'}`;
+}
 
 function dayClassName({
   iso,
@@ -76,6 +111,7 @@ function MonthDays({
   rangeEnd,
   onChange,
   onDayHover,
+  weekdays = WEEKDAYS,
 }: {
   cursor: Date;
   value?: string;
@@ -86,12 +122,13 @@ function MonthDays({
   rangeEnd?: string;
   onChange: (iso: string) => void;
   onDayHover?: (iso: string | null) => void;
+  weekdays?: string[];
 }) {
   const days = useMemo(() => monthGrid(cursor.getFullYear(), cursor.getMonth()), [cursor]);
   return (
     <>
       <div className="tsui-calendar-week">
-        {WEEKDAYS.map((day) => (
+        {weekdays.map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
@@ -132,6 +169,7 @@ export function Calendar({
   rangeStart,
   rangeEnd,
   legend,
+  labels,
 }: {
   value?: string;
   values?: string[];
@@ -141,6 +179,7 @@ export function Calendar({
   rangeStart?: string;
   rangeEnd?: string;
   legend?: CalendarLegendItem[];
+  labels?: DatePickerLabels;
 }) {
   const selected = value ? parseIsoDate(value) : new Date();
   const [cursor, setCursor] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1));
@@ -148,11 +187,11 @@ export function Calendar({
   return (
     <div className={`tsui-calendar${rangeStart && rangeEnd ? ' is-range' : ''}`}>
       <div className="tsui-calendar-nav">
-        <IconButton label="Previous month" icon={<Icon name="chevron-left" />} onClick={() => setCursor((current) => addMonths(current, -1))} />
+        <IconButton label={labels?.previousMonth ?? 'Previous month'} icon={<Icon name="chevron-left" />} onClick={() => setCursor((current) => addMonths(current, -1))} />
         <strong>{formatMonthLabel(cursor)}</strong>
-        <IconButton label="Next month" icon={<Icon name="chevron-right" />} onClick={() => setCursor((current) => addMonths(current, 1))} />
+        <IconButton label={labels?.nextMonth ?? 'Next month'} icon={<Icon name="chevron-right" />} onClick={() => setCursor((current) => addMonths(current, 1))} />
       </div>
-      <MonthDays value={value} values={values} min={min} max={max} rangeStart={rangeStart} rangeEnd={rangeEnd} cursor={cursor} onChange={onChange} />
+      <MonthDays value={value} values={values} min={min} max={max} rangeStart={rangeStart} rangeEnd={rangeEnd} cursor={cursor} onChange={onChange} weekdays={labels?.weekdays} />
       {legend?.length ? <CalendarLegend items={legend} /> : null}
     </div>
   );
@@ -170,6 +209,7 @@ export function DatePicker({
   disabled,
   id,
   invalid,
+  labels,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -180,13 +220,17 @@ export function DatePicker({
   disabled?: boolean;
   id?: string;
   invalid?: boolean;
+  labels?: DatePickerLabels;
 }) {
+  const field = useFieldControl();
+  const controlId = id ?? field?.id;
+  const isInvalid = invalid || field?.invalid;
   const [open, setOpen] = useState(false);
   if (variant === 'field') {
-    return <DateField value={value} onChange={onChange} min={min} max={max} disabled={disabled} id={id} invalid={invalid} />;
+    return <DateField value={value} onChange={onChange} min={min} max={max} disabled={disabled} id={controlId} invalid={isInvalid} />;
   }
   if (variant === 'calendar') {
-    return <Calendar value={value} onChange={onChange} min={min} max={max} />;
+    return <Calendar value={value} onChange={onChange} min={min} max={max} labels={labels} />;
   }
   return (
     <Popover
@@ -194,10 +238,10 @@ export function DatePicker({
       onClose={() => setOpen(false)}
       anchor={
         <TextBox
-          id={id}
+          id={controlId}
           readOnly
           disabled={disabled}
-          invalid={invalid}
+          invalid={isInvalid}
           value={value}
           placeholder={placeholder}
           onClick={() => {
@@ -210,6 +254,7 @@ export function DatePicker({
         value={value}
         min={min}
         max={max}
+        labels={labels}
         onChange={(iso) => {
           onChange(iso);
           setOpen(false);
@@ -225,13 +270,16 @@ export function MultiDatePicker({
   min,
   max,
   placeholder = 'Select dates',
+  labels,
 }: {
   values: string[];
   onChange: (values: string[]) => void;
   min?: string;
   max?: string;
   placeholder?: string;
+  labels?: DatePickerLabels;
 }) {
+  const field = useFieldControl();
   const [open, setOpen] = useState(false);
   return (
     <Popover
@@ -239,7 +287,9 @@ export function MultiDatePicker({
       onClose={() => setOpen(false)}
       anchor={
         <TextBox
+          id={field?.id}
           readOnly
+          invalid={field?.invalid}
           value={values.join(', ')}
           placeholder={placeholder}
           onClick={() => setOpen(true)}
@@ -250,6 +300,7 @@ export function MultiDatePicker({
         values={values}
         min={min}
         max={max}
+        labels={labels}
         onChange={(iso) => {
           onChange(values.includes(iso) ? values.filter((item) => item !== iso) : [...values, iso].sort());
         }}
@@ -262,14 +313,16 @@ export function DateTimePicker({
   date,
   time,
   onChange,
+  labels,
 }: {
   date: string;
   time: string;
   onChange: (next: { date: string; time: string }) => void;
+  labels?: DatePickerLabels;
 }) {
   return (
     <div className="tsui-datetime">
-      <DatePicker value={date} onChange={(next) => onChange({ date: next, time })} />
+      <DatePicker value={date} onChange={(next) => onChange({ date: next, time })} labels={labels} />
       <TimePicker value={time} onChange={(next) => onChange({ date, time: next })} />
     </div>
   );
@@ -344,6 +397,7 @@ function RangeMonths({
   max,
   onSelect,
   onDayHover,
+  labels,
 }: {
   month: Date;
   onMonthChange: (next: Date) => void;
@@ -353,13 +407,14 @@ function RangeMonths({
   max?: string;
   onSelect: (iso: string) => void;
   onDayHover: (iso: string | null) => void;
+  labels?: DatePickerLabels;
 }) {
   const nextMonth = addMonths(month, 1);
   return (
     <div className="tsui-range-months">
       <div className="tsui-calendar is-range">
         <div className="tsui-calendar-nav">
-          <IconButton label="Previous month" icon={<Icon name="chevron-left" />} onClick={() => onMonthChange(addMonths(month, -1))} />
+          <IconButton label={labels?.previousMonth ?? 'Previous month'} icon={<Icon name="chevron-left" />} onClick={() => onMonthChange(addMonths(month, -1))} />
           <strong>{formatMonthLabel(month)}</strong>
           <span className="tsui-calendar-nav-spacer" />
         </div>
@@ -371,13 +426,14 @@ function RangeMonths({
           max={max}
           onChange={onSelect}
           onDayHover={onDayHover}
+          weekdays={labels?.weekdays}
         />
       </div>
       <div className="tsui-calendar is-range">
         <div className="tsui-calendar-nav">
           <span className="tsui-calendar-nav-spacer" />
           <strong>{formatMonthLabel(nextMonth)}</strong>
-          <IconButton label="Next month" icon={<Icon name="chevron-right" />} onClick={() => onMonthChange(addMonths(month, 1))} />
+          <IconButton label={labels?.nextMonth ?? 'Next month'} icon={<Icon name="chevron-right" />} onClick={() => onMonthChange(addMonths(month, 1))} />
         </div>
         <MonthDays
           cursor={nextMonth}
@@ -387,6 +443,7 @@ function RangeMonths({
           max={max}
           onChange={onSelect}
           onDayHover={onDayHover}
+          weekdays={labels?.weekdays}
         />
       </div>
     </div>
@@ -399,6 +456,8 @@ function RangeTrigger({
   startLabel,
   endLabel,
   placeholder,
+  startFallback = 'Start',
+  endFallback = 'End',
   onClick,
 }: {
   open: boolean;
@@ -406,6 +465,8 @@ function RangeTrigger({
   startLabel: string;
   endLabel: string;
   placeholder: string;
+  startFallback?: string;
+  endFallback?: string;
   onClick: () => void;
 }) {
   const empty = !startLabel && !endLabel;
@@ -416,9 +477,9 @@ function RangeTrigger({
         <span className="tsui-range-trigger-placeholder">{placeholder}</span>
       ) : (
         <>
-          <span>{startLabel || 'Start'}</span>
+          <span>{startLabel || startFallback}</span>
           <span className="tsui-range-trigger-sep">→</span>
-          <span>{endLabel || 'End'}</span>
+          <span>{endLabel || endFallback}</span>
         </>
       )}
     </button>
@@ -431,12 +492,14 @@ export function DateTimeRangePicker({
   endDate,
   endTime,
   onChange,
+  labels,
 }: {
   startDate: string;
   startTime: string;
   endDate: string;
   endTime: string;
   onChange: (next: { startDate: string; startTime: string; endDate: string; endTime: string }) => void;
+  labels?: DatePickerLabels;
 }) {
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState<'start' | 'end'>('start');
@@ -462,9 +525,11 @@ export function DateTimeRangePicker({
         <RangeTrigger
           open={open}
           icon="calendar"
-          placeholder="Select date and time range"
+          placeholder={labels?.dateTimeRangePlaceholder ?? 'Select date and time range'}
           startLabel={formatDisplayDateTime(startDate, startTime)}
           endLabel={formatDisplayDateTime(endDate, endTime)}
+          startFallback={labels?.start ?? 'Start'}
+          endFallback={labels?.end ?? 'End'}
           onClick={() => {
             if (open) {
               close();
@@ -490,7 +555,7 @@ export function DateTimeRangePicker({
                 setPicking('start');
               }}
             >
-              {preset.label}
+              {presetLabel(preset.kind, preset.label, labels)}
             </button>
           ))}
         </div>
@@ -501,6 +566,7 @@ export function DateTimeRangePicker({
             rangeStart={preview.start}
             rangeEnd={preview.end}
             onDayHover={setHover}
+            labels={labels}
             onSelect={(iso) => {
               const next = nextDateRange(iso, startDate, endDate, picking);
               onChange({ startDate: next.start, startTime, endDate: next.end, endTime });
@@ -509,18 +575,18 @@ export function DateTimeRangePicker({
           />
           <div className="tsui-range-times">
             <label>
-              Start time
+              {labels?.startTime ?? 'Start time'}
               <TextBox type="time" value={startTime} onChange={(event) => onChange({ startDate, startTime: event.target.value, endDate, endTime })} />
             </label>
             <label>
-              End time
+              {labels?.endTime ?? 'End time'}
               <TextBox type="time" value={endTime} onChange={(event) => onChange({ startDate, startTime, endDate, endTime: event.target.value })} />
             </label>
           </div>
           <div className="tsui-range-footer">
-            <span>{days ? `${days} day${days === 1 ? '' : 's'}` : 'Pick a start and end date'}</span>
+            <span>{rangeCountLabel(days, labels)}</span>
             <Button size="sm" onClick={close}>
-              Done
+              {labels?.done ?? 'Done'}
             </Button>
           </div>
         </div>
@@ -535,12 +601,14 @@ export function DateRangePicker({
   onChange,
   min,
   max,
+  labels,
 }: {
   start: string;
   end: string;
   onChange: (next: { start: string; end: string }) => void;
   min?: string;
   max?: string;
+  labels?: DatePickerLabels;
 }) {
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState<'start' | 'end'>('start');
@@ -566,9 +634,11 @@ export function DateRangePicker({
         <RangeTrigger
           open={open}
           icon="calendar"
-          placeholder="Select date range"
+          placeholder={labels?.rangePlaceholder ?? 'Select date range'}
           startLabel={formatDisplayDate(start)}
           endLabel={formatDisplayDate(end)}
+          startFallback={labels?.start ?? 'Start'}
+          endFallback={labels?.end ?? 'End'}
           onClick={() => {
             if (open) {
               close();
@@ -594,7 +664,7 @@ export function DateRangePicker({
                 setPicking('start');
               }}
             >
-              {preset.label}
+              {presetLabel(preset.kind, preset.label, labels)}
             </button>
           ))}
         </div>
@@ -607,6 +677,7 @@ export function DateRangePicker({
             min={min}
             max={max}
             onDayHover={setHover}
+            labels={labels}
             onSelect={(iso) => {
               const next = nextDateRange(iso, start, end, picking);
               onChange({ start: next.start, end: next.end });
@@ -614,9 +685,9 @@ export function DateRangePicker({
             }}
           />
           <div className="tsui-range-footer">
-            <span>{days ? `${days} day${days === 1 ? '' : 's'}` : 'Pick a start and end date'}</span>
+            <span>{rangeCountLabel(days, labels)}</span>
             <Button size="sm" onClick={close}>
-              Done
+              {labels?.done ?? 'Done'}
             </Button>
           </div>
         </div>

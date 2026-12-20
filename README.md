@@ -246,6 +246,9 @@ Default strings are English. Pass translated `labels` when needed.
 <KanbanBoard labels={{ search: 'Pesquisar', allColumns: 'Todas as colunas' }} />
 <GanttChart labels={{ today: 'Hoje', month: 'Mês' }} />
 <MarkdownEditor labels={{ edit: 'Editar', preview: 'Pré-visualizar' }} />
+<SearchableSelect value={role} onChange={setRole} options={roles} labels={{ placeholder: 'Selecionar', search: 'Pesquisar' }} />
+<Table columns={columns} rows={rows} labels={{ columns: 'Colunas', empty: 'Sem linhas', search: 'Pesquisar' }} />
+<DatePicker value={date} onChange={setDate} labels={{ previousMonth: 'Mês anterior', nextMonth: 'Mês seguinte' }} />
 ```
 
 ## Exports

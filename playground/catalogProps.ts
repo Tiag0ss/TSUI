@@ -306,6 +306,12 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "boolean",
       "defaultValue": "false",
       "description": "Disables the control."
+    },
+    {
+      "name": "emptyLabel",
+      "type": "string",
+      "defaultValue": "'No matches'",
+      "description": "Empty Label."
     }
   ],
   "Avatar": [
@@ -672,7 +678,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "searchPlaceholder",
       "type": "string",
-      "defaultValue": "'Search'",
       "description": "Search Placeholder."
     },
     {
@@ -779,7 +784,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "TableLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     },
     {
       "name": "rowHeight",
@@ -988,6 +993,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "legend",
       "type": "CalendarLegendItem[]",
       "description": "Legend."
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "DatePicker": [
@@ -1037,6 +1047,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "invalid",
       "type": "boolean",
       "description": "Invalid."
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "MultiDatePicker": [
@@ -1065,6 +1080,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "string",
       "defaultValue": "'Select dates'",
       "description": "Hint shown when the field is empty."
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "DateTimePicker": [
@@ -1082,6 +1102,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onChange",
       "type": "(next: { date: string; time: string; }) => void",
       "description": "Called when the value changes."
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "TimeRangePicker": [
@@ -1142,6 +1167,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onChange",
       "type": "(next: { startDate: string; startTime: string; endDate: string; endTime: string; }) => void",
       "description": "Called when the value changes."
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "DateRangePicker": [
@@ -1169,6 +1199,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "max",
       "type": "string",
       "description": "Highest allowed value."
+    },
+    {
+      "name": "labels",
+      "type": "DatePickerLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "AvatarGroup": [
@@ -1446,7 +1481,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "htmlFor",
       "type": "string",
-      "description": "Html For."
+      "description": "Associates the label with a control id. Generated when omitted."
     },
     {
       "name": "required",
@@ -1563,6 +1598,18 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Clear Label."
     },
     {
+      "name": "hideLabel",
+      "type": "string",
+      "defaultValue": "'Hide filters'",
+      "description": "Hide Label."
+    },
+    {
+      "name": "showLabel",
+      "type": "string",
+      "defaultValue": "'Show filters'",
+      "description": "Show Label."
+    },
+    {
       "name": "collapsible",
       "type": "boolean",
       "defaultValue": "false",
@@ -1596,7 +1643,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "htmlFor",
       "type": "string",
-      "description": "Html For."
+      "description": "Associates the label with a control id. Generated when omitted."
     },
     {
       "name": "variant",
@@ -1619,7 +1666,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "htmlFor",
       "type": "string",
-      "description": "Html For."
+      "description": "Associates the label with a control id. Generated when omitted."
     },
     {
       "name": "children",
@@ -2365,12 +2412,12 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     },
     {
       "name": "value",
-      "type": "string | string[]",
+      "type": "string | number | (string | number)[]",
       "description": "Current value."
     },
     {
       "name": "onChange",
-      "type": "(value: string | string[]) => void",
+      "type": "(value: string | number | Array<string | number>) => void",
       "description": "Called when the value changes."
     },
     {
@@ -2390,6 +2437,12 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "string",
       "defaultValue": "'No matches'",
       "description": "Empty Label."
+    },
+    {
+      "name": "filterPlaceholder",
+      "type": "string",
+      "defaultValue": "'Filter'",
+      "description": "Filter Placeholder."
     }
   ],
   "Menubar": [
@@ -2680,6 +2733,18 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "id",
       "type": "string",
       "description": "Element id."
+    },
+    {
+      "name": "decreaseLabel",
+      "type": "string",
+      "defaultValue": "'Decrease'",
+      "description": "Decrease Label."
+    },
+    {
+      "name": "increaseLabel",
+      "type": "string",
+      "defaultValue": "'Increase'",
+      "description": "Increase Label."
     }
   ],
   "OrderList": [
@@ -2938,6 +3003,16 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "1 | 2 | 3",
       "defaultValue": "1",
       "description": "Columns."
+    },
+    {
+      "name": "errors",
+      "type": "Record<string, ReactNode>",
+      "description": "Field errors keyed by FormItem name."
+    },
+    {
+      "name": "onSubmit",
+      "type": "((event: FormEvent<HTMLFormElement>) => void)",
+      "description": "Called when the form is submitted. Default submit is prevented."
     }
   ],
   "FormGroup": [
@@ -2959,10 +3034,25 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Visible or accessible label."
     },
     {
+      "name": "name",
+      "type": "string",
+      "description": "Field or icon name."
+    },
+    {
       "name": "required",
       "type": "boolean",
       "defaultValue": "false",
       "description": "Required."
+    },
+    {
+      "name": "hint",
+      "type": "ReactNode",
+      "description": "Hint."
+    },
+    {
+      "name": "error",
+      "type": "ReactNode",
+      "description": "Error."
     },
     {
       "name": "children",
@@ -3007,6 +3097,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onChange",
       "type": "(page: number) => void",
       "description": "Called when the value changes."
+    },
+    {
+      "name": "labels",
+      "type": "PaginationLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "PasswordInput": [
@@ -3015,6 +3110,18 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "boolean",
       "defaultValue": "false",
       "description": "Prevent Autofill."
+    },
+    {
+      "name": "showLabel",
+      "type": "string",
+      "defaultValue": "'Show password'",
+      "description": "Show Label."
+    },
+    {
+      "name": "hideLabel",
+      "type": "string",
+      "defaultValue": "'Hide password'",
+      "description": "Hide Label."
     }
   ],
   "Popover": [
@@ -3322,6 +3429,12 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Show More Label."
     },
     {
+      "name": "scopeLabel",
+      "type": "string",
+      "defaultValue": "'Search scope'",
+      "description": "Scope Label."
+    },
+    {
       "name": "maxSuggestions",
       "type": "number",
       "defaultValue": "5",
@@ -3352,7 +3465,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "defaultValue": "'Select'",
       "description": "Hint shown when the field is empty."
     },
     {
@@ -3377,6 +3489,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onCreateOption",
       "type": "((inputValue: string) => void)",
       "description": "Called on create option."
+    },
+    {
+      "name": "labels",
+      "type": "(SelectLabels & { create?: string; })",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "SearchableSelect": [
@@ -3388,13 +3505,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "placeholder",
       "type": "string",
-      "defaultValue": "'Select'",
       "description": "Hint shown when the field is empty."
     },
     {
       "name": "emptyText",
       "type": "string",
-      "defaultValue": "'None'",
       "description": "Empty Text."
     },
     {
@@ -3440,13 +3555,18 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Filter."
     },
     {
+      "name": "labels",
+      "type": "SelectLabels",
+      "description": "Optional translated strings for visible and accessible labels."
+    },
+    {
       "name": "value",
-      "type": "string | number | string[]",
+      "type": "\"\" | T | T[]",
       "description": "Current value."
     },
     {
       "name": "onChange",
-      "type": "((value: string) => void) | ((value: string[]) => void)",
+      "type": "((value: T | \"\") => void) | ((value: T[]) => void)",
       "description": "Called when the value changes."
     }
   ],
@@ -3768,7 +3888,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "emptyMessage",
       "type": "ReactNode",
-      "defaultValue": "'No rows'",
       "description": "Empty Message."
     },
     {
@@ -3871,6 +3990,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onColumnResizeEnd",
       "type": "((columnId: string, width: number) => void)",
       "description": "Called on column resize end."
+    },
+    {
+      "name": "labels",
+      "type": "TableLabels",
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "Table": [
@@ -4002,7 +4126,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "TableLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     },
     {
       "name": "searchable",
@@ -4089,7 +4213,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "TableLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "TableColumnPicker": [
@@ -4121,7 +4245,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "TableLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "Tabs": [
@@ -4490,6 +4614,16 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onSelect",
       "type": "((id: string) => void)",
       "description": "Called when an item is selected."
+    },
+    {
+      "name": "collapseLabel",
+      "type": "string",
+      "description": "Collapse Label."
+    },
+    {
+      "name": "expandLabel",
+      "type": "string",
+      "description": "Expand Label."
     }
   ],
   "Typography": [
@@ -4663,7 +4797,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "GanttChartLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "KanbanBoard": [
@@ -4728,7 +4862,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "KanbanBoardLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     }
   ],
   "MarkdownEditor": [
@@ -4783,7 +4917,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "labels",
       "type": "MarkdownEditorLabels",
-      "description": "Labels."
+      "description": "Optional translated strings for visible and accessible labels."
     },
     {
       "name": "renderOptions",

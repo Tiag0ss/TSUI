@@ -220,17 +220,31 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     );
   },
   'form-layout': function FormExample() {
+    const [name, setName] = useState('Ada');
+    const [role, setRole] = useState('Owner');
+    const [errors, setErrors] = useState<Record<string, string>>({});
+    const [saved, setSaved] = useState('');
     return (
       <Demo>
-        <Form columns={2}>
+        <Form
+          columns={2}
+          errors={errors}
+          onSubmit={() => {
+            const next: Record<string, string> = name.trim() ? {} : { name: 'Enter a name.' };
+            setErrors(next);
+            setSaved(Object.keys(next).length ? '' : `${name} · ${role}`);
+          }}
+        >
           <FormGroup title="Identity">
-            <FormItem label="Name" required>
-              <TextBox defaultValue="Ada" />
+            <FormItem label="Name" name="name" required>
+              <TextBox value={name} onChange={(event) => setName(event.target.value)} />
             </FormItem>
-            <FormItem label="Role">
-              <TextBox defaultValue="Owner" />
+            <FormItem label="Role" name="role">
+              <TextBox value={role} onChange={(event) => setRole(event.target.value)} />
             </FormItem>
           </FormGroup>
+          <Button type="submit">Save</Button>
+          {saved ? <p>{saved}</p> : null}
         </Form>
       </Demo>
     );

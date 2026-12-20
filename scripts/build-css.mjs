@@ -15,6 +15,7 @@ const parts = [
   'src/styles/prime.css',
   'src/styles/advanced.css',
   'src/styles/markdown.css',
+  'src/styles/rtl.css',
 ];
 
 let css = parts.map((rel) => readFileSync(join(root, rel), 'utf8')).join('\n\n');

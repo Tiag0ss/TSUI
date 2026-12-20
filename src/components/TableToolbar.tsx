@@ -20,6 +20,20 @@ export type TableLabels = {
   pinnedRight?: string;
   moveUp?: string;
   moveDown?: string;
+  selectAll?: string;
+  selectRow?: string;
+  collapse?: string;
+  expand?: string;
+  resizeColumn?: string;
+  search?: string;
+  export?: string;
+  rows?: string;
+  groupAsc?: string;
+  groupDesc?: string;
+  empty?: string;
+  previous?: string;
+  next?: string;
+  pagination?: string;
 };
 
 export type TableColumnOption = {

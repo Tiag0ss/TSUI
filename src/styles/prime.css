@@ -348,3 +348,7 @@
   height: 100%;
   cursor: col-resize;
 }
+.tsui-table-resize:focus-visible {
+  outline: 2px solid var(--tsui-accent, var(--tsui-text));
+  outline-offset: 1px;
+}

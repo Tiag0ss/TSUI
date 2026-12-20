@@ -44,7 +44,7 @@ export function DataGrid<T extends { id: string }>({
   columns,
   rows,
   pageSize = 8,
-  searchPlaceholder = 'Search',
+  searchPlaceholder,
   getSearchText,
   groupBy,
   onRowsChange,
@@ -292,22 +292,24 @@ export function DataGrid<T extends { id: string }>({
         {searchable ? (
           <TextBox
             value={query}
-            placeholder={searchPlaceholder}
+            placeholder={searchPlaceholder ?? labels?.search ?? 'Search'}
             onChange={(event) => {
               setQuery(event.target.value);
               setPage(1);
             }}
           />
         ) : null}
-        <span className="tsui-hint">{getChildren ? treeRows.length : filteredRoots.length} rows</span>
+        <span className="tsui-hint">
+          {getChildren ? treeRows.length : filteredRoots.length} {labels?.rows ?? 'rows'}
+        </span>
         {exportable ? (
           <Button size="sm" variant="ghost" onClick={exportCsv}>
-            Export
+            {labels?.export ?? 'Export'}
           </Button>
         ) : null}
         {groupBy && !getChildren ? (
           <Button size="sm" variant="ghost" onClick={() => setGroupDir((value) => (value === 'asc' ? 'desc' : 'asc'))}>
-            Group {groupDir}
+            {groupDir === 'asc' ? (labels?.groupAsc ?? 'Group asc') : (labels?.groupDesc ?? 'Group desc')}
           </Button>
         ) : null}
         <div className="tsui-table-toolbar-end">
@@ -342,6 +344,7 @@ export function DataGrid<T extends { id: string }>({
         sort={sort}
         onSortChange={onSortChange}
         emptyMessage={emptyMessage}
+        labels={labels}
         onRowClick={onRowClick}
         footer={footer}
         onColumnResize={(columnId, width) => setWidths({ ...widths, [columnId]: width })}
@@ -375,7 +378,14 @@ export function DataGrid<T extends { id: string }>({
             : undefined
         }
       />
-      {virtualize ? null : <Pagination page={current} count={pages} onChange={setPage} />}
+      {virtualize ? null : (
+        <Pagination
+          page={current}
+          count={pages}
+          onChange={setPage}
+          labels={{ nav: labels?.pagination, previous: labels?.previous, next: labels?.next }}
+        />
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import '../src/styles/extras.css';
 import '../src/styles/prime.css';
 import '../src/styles/advanced.css';
 import '../src/styles/markdown.css';
+import '../src/styles/rtl.css';
 import 'highlight.js/styles/github-dark.css';
 import 'katex/dist/katex.min.css';
 import './playground.css';

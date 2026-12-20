@@ -703,9 +703,15 @@
 .tsui-form { display: grid; gap: 0.7rem; }
 .tsui-form-2 { grid-template-columns: 1fr 1fr; }
 .tsui-form-3 { grid-template-columns: 1fr 1fr 1fr; }
+.tsui-form-2 > :not(.tsui-form-group):not(.tsui-form-item),
+.tsui-form-3 > :not(.tsui-form-group):not(.tsui-form-item) {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 .tsui-form-group { border: 1px solid var(--tsui-border); border-radius: var(--tsui-radius-sm); padding: 0.7rem; display: grid; gap: 0.55rem; }
 .tsui-form-group legend { padding: 0 0.3rem; font-weight: 650; }
 .tsui-form-item { display: grid; gap: 0.25rem; font-size: 0.8rem; }
+.tsui-form-item .tsui-field { display: grid; gap: 0.25rem; }
 
 .tsui-card-header { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; }
 .tsui-card-header-text { display: grid; flex: 1; }

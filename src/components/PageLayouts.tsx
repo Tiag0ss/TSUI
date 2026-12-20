@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import { cx } from '../lib/cx';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { useMediaQuery } from '../hooks/useMediaQuery';
+import { Field } from './Field';
 
 export function Bar({
   start,
@@ -262,14 +263,41 @@ export function ObjectPage({
   );
 }
 
+type FormContextValue = {
+  errors?: Record<string, ReactNode>;
+};
+
+const FormContext = createContext<FormContextValue | null>(null);
+
 export function Form({
   children,
   columns = 1,
+  errors,
+  onSubmit,
 }: {
   children: ReactNode;
   columns?: 1 | 2 | 3;
+  errors?: Record<string, ReactNode>;
+  onSubmit?: (event: FormEvent<HTMLFormElement>) => void;
 }) {
-  return <div className={`tsui-form tsui-form-${columns}`}>{children}</div>;
+  return (
+    <FormContext.Provider value={{ errors }}>
+      <form
+        className={`tsui-form tsui-form-${columns}`}
+        noValidate={Boolean(onSubmit)}
+        onSubmit={
+          onSubmit
+            ? (event) => {
+                event.preventDefault();
+                onSubmit(event);
+              }
+            : undefined
+        }
+      >
+        {children}
+      </form>
+    </FormContext.Provider>
+  );
 }
 
 export function FormGroup({
@@ -289,21 +317,26 @@ export function FormGroup({
 
 export function FormItem({
   label,
+  name,
   required = false,
+  hint,
+  error,
   children,
 }: {
   label: string;
+  name?: string;
   required?: boolean;
+  hint?: ReactNode;
+  error?: ReactNode;
   children: ReactNode;
 }) {
+  const form = useContext(FormContext);
   return (
-    <label className="tsui-form-item">
-      <span>
-        {label}
-        {required ? ' *' : ''}
-      </span>
-      {children}
-    </label>
+    <div className="tsui-form-item">
+      <Field label={label} htmlFor={name} required={required} hint={hint} error={error ?? (name ? form?.errors?.[name] : undefined)}>
+        {children}
+      </Field>
+    </div>
   );
 }
 

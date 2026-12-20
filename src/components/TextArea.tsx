@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useRef, type TextareaHTMLAttributes } from 'react';
 import { cx } from '../lib/cx';
+import { useFieldControl } from './Field';
 
 export type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   invalid?: boolean;
@@ -7,9 +8,10 @@ export type TextAreaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 };
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { invalid, autoResize, className, onChange, ...rest },
+  { invalid, autoResize, className, onChange, id, ...rest },
   ref
 ) {
+  const field = useFieldControl();
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
 
   const setRefs = (node: HTMLTextAreaElement | null) => {
@@ -33,12 +35,14 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
     <textarea
       ref={setRefs}
       className={cx('tsui-textarea', className)}
-      aria-invalid={invalid || undefined}
+      {...rest}
+      id={id ?? field?.id}
+      aria-invalid={invalid || field?.invalid || rest['aria-invalid'] || undefined}
+      aria-describedby={rest['aria-describedby'] ?? field?.describedBy}
       onChange={(event) => {
         onChange?.(event);
         resize();
       }}
-      {...rest}
     />
   );
 });

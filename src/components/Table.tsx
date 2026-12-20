@@ -72,7 +72,7 @@ function pinStyle(
 export function TableView<T extends { id: string }>({
   columns,
   rows,
-  emptyMessage = 'No rows',
+  emptyMessage,
   selectable = false,
   selectedIds,
   onSelectedIdsChange,
@@ -92,6 +92,7 @@ export function TableView<T extends { id: string }>({
   isRowSelectable,
   onColumnResize,
   onColumnResizeEnd,
+  labels,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -115,6 +116,7 @@ export function TableView<T extends { id: string }>({
   isRowSelectable?: (row: T) => boolean;
   onColumnResize?: (columnId: string, width: number) => void;
   onColumnResizeEnd?: (columnId: string, width: number) => void;
+  labels?: TableLabels;
 }) {
   const resolvedRowHeight = rowHeight ?? (density === 'compact' ? 32 : 42);
   const [internalSort, setInternalSort] = useState<TableSort | null>(null);
@@ -193,7 +195,7 @@ export function TableView<T extends { id: string }>({
                   <Checkbox
                     checked={allSelected}
                     indeterminate={selected.length > 0 && !allSelected}
-                    aria-label="Select all"
+                    aria-label={labels?.selectAll ?? 'Select all'}
                     onChange={() => setSelected(allSelected ? [] : selectableRows.map((row) => row.id))}
                   />
                 </th>
@@ -202,7 +204,8 @@ export function TableView<T extends { id: string }>({
                 <th
                   key={column.id}
                   className={cx(column.pin && 'is-pinned', column.pin === 'left' && 'is-pin-left', column.pin === 'right' && 'is-pin-right')}
-                  style={{ width: column.width, textAlign: column.align ?? 'left', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'th') }}
+                  style={{ width: column.width, textAlign: column.align ?? 'start', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'th') }}
+                  aria-sort={column.sortValue ? (sort?.id === column.id ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none') : undefined}
                 >
                   {column.sortValue ? (
                     <button type="button" className="tsui-table-sort" onClick={() => toggleSort(column)}>
@@ -215,6 +218,10 @@ export function TableView<T extends { id: string }>({
                   {onColumnResize ? (
                     <span
                       className="tsui-table-resize"
+                      role="separator"
+                      tabIndex={0}
+                      aria-orientation="vertical"
+                      aria-label={labels?.resizeColumn ?? 'Resize column'}
                       onMouseDown={(event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -229,6 +236,16 @@ export function TableView<T extends { id: string }>({
                         window.addEventListener('mousemove', onMove);
                         window.addEventListener('mouseup', onUp);
                       }}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+                        event.preventDefault();
+                        const rtl = getComputedStyle(event.currentTarget).direction === 'rtl';
+                        const grow = rtl ? event.key === 'ArrowLeft' : event.key === 'ArrowRight';
+                        const startWidth = (event.currentTarget.parentElement as HTMLElement).getBoundingClientRect().width;
+                        const next = Math.max(72, Math.min(1400, startWidth + (grow ? 16 : -16)));
+                        onColumnResize(column.id, next);
+                        onColumnResizeEnd?.(column.id, next);
+                      }}
                     />
                   ) : null}
                 </th>
@@ -239,7 +256,7 @@ export function TableView<T extends { id: string }>({
             {visible.length === 0 ? (
               <tr>
                 <td colSpan={colSpan} className="tsui-table-empty">
-                  {emptyMessage}
+                  {emptyMessage ?? labels?.empty ?? 'No rows'}
                 </td>
               </tr>
             ) : (
@@ -267,7 +284,7 @@ export function TableView<T extends { id: string }>({
                           {(isRowSelectable?.(row) ?? true) ? (
                             <Checkbox
                               checked={selected.includes(row.id)}
-                              aria-label={`Select ${row.id}`}
+                              aria-label={(labels?.selectRow ?? 'Select {id}').replace('{id}', row.id)}
                               onChange={() => toggleRow(row.id)}
                             />
                           ) : null}
@@ -280,7 +297,7 @@ export function TableView<T extends { id: string }>({
                           <td
                             key={column.id}
                             className={cx(column.pin && 'is-pinned', column.pin === 'left' && 'is-pin-left', column.pin === 'right' && 'is-pin-right')}
-                            style={{ textAlign: column.align ?? 'left', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'td') }}
+                            style={{ textAlign: column.align ?? 'start', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'td') }}
                             onDoubleClick={(event) => {
                               if (!column.editable || !onCellChange) return;
                               event.stopPropagation();
@@ -309,7 +326,7 @@ export function TableView<T extends { id: string }>({
                                   <button
                                     type="button"
                                     className="tsui-table-tree-toggle"
-                                    aria-label={meta.expanded ? 'Collapse' : 'Expand'}
+                                    aria-label={meta.expanded ? (labels?.collapse ?? 'Collapse') : (labels?.expand ?? 'Expand')}
                                     onClick={(event) => {
                                       event.stopPropagation();
                                       meta.onToggle?.();
@@ -447,6 +464,9 @@ export function Table<T extends { id: string }>(props: TableProps<T>) {
     ),
   );
   const persistTimer = useRef<number>(0);
+  const pendingWrite = useRef<TablePreferences | null>(null);
+  const persistKeyRef = useRef(props.persistKey);
+  persistKeyRef.current = props.persistKey;
   const preferences = sanitizeTablePreferences(props.preferences ?? internalPreferences, columnIds, hideable, fallback);
   const density = props.density ?? preferences.density ?? 'comfy';
   const hiddenColumnIds = sanitizeHiddenColumnIds(
@@ -456,7 +476,10 @@ export function Table<T extends { id: string }>(props: TableProps<T>) {
   );
 
   useEffect(() => {
-    return () => window.clearTimeout(persistTimer.current);
+    return () => {
+      window.clearTimeout(persistTimer.current);
+      if (persistKeyRef.current && pendingWrite.current) writeTablePreferences(persistKeyRef.current, pendingWrite.current);
+    };
   }, []);
 
   const commitPreferences = (patch: TablePreferences) => {
@@ -464,8 +487,12 @@ export function Table<T extends { id: string }>(props: TableProps<T>) {
     if (props.preferences == null) setInternalPreferences(next);
     props.onPreferencesChange?.(next);
     if (props.persistKey) {
+      pendingWrite.current = next;
       window.clearTimeout(persistTimer.current);
-      persistTimer.current = window.setTimeout(() => writeTablePreferences(props.persistKey!, next), 120);
+      persistTimer.current = window.setTimeout(() => {
+        writeTablePreferences(props.persistKey!, next);
+        pendingWrite.current = null;
+      }, 120);
     }
   };
 
@@ -549,6 +576,7 @@ export function Table<T extends { id: string }>(props: TableProps<T>) {
       toolbar={toolbar}
       sort={preferences.sort ?? null}
       onSortChange={(sort) => commitPreferences({ sort })}
+      labels={props.labels}
     />
   );
 }

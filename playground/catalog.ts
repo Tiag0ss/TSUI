@@ -115,23 +115,34 @@ export function App() {
     summary: 'Searchable list of the full Lucide icon set, grouped by letter.',
     importPath: '@tiag0ss/tsui',
     importNames: ['ICON_NAMES', 'ICON_GROUPS', 'Icon'],
-    usage: `<TextBox value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search icons" />
-{ICON_GROUPS.map((group) => ({
+    usage: `const [query, setQuery] = useState('');
+const [copied, setCopied] = useState('');
+const needle = query.trim().toLowerCase();
+const groups = ICON_GROUPS.map((group) => ({
   ...group,
-  names: group.names.filter((name) => !query || name.includes(query) || group.title.toLowerCase().includes(query)),
-}))
-  .filter((group) => group.names.length)
-  .map((group) => (
-    <section key={group.id}>
-      <h4>{group.title}</h4>
-      {group.names.map((name) => (
-        <button key={name} type="button" title={\`Copy \${name}\`} onClick={() => navigator.clipboard.writeText(name)}>
-          <Icon name={name} size={22} />
-          <span>{name}</span>
-        </button>
-      ))}
-    </section>
-  ))}`,
+  names: group.names.filter((name) => !needle || name.includes(needle) || group.title.toLowerCase().includes(needle)),
+})).filter((group) => group.names.length);
+<TextBox value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search icons" aria-label="Search icons" />
+{copied ? <span>Copied {copied}</span> : null}
+{groups.length ? groups.map((group) => (
+  <section key={group.id}>
+    <h4>{group.title}</h4>
+    {group.names.map((name) => (
+      <button
+        key={name}
+        type="button"
+        title={\`Copy \${name}\`}
+        onClick={() => {
+          void navigator.clipboard?.writeText(name);
+          setCopied(name);
+        }}
+      >
+        <Icon name={name} size={22} />
+        <span>{name}</span>
+      </button>
+    ))}
+  </section>
+)) : <p>No icons match that search.</p>}`,
     keywords: ['lucide', 'icons', 'gallery', 'search', 'glyph'],
     notes: ['The Icon component page documents props and a short usage example.', 'Click a tile to copy the Lucide icon name.', 'ICON_NAMES lists every canonical Lucide name.'],
   },
@@ -150,12 +161,21 @@ export function App() {
     summary: 'Primary action control with variants, sizes, icons, and a loading state.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Button'],
-    usage: `<Button>Primary</Button>
+    usage: `const [loading, setLoading] = useState(false);
+<Button>Primary</Button>
 <Button variant="secondary">Secondary</Button>
 <Button variant="ghost">Ghost</Button>
 <Button variant="danger">Danger</Button>
 <Button size="sm">Small</Button>
-<Button loading={loading} onClick={save}>Save</Button>`,
+<Button
+  loading={loading}
+  onClick={() => {
+    setLoading(true);
+    window.setTimeout(() => setLoading(false), 1200);
+  }}
+>
+  Save
+</Button>`,
     props: [
       { name: 'variant', type: "'primary' | 'secondary' | 'ghost' | 'danger' | 'toolbar'", defaultValue: "'primary'", description: 'Visual style.' },
       { name: 'size', type: "'sm' | 'md'", defaultValue: "'md'", description: 'Control height. Toolbar ignores size.' },
@@ -170,7 +190,7 @@ export function App() {
     group: 'Inputs',
     summary: 'Square icon-only button. The label is required for accessibility.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['IconButton'],
+    importNames: ['IconButton', 'Icon'],
     usage: `<IconButton label="Search" icon={<Icon name="search" />} />
 <IconButton label="Close" icon={<Icon name="x" />} />
 <IconButton label="Settings" icon={<Icon name="settings" />} />`,
@@ -203,11 +223,14 @@ export function App() {
     group: 'Inputs',
     summary: 'Primary floating action, usually create. Place it over a positioned page region.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Fab'],
-    usage: `<div style={{ position: 'relative', minHeight: 220 }}>
-  <Fab anchor="end" label="Create" onClick={create} />
+    importNames: ['Fab', 'useToast'],
+    usage: `const { showToast } = useToast();
+<div>
+  <strong>Inbox</strong>
+  <p>The floating action button stays over the content for the primary create action.</p>
+  <Fab anchor="end" label="Create" onClick={() => showToast({ message: 'Create action' })} />
 </div>
-<Fab variant="extended" label="New message" onClick={create} />`,
+<Fab variant="extended" label="New message" onClick={() => showToast({ message: 'New message' })} />`,
     props: [
       { name: 'label', type: 'string', description: 'Accessible name. Also shown when variant is extended.' },
       { name: 'icon', type: 'ReactNode', description: 'Icon content. Defaults to plus.' },
@@ -223,14 +246,17 @@ export function App() {
     group: 'Inputs',
     summary: 'Expandable floating menu of related actions.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['SpeedDial'],
-    usage: `<div style={{ position: 'relative', minHeight: 220 }}>
+    importNames: ['SpeedDial', 'Icon', 'useToast'],
+    usage: `const { showToast } = useToast();
+<div>
+  <strong>Workspace</strong>
+  <p>Open the dial to reveal related actions above the floating button.</p>
   <SpeedDial
     anchor="end"
     actions={[
-      { id: 'note', label: 'Note', icon: <Icon name="square-pen" size={16} />, onClick: createNote },
-      { id: 'task', label: 'Task', icon: <Icon name="check" size={16} />, onClick: createTask },
-      { id: 'file', label: 'File', icon: <Icon name="file" size={16} />, onClick: createFile },
+      { id: 'note', label: 'Note', icon: <Icon name="square-pen" size={16} />, onClick: () => showToast({ message: 'Note' }) },
+      { id: 'task', label: 'Task', icon: <Icon name="check" size={16} />, onClick: () => showToast({ message: 'Task' }) },
+      { id: 'file', label: 'File', icon: <Icon name="file" size={16} />, onClick: () => showToast({ message: 'File' }) },
     ]}
   />
 </div>`,
@@ -281,9 +307,12 @@ const invalid = email.length > 0 && !email.includes('@');
     summary: 'Password field with a discreet eye icon to show or hide the value.',
     importPath: '@tiag0ss/tsui',
     importNames: ['PasswordInput'],
-    usage: `<PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} />`,
+    usage: `const [password, setPassword] = useState('');
+<PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} />`,
     props: [
       { name: 'preventAutofill', type: 'boolean', defaultValue: 'false', description: 'Keeps the field read-only until focus to reduce autofill.' },
+      { name: 'showLabel', type: 'string', defaultValue: "'Show password'", description: 'Accessible name of the reveal button while the value is hidden.' },
+      { name: 'hideLabel', type: 'string', defaultValue: "'Hide password'", description: 'Accessible name of the reveal button while the value is visible.' },
     ],
   },
   {
@@ -300,6 +329,10 @@ const invalid = email.length > 0 && !email.includes('@');
       { name: 'min', type: 'number', description: 'Lower bound.' },
       { name: 'max', type: 'number', description: 'Upper bound.' },
       { name: 'step', type: 'number', defaultValue: '1', description: 'Increment step.' },
+      { name: 'disabled', type: 'boolean', defaultValue: 'false', description: 'Disables the field and the step buttons.' },
+      { name: 'id', type: 'string', description: 'Element id. Uses the parent Field id when omitted.' },
+      { name: 'decreaseLabel', type: 'string', defaultValue: "'Decrease'", description: 'Accessible name of the decrement button.' },
+      { name: 'increaseLabel', type: 'string', defaultValue: "'Increase'", description: 'Accessible name of the increment button.' },
     ],
   },
   {
@@ -308,16 +341,21 @@ const invalid = email.length > 0 && !email.includes('@');
     group: 'Inputs',
     summary: 'Label, control, hint, and error wrapper for form fields.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Field', 'Label'],
+    importNames: ['Field', 'TextBox', 'useFieldControl'],
     usage: `<Field label="Full name" htmlFor="doc-name" required hint="Shown on comments and assignments.">
   <TextBox id="doc-name" defaultValue="Ada Lovelace" />
 </Field>`,
     props: [
       { name: 'label', type: 'ReactNode', description: 'Field label.' },
-      { name: 'htmlFor', type: 'string', description: 'Associates the label with a control id.' },
+      { name: 'htmlFor', type: 'string', description: 'Associates the label with a control id. Generated when omitted.' },
       { name: 'required', type: 'boolean', description: 'Shows a required marker.' },
-      { name: 'hint', type: 'ReactNode', description: 'Helper text, hidden when error is set.' },
-      { name: 'error', type: 'ReactNode', description: 'Validation message.' },
+      { name: 'hint', type: 'ReactNode', description: 'Helper text, hidden when error is set. Linked with aria-describedby.' },
+      { name: 'error', type: 'ReactNode', description: 'Validation message. Marks the control invalid and announces the text.' },
+      { name: 'children', type: 'ReactNode', description: 'The labelled control. Nested fields can read id, describedBy, and invalid with useFieldControl.' },
+    ],
+    notes: [
+      'Field generates an id when htmlFor is omitted and passes it to TextBox, Select, and the other labelled controls.',
+      'Controls can read the generated id, describedBy, and invalid flag with useFieldControl.',
     ],
   },
   {
@@ -346,8 +384,9 @@ const invalid = email.length > 0 && !email.includes('@');
     summary: 'Themed radio button. RadioGroup renders a named set of options.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Radio', 'RadioGroup'],
-    usage: `<RadioGroup
-  name="plan"
+    usage: `const [plan, setPlan] = useState('team');
+<RadioGroup
+  name="doc-plan"
   value={plan}
   onChange={setPlan}
   direction="row"
@@ -371,7 +410,8 @@ const invalid = email.length > 0 && !email.includes('@');
     summary: 'On/off control with an optional label.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Switch'],
-    usage: `<Switch label="Weekly digest" checked={digest} onChange={(event) => setDigest(event.target.checked)} />`,
+    usage: `const [digest, setDigest] = useState(false);
+<Switch label="Weekly digest" checked={digest} onChange={(event) => setDigest(event.target.checked)} />`,
     props: [
       { name: 'label', type: 'ReactNode', description: 'Visible label.' },
       { name: 'checked', type: 'boolean', description: 'Controlled state.' },
@@ -432,18 +472,24 @@ const [cities, setCities] = useState(['lis']);
   ]}
 />`,
     props: [
-      { name: 'value', type: 'string | number | string[]', description: 'Selected value. Use a string array when inline and multiple.' },
-      { name: 'onChange', type: '(value: string) => void', description: 'Called with the selected value as a string. Multiple inline lists receive string[].' },
-      { name: 'options', type: 'SelectOption[]', description: 'Options with value, label, group, subtitle, and optional disabled.' },
+      { name: 'value', type: "T | '' | T[]", description: 'Selected value. Empty is an empty string. Use an array when inline and multiple. T keeps the original string or number type.' },
+      { name: 'onChange', type: '((value: T | \'\') => void) | ((value: T[]) => void)', description: 'Called with the selected value. Multiple inline lists receive T[].' },
+      { name: 'options', type: 'SelectOption[]', description: 'Options with value, label, group, subtitle, and optional disabled. value may be a string or a number.' },
       { name: 'placeholder', type: 'string', defaultValue: "'Select'", description: 'Empty trigger text.' },
+      { name: 'emptyText', type: 'string', defaultValue: "'None'", description: 'Label of the empty option in the closed list.' },
       { name: 'disabled', type: 'boolean', description: 'Disables the control.' },
+      { name: 'autoSelectSingleOption', type: 'boolean', defaultValue: 'false', description: 'Selects the only option automatically.' },
       { name: 'editable', type: 'boolean', description: 'Typed field with a suggestion list.' },
       { name: 'freeSolo', type: 'boolean', description: 'With editable, keeps arbitrary text. Picking a suggestion writes the label.' },
       { name: 'inline', type: 'boolean', description: 'Shows the option list without a trigger.' },
       { name: 'multiple', type: 'boolean', description: 'With inline, lets the user select several values.' },
       { name: 'filter', type: 'boolean', description: 'With inline, shows a filter field above the list.' },
+      { name: 'labels', type: 'SelectLabels', description: 'Optional placeholder, empty, search, noResults, and filter strings.' },
     ],
-    notes: ['editable keeps the free-text value model. inline is the always-visible list, including multiple selection.'],
+    notes: [
+      'editable keeps the free-text value model. inline is the always-visible list, including multiple selection.',
+      'Option values keep their original string or number type. Arrow keys, Home, End, Enter, and Escape operate the closed list.',
+    ],
   },
   {
     id: 'multi-select',
@@ -452,24 +498,33 @@ const [cities, setCities] = useState(['lis']);
     summary: 'Searchable multi select that shows selected values as chips. Can create new options.',
     importPath: '@tiag0ss/tsui',
     importNames: ['SearchableMultiSelect'],
-    usage: `const [tags, setTags] = useState(['ui', 'docs']);
+    usage: `const [tags, setTags] = useState<Array<string | number>>(['ui', 'docs']);
+const [options, setOptions] = useState([
+  { value: 'ui', label: 'UI' },
+  { value: 'docs', label: 'Docs' },
+  { value: 'infra', label: 'Infra' },
+]);
 <SearchableMultiSelect
   values={tags}
   onChange={setTags}
   allowCreate
-  onCreateOption={createLabel}
-  options={[
-    { value: 'ui', label: 'UI' },
-    { value: 'docs', label: 'Docs' },
-    { value: 'infra', label: 'Infra' },
-  ]}
+  onCreateOption={(label) => {
+    const value = label.toLowerCase().replace(/\\s+/g, '-');
+    setOptions((current) => (current.some((option) => option.value === value) ? current : [...current, { value, label }]));
+    setTags((current) => (current.includes(value) ? current : [...current, value]));
+  }}
+  options={options}
 />`,
     props: [
       { name: 'values', type: 'Array<string | number>', description: 'Selected values.' },
-      { name: 'onChange', type: '(values) => void', description: 'Called with the next selection.' },
+      { name: 'onChange', type: '(values: Array<string | number>) => void', description: 'Called with the next selection.' },
       { name: 'options', type: 'SelectOption[]', description: 'Available options.' },
-      { name: 'allowCreate', type: 'boolean', description: 'Lets the user add a missing option.' },
-      { name: 'onCreateOption', type: '(label: string) => void', description: 'Called when a new option is created.' },
+      { name: 'placeholder', type: 'string', defaultValue: "'Select'", description: 'Empty trigger text.' },
+      { name: 'disabled', type: 'boolean', defaultValue: 'false', description: 'Disables the control.' },
+      { name: 'allowCreate', type: 'boolean', defaultValue: 'false', description: 'Lets the user add a missing option.' },
+      { name: 'createLabel', type: 'string', defaultValue: "'Add'", description: 'Prefix shown on the create action.' },
+      { name: 'onCreateOption', type: '(inputValue: string) => void', description: 'Called when a new option is created.' },
+      { name: 'labels', type: 'SelectLabels & { create?: string }', description: 'Optional placeholder, search, noResults, and create strings.' },
     ],
   },
   {
@@ -510,7 +565,9 @@ const [cities, setCities] = useState(['lis']);
     summary: 'Segmented toggle. Exclusive mode keeps one value; otherwise the value is an array.',
     importPath: '@tiag0ss/tsui',
     importNames: ['ToggleButton', 'ToggleButtonGroup'],
-    usage: `<ToggleButtonGroup value={align} onChange={setAlign}>
+    usage: `const [align, setAlign] = useState<string | string[]>('left');
+const [marks, setMarks] = useState<string | string[]>(['bold']);
+<ToggleButtonGroup value={align} onChange={setAlign}>
   <ToggleButton value="left">Left</ToggleButton>
   <ToggleButton value="center">Center</ToggleButton>
   <ToggleButton value="right">Right</ToggleButton>
@@ -522,7 +579,7 @@ const [cities, setCities] = useState(['lis']);
     props: [
       { name: 'value', type: 'string | string[]', description: 'Selected value or values.' },
       { name: 'exclusive', type: 'boolean', defaultValue: 'true', description: 'Single selection when true.' },
-      { name: 'onChange', type: '(value) => void', description: 'Called with the next selection.' },
+      { name: 'onChange', type: '(value: string | string[]) => void', description: 'Called with the next selection.' },
     ],
   },
   {
@@ -532,9 +589,10 @@ const [cities, setCities] = useState(['lis']);
     summary: 'Compact label that can be selected, clicked, or deleted.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Chip'],
-    usage: `<Chip label="UI" onDelete={() => remove('UI')} />
-<Chip label="Docs" onDelete={() => remove('Docs')} />
-<Chip label="Infra" onDelete={() => remove('Infra')} />
+    usage: `const [chips, setChips] = useState(['UI', 'Docs', 'Infra']);
+{chips.map((chip) => (
+  <Chip key={chip} label={chip} onDelete={() => setChips((current) => current.filter((item) => item !== chip))} />
+))}
 <Chip label="Selected" selected />`,
     props: [
       { name: 'label', type: 'ReactNode', description: 'Chip text.' },
@@ -550,18 +608,21 @@ const [cities, setCities] = useState(['lis']);
     summary: 'Moves items between available and selected lists.',
     importPath: '@tiag0ss/tsui',
     importNames: ['TransferList'],
-    usage: `<TransferList
-  left={[{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }]}
-  right={[{ id: 'c', label: 'Gamma' }]}
-  onChange={setTransfer}
-/>`,
+    usage: `const [transfer, setTransfer] = useState({
+  left: [
+    { id: 'a', label: 'Alpha' },
+    { id: 'b', label: 'Beta' },
+  ],
+  right: [{ id: 'c', label: 'Gamma' }],
+});
+<TransferList left={transfer.left} right={transfer.right} onChange={setTransfer} />`,
     notes: ['Click an item or drag it to the other list. Move all and Remove all move every item.'],
     props: [
-      { name: 'left', type: 'Array<{ id, label }>', description: 'Available items.' },
-      { name: 'right', type: 'Array<{ id, label }>', description: 'Selected items.' },
+      { name: 'left', type: 'TransferItem[]', description: 'Available items.' },
+      { name: 'right', type: 'TransferItem[]', description: 'Selected items.' },
       { name: 'leftTitle', type: 'string', defaultValue: "'Available'", description: 'Heading of the left list.' },
       { name: 'rightTitle', type: 'string', defaultValue: "'Selected'", description: 'Heading of the right list.' },
-      { name: 'onChange', type: '(next) => void', description: 'Called with the next left/right lists.' },
+      { name: 'onChange', type: '(next: { left: TransferItem[]; right: TransferItem[] }) => void', description: 'Called with the next left/right lists.' },
     ],
   },
   {
@@ -585,6 +646,9 @@ const [cities, setCities] = useState(['lis']);
       { name: 'placeholder', type: 'string', defaultValue: "'Select date'", description: 'Empty field hint for the popover variant.' },
       { name: 'variant', type: "'popover' | 'field' | 'calendar'", defaultValue: "'popover'", description: 'popover opens a calendar, field is keyboard sections, calendar is the month grid.' },
       { name: 'disabled', type: 'boolean', description: 'Disables the field variants.' },
+      { name: 'id', type: 'string', description: 'Element id. Uses the parent Field id when omitted.' },
+      { name: 'invalid', type: 'boolean', description: 'Marks the field invalid. Also set by a parent Field error.' },
+      { name: 'labels', type: 'DatePickerLabels', description: 'Optional weekday, month navigation, preset, and range strings.' },
     ],
     notes: ['Arrow keys move between field sections and change the active value.', 'Date time picker, Date range picker, and Multi date picker stay separate.'],
   },
@@ -601,7 +665,7 @@ const [due, setDue] = useState('2026-12-22');
 <InlineDateField value={due} onChange={(event) => setDue(event.target.value)} />`,
     props: [
       { name: 'value', type: 'string', description: 'Current value.' },
-      { name: 'onChange', type: 'ChangeEvent handler', description: 'Native change handler.' },
+      { name: 'onChange', type: '(event: ChangeEvent<HTMLInputElement>) => void', description: 'Native change handler.' },
     ],
   },
 
@@ -667,7 +731,7 @@ const [due, setDue] = useState('2026-12-22');
     group: 'Data display',
     summary: 'Vertical list with static items and selectable buttons.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['List', 'ListItem', 'ListItemButton'],
+    importNames: ['List', 'ListItem', 'ListItemButton', 'Avatar'],
     usage: `<List>
   <ListItem secondary="Owner" leading={<Avatar name="Ada Lovelace" size="sm" />}>
     Ada Lovelace
@@ -781,12 +845,28 @@ const [teams, setTeams] = useState([
       { name: 'persistKey', type: 'string', description: 'Restores hidden columns, order, pins, widths, density, and sort from localStorage.' },
       { name: 'preferences', type: 'TablePreferences', description: 'Controlled table preferences. Pair with onPreferencesChange.' },
       { name: 'onPreferencesChange', type: '(preferences: TablePreferences) => void', description: 'Called when hidden columns, order, pins, widths, density, or sort change.' },
+      { name: 'defaultHiddenColumnIds', type: 'string[]', description: 'Initially hidden column ids when preferences are uncontrolled.' },
+      { name: 'defaultPreferences', type: 'TablePreferences', description: 'Initial uncontrolled table preferences.' },
+      { name: 'emptyMessage', type: 'ReactNode', description: 'Shown when there are no rows. Falls back to labels.empty.' },
+      { name: 'labels', type: 'TableLabels', description: 'Optional strings for columns, density, search, export, empty rows, selection, resize, and pagination.' },
+      { name: 'onCellChange', type: '(row: T, columnId: string, value: string) => void', description: 'Called after an inline cell edit on a simple table.' },
+      { name: 'growStep', type: 'number', description: 'How many extra rows More reveals when growing is set.' },
+      { name: 'height', type: 'number', description: 'Viewport height in pixels when virtualize is set.' },
+      { name: 'rowHeight', type: 'number', description: 'Estimated row height used by virtualize.' },
+      { name: 'getRowMeta', type: '(row: T) => TableRowMeta | undefined', description: 'Optional row metadata such as disabled or class names.' },
+      { name: 'footer', type: 'Partial<Record<string, ReactNode>>', description: 'Footer cells keyed by column id.' },
+      { name: 'isRowSelectable', type: '(row: T) => boolean', description: 'When selectable, skips rows that return false.' },
+      { name: 'onColumnResize', type: '(columnId: string, width: number) => void', description: 'Called after a column is resized.' },
+      { name: 'defaultDensity', type: "'compact' | 'comfy'", description: 'Initial density when density is uncontrolled.' },
+      { name: 'onDensityChange', type: "(density: 'compact' | 'comfy') => void", description: 'Called when density changes.' },
+      { name: 'onHiddenColumnIdsChange', type: '(ids: string[]) => void', description: 'Called when the hidden column list changes.' },
+      { name: 'searchPlaceholder', type: 'string', description: 'Placeholder of the grid search field.' },
     ],
     notes: [
       'Grid mode starts when searchable, pageSize, groupBy, getChildren, aggregations, exportable, onRowsChange, defaultExpandedIds, or getSearchText is set.',
       'Comfy and Compact change row padding. On a simple table, pass densityControl to show the toggle.',
       'columnPicker hides and shows columns by id. The last visible column stays on. Grid mode already includes Columns, with pin and reorder.',
-      'Drag a column edge to resize. Use the arrow buttons in the Columns menu to reorder, and the pin button to freeze a column.',
+      'Drag a column edge to resize, or focus the resize handle and use the arrow keys. Use the arrow buttons in the Columns menu to reorder, and the pin button to freeze a column.',
       'persistKey restores those view preferences after reload. Search, page, and row selection stay in the current session.',
     ],
   },
@@ -797,7 +877,8 @@ const [teams, setTeams] = useState([
     summary: 'Expandable hierarchy with folders, files, and selection.',
     importPath: '@tiag0ss/tsui',
     importNames: ['TreeView'],
-    usage: `<TreeView
+    usage: `const [selectedId, setSelectedId] = useState('readme');
+<TreeView
   selectedId={selectedId}
   onSelect={setSelectedId}
   defaultExpandedIds={['docs', 'api']}
@@ -811,6 +892,8 @@ const [teams, setTeams] = useState([
       { name: 'defaultExpandedIds', type: 'string[]', description: 'Initially expanded nodes.' },
       { name: 'selectedId', type: 'string', description: 'Currently selected node.' },
       { name: 'onSelect', type: '(id: string) => void', description: 'Called when a node label is clicked.' },
+      { name: 'collapseLabel', type: 'string', defaultValue: "'Collapse'", description: 'Accessible name of an expanded node toggle.' },
+      { name: 'expandLabel', type: 'string', defaultValue: "'Expand'", description: 'Accessible name of a collapsed node toggle.' },
     ],
   },
   {
@@ -877,7 +960,7 @@ const [teams, setTeams] = useState([
     group: 'Feedback',
     summary: 'Transient notification. Wrap the app in ToastProvider and call useToast().',
     importPath: '@tiag0ss/tsui',
-    importNames: ['ToastProvider', 'useToast'],
+    importNames: ['ToastProvider', 'useToast', 'Button'],
     usage: `const { showToast } = useToast();
 <Button onClick={() => showToast({ title: 'Saved', message: 'Profile updated.', tone: 'success' })}>Success toast</Button>
 <Button variant="danger" onClick={() => showToast({ message: 'Could not reach the server.', tone: 'error' })}>Error toast</Button>`,
@@ -893,7 +976,7 @@ const [teams, setTeams] = useState([
     group: 'Feedback',
     summary: 'Hint rendered in a portal, with placement and delay.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Tooltip'],
+    importNames: ['Tooltip', 'Button'],
     usage: `<Tooltip label="Copy public URL"><Button variant="secondary">Hover me</Button></Tooltip>
 <Tooltip label="Opens below" placement="bottom"><Button variant="ghost">Bottom</Button></Tooltip>`,
     props: [
@@ -950,12 +1033,12 @@ const [teams, setTeams] = useState([
     usage: `<EmptyState
   title="No archived boards"
   message="Archived Kanban boards will show up here."
-  primaryAction={{ label: 'Create board', onClick: createBoard }}
+  primaryAction={{ label: 'Create board', onClick: () => undefined }}
 />`,
     props: [
       { name: 'title', type: 'string', description: 'Heading.' },
       { name: 'message', type: 'string', description: 'Supporting copy.' },
-      { name: 'primaryAction', type: '{ label, onClick }', description: 'Optional call to action.' },
+      { name: 'primaryAction', type: '{ label: string; onClick: () => void }', description: 'Optional call to action.' },
     ],
   },
 
@@ -1017,7 +1100,7 @@ const [teams, setTeams] = useState([
     group: 'Navigation',
     summary: 'Top bar with title and trailing actions.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['AppBar'],
+    importNames: ['AppBar', 'Button'],
     usage: `<AppBar title="Workspace" trailing={<Button size="sm">Share</Button>} position="static" />`,
     props: [
       { name: 'title', type: 'ReactNode', description: 'Bar title.' },
@@ -1034,7 +1117,7 @@ const [teams, setTeams] = useState([
     importNames: ['Breadcrumbs'],
     usage: `<Breadcrumbs
   items={[
-    { id: 'lib', label: 'Library', onClick: openLibrary },
+    { id: 'lib', label: 'Library', onClick: () => undefined },
     { id: 'docs', label: 'Docs' },
   ]}
 />`,
@@ -1047,11 +1130,13 @@ const [teams, setTeams] = useState([
     summary: 'Page controls for paged collections.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Pagination'],
-    usage: `<Pagination page={page} count={4} onChange={setPage} />`,
+    usage: `const [page, setPage] = useState(1);
+<Pagination page={page} count={4} onChange={setPage} />`,
     props: [
       { name: 'page', type: 'number', description: 'Current page, 1-based.' },
       { name: 'count', type: 'number', description: 'Total pages.' },
       { name: 'onChange', type: '(page: number) => void', description: 'Called with the next page.' },
+      { name: 'labels', type: 'PaginationLabels', description: 'Optional nav, previous, and next strings.' },
     ],
   },
   {
@@ -1061,7 +1146,8 @@ const [teams, setTeams] = useState([
     summary: 'Progress indicator for multi-step flows. Wizard uses this for the step header.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Stepper'],
-    usage: `<Stepper
+    usage: `const [step, setStep] = useState(1);
+<Stepper
   activeStep={step}
   onStepClick={setStep}
   steps={[
@@ -1085,7 +1171,8 @@ const [teams, setTeams] = useState([
     summary: 'Tab list with matching TabPanel content. Tabs can also be links or disabled.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Tabs', 'TabPanel'],
-    usage: `<Tabs
+    usage: `const [tab, setTab] = useState('one');
+<Tabs
   value={tab}
   onChange={setTab}
   tabs={[
@@ -1111,9 +1198,10 @@ const [teams, setTeams] = useState([
     summary: 'Compact destination bar, typically for narrow layouts.',
     importPath: '@tiag0ss/tsui',
     importNames: ['BottomNavigation'],
-    usage: `<BottomNavigation
-  value={value}
-  onChange={setValue}
+    usage: `const [bottom, setBottom] = useState('home');
+<BottomNavigation
+  value={bottom}
+  onChange={setBottom}
   items={[
     { id: 'home', label: 'Home' },
     { id: 'search', label: 'Search' },
@@ -1147,25 +1235,26 @@ const [teams, setTeams] = useState([
     group: 'Navigation',
     summary: 'Button that opens a list of actions. Items can nest, disable, or act as separators. ContextMenu opens on right click.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['DropdownMenu'],
-    usage: `<DropdownMenu
+    importNames: ['DropdownMenu', 'useToast'],
+    usage: `const { showToast } = useToast();
+<DropdownMenu
   label="More actions"
   items={[
-    { id: 'dup', label: 'Duplicate', onClick: duplicate },
+    { id: 'dup', label: 'Duplicate', onClick: () => showToast({ message: 'Duplicated' }) },
     {
       id: 'move',
       label: 'Move to',
       children: [
-        { id: 'inbox', label: 'Inbox', onClick: moveToInbox },
-        { id: 'later', label: 'Later', onClick: moveToLater },
+        { id: 'inbox', label: 'Inbox', onClick: () => showToast({ message: 'Moved to Inbox' }) },
+        { id: 'later', label: 'Later', onClick: () => showToast({ message: 'Moved to Later' }) },
       ],
     },
     { id: 'sep', label: '', separator: true },
-    { id: 'archive', label: 'Archive', onClick: archive },
+    { id: 'archive', label: 'Archive', onClick: () => showToast({ message: 'Archived' }) },
   ]}
 />`,
     props: [
-      { name: 'label', type: 'string', description: 'Trigger label.' },
+      { name: 'label', type: 'ReactNode', description: 'Trigger label.' },
       { name: 'items', type: 'DropdownItem[]', description: 'Menu actions, nested children, separators, and disabled items.' },
     ],
   },
@@ -1207,7 +1296,7 @@ const [teams, setTeams] = useState([
     hidden: true,
     summary: 'Box, Stack, Container, Grid, GridItem, Masonry, Paper, and Divider.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Box', 'Stack', 'Container', 'Grid', 'GridItem', 'Masonry', 'Paper', 'Divider'],
+    importNames: ['Box', 'Stack', 'Container', 'Grid', 'GridItem', 'Masonry', 'Paper', 'Divider', 'Card'],
     usage: `<Stack gap={3}>
   <Grid columns={3} gap={3}>
     <GridItem span={2}>
@@ -1238,7 +1327,7 @@ const [teams, setTeams] = useState([
     hidden: true,
     summary: 'Sticky page actions, collapsible filters, and a loading skeleton for page shells.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['PageStickyChrome', 'PageStickyActions', 'FilterBar', 'PageLoadingSkeleton'],
+    importNames: ['PageStickyChrome', 'PageStickyActions', 'FilterBar', 'PageLoadingSkeleton', 'Checkbox', 'Button'],
     usage: `<FilterBar title="Saved filters" collapsible activeCount={1} defaultOpen>
   <Checkbox label="Assigned to me" defaultChecked />
 </FilterBar>
@@ -1263,37 +1352,89 @@ const [teams, setTeams] = useState([
     group: 'Layout',
     summary: 'Centered sign-in layout with brand, title, and form slot. The page owns the sign-in flow.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['AuthShell'],
-    usage: `const [step, setStep] = useState('email');
+    importNames: ['AuthShell', 'Field', 'TextBox', 'PasswordInput', 'Button', 'Banner', 'Stack'],
+    usage: `const [step, setStep] = useState<'email' | 'password' | 'done'>('email');
 const [email, setEmail] = useState('ada@example.com');
 const [password, setPassword] = useState('');
+const [error, setError] = useState('');
+const [loading, setLoading] = useState(false);
+const title = step === 'done' ? 'Welcome back' : step === 'password' ? 'Enter password' : 'Sign in';
+const description =
+  step === 'done' ? \`Signed in as \${email}.\` : step === 'password' ? \`Continue as \${email}.\` : 'Use your workspace account.';
 <AuthShell
-  title={step === 'done' ? 'Welcome back' : step === 'password' ? 'Enter password' : 'Sign in'}
-  description={step === 'done' ? \`Signed in as \${email}.\` : step === 'password' ? \`Continue as \${email}.\` : 'Use your workspace account.'}
+  title={title}
+  description={description}
   footer={step === 'done' ? undefined : 'Need an invite? Ask an admin.'}
 >
   {step === 'email' ? (
-    <form onSubmit={continueWithEmail}>
-      <Field label="Email" htmlFor="auth-email" error={error || undefined}>
-        <TextBox id="auth-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
-      </Field>
-      <Button type="submit">Continue</Button>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!email.includes('@')) {
+          setError('Enter a valid email.');
+          return;
+        }
+        setError('');
+        setStep('password');
+      }}
+    >
+      <Stack gap={3}>
+        <Field label="Email" htmlFor="auth-email" error={error || undefined}>
+          <TextBox id="auth-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+        </Field>
+        <Button type="submit">Continue</Button>
+      </Stack>
     </form>
   ) : null}
   {step === 'password' ? (
-    <form onSubmit={signIn}>
-      <Field label="Password" htmlFor="auth-password" error={error || undefined} hint="Any password works in this demo.">
-        <PasswordInput id="auth-password" value={password} onChange={(event) => setPassword(event.target.value)} />
-      </Field>
-      <Button type="submit" loading={loading}>Sign in</Button>
-      <Button type="button" variant="ghost" onClick={useDifferentEmail}>Use a different email</Button>
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!password) {
+          setError('Enter your password.');
+          return;
+        }
+        setError('');
+        setLoading(true);
+        window.setTimeout(() => {
+          setLoading(false);
+          setStep('done');
+        }, 700);
+      }}
+    >
+      <Stack gap={3}>
+        <Field label="Password" htmlFor="auth-password" error={error || undefined} hint="Any password works in this demo.">
+          <PasswordInput id="auth-password" value={password} onChange={(event) => setPassword(event.target.value)} />
+        </Field>
+        <Button type="submit" loading={loading}>Sign in</Button>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            setPassword('');
+            setError('');
+            setStep('email');
+          }}
+        >
+          Use a different email
+        </Button>
+      </Stack>
     </form>
   ) : null}
   {step === 'done' ? (
-    <>
+    <Stack gap={3}>
       <Banner tone="success">You are signed in.</Banner>
-      <Button variant="secondary" onClick={startOver}>Start over</Button>
-    </>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setPassword('');
+          setError('');
+          setStep('email');
+        }}
+      >
+        Start over
+      </Button>
+    </Stack>
   ) : null}
 </AuthShell>`,
     props: [
@@ -1321,16 +1462,25 @@ const [password, setPassword] = useState('');
     group: 'Overlays',
     summary: 'Dialog with title, body, footer, and Escape-to-close.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Modal'],
-    usage: `<Button onClick={() => setOpen(true)}>Open modal</Button>
+    importNames: ['Modal', 'Button', 'Field', 'TextBox', 'useToast'],
+    usage: `const [open, setOpen] = useState(false);
+const { showToast } = useToast();
+<Button onClick={() => setOpen(true)}>Open modal</Button>
 <Modal
   open={open}
   title="Invite teammate"
-  onClose={close}
+  onClose={() => setOpen(false)}
   footer={
     <>
-      <Button variant="ghost" onClick={close}>Cancel</Button>
-      <Button onClick={sendInvite}>Send invite</Button>
+      <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+      <Button
+        onClick={() => {
+          setOpen(false);
+          showToast({ message: 'Invite sent', tone: 'success' });
+        }}
+      >
+        Send invite
+      </Button>
     </>
   }
 >
@@ -1344,6 +1494,7 @@ const [password, setPassword] = useState('');
       { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", defaultValue: "'md'", description: 'Dialog width.' },
       { name: 'footer', type: 'ReactNode', description: 'Action row.' },
       { name: 'onClose', type: '() => void', description: 'Called on close button, backdrop, or Escape.' },
+      { name: 'closeLabel', type: 'string', defaultValue: "'Close'", description: 'Accessible name of the close button.' },
     ],
   },
   {
@@ -1352,15 +1503,21 @@ const [password, setPassword] = useState('');
     group: 'Overlays',
     summary: 'Dialog that asks for a single text value.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['PromptModal'],
-    usage: `<Button onClick={() => setOpen(true)}>Rename view</Button>
+    importNames: ['PromptModal', 'Button'],
+    usage: `const [open, setOpen] = useState(false);
+const [name, setName] = useState('Release checklist');
+<Button onClick={() => setOpen(true)}>Rename view</Button>
+<span>{name}</span>
 <PromptModal
   open={open}
   title="Rename view"
   label="Name"
-  initialValue="Release checklist"
-  onCancel={close}
-  onConfirm={save}
+  initialValue={name}
+  onCancel={() => setOpen(false)}
+  onConfirm={(value) => {
+    setName(value);
+    setOpen(false);
+  }}
 />`,
     props: [
       { name: 'label', type: 'string', description: 'Field label.' },
@@ -1374,13 +1531,14 @@ const [password, setPassword] = useState('');
     group: 'Overlays',
     summary: 'Release notes dialog.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['WhatsNewModal'],
-    usage: `<Button onClick={() => setOpen(true)}>What's new</Button>
+    importNames: ['WhatsNewModal', 'Button'],
+    usage: `const [open, setOpen] = useState(false);
+<Button onClick={() => setOpen(true)}>What's new</Button>
 <WhatsNewModal
   open={open}
   mode="full"
   currentVersion="0.1.0"
-  onClose={close}
+  onClose={() => setOpen(false)}
   entries={[
     {
       version: '0.1.0',
@@ -1401,19 +1559,26 @@ const [password, setPassword] = useState('');
     group: 'Overlays',
     summary: 'Side panel for filters, settings, or secondary flows.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Drawer'],
-    usage: `<Button onClick={() => setOpen(true)}>Open drawer</Button>
-<Drawer open={open} title="Filters" onClose={close}>
-  <CheckboxGroup>
-    <Checkbox label="Only my items" defaultChecked />
-    <Checkbox label="Hide completed" />
-  </CheckboxGroup>
-  <Button onClick={close}>Apply</Button>
+    importNames: ['Drawer', 'Button', 'CheckboxGroup', 'Checkbox', 'Stack'],
+    usage: `const [open, setOpen] = useState(false);
+<Button onClick={() => setOpen(true)}>Open drawer</Button>
+<Drawer open={open} title="Filters" onClose={() => setOpen(false)}>
+  <Stack gap={3}>
+    <CheckboxGroup>
+      <Checkbox label="Only my items" defaultChecked />
+      <Checkbox label="Hide completed" />
+    </CheckboxGroup>
+    <Button onClick={() => setOpen(false)}>Apply</Button>
+  </Stack>
 </Drawer>`,
     props: [
+      { name: 'open', type: 'boolean', description: 'Whether the drawer is open.' },
+      { name: 'title', type: 'ReactNode', description: 'Drawer title. Used as the accessible name of the dialog.' },
       { name: 'side', type: "'left' | 'right'", defaultValue: "'right'", description: 'Edge the drawer opens from.' },
       { name: 'size', type: "'sm' | 'md' | 'lg'", defaultValue: "'md'", description: 'Drawer width.' },
-      { name: 'onClose', type: '() => void', description: 'Called on close or Escape.' },
+      { name: 'children', type: 'ReactNode', description: 'Drawer body.' },
+      { name: 'onClose', type: '() => void', description: 'Called on close, overlay click, or Escape.' },
+      { name: 'closeLabel', type: 'string', defaultValue: "'Close'", description: 'Accessible name of the close button.' },
     ],
   },
   {
@@ -1422,7 +1587,7 @@ const [password, setPassword] = useState('');
     group: 'Overlays',
     summary: 'Anchored floating panel.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Popover'],
+    importNames: ['Popover', 'Button'],
     usage: `<Popover anchor={<Button variant="secondary">Popover</Button>}>Filter options go here.</Popover>`,
     props: [
       { name: 'anchor', type: 'ReactNode', description: 'Trigger element.' },
@@ -1436,12 +1601,15 @@ const [password, setPassword] = useState('');
     group: 'Overlays',
     summary: 'Full-screen image preview.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['ImageLightbox'],
-    usage: `<Button onClick={() => setSrc('https://picsum.photos/id/1015/1200/800')}>Open image</Button>
+    importNames: ['ImageLightbox', 'Button'],
+    usage: `const [src, setSrc] = useState<string | null>(null);
+<Button onClick={() => setSrc('https://picsum.photos/id/1015/1200/800')}>Open image</Button>
 <ImageLightbox src={src} alt="River" onClose={() => setSrc(null)} />`,
     props: [
       { name: 'src', type: 'string | null', description: 'Image URL. Null keeps the lightbox closed.' },
+      { name: 'alt', type: 'string', description: 'Accessible image name.' },
       { name: 'onClose', type: '() => void', description: 'Called on close or Escape.' },
+      { name: 'closeLabel', type: 'string', defaultValue: "'Close'", description: 'Accessible name of the close button.' },
     ],
     notes: ['Mermaid lightbox has its own page.'],
   },
@@ -1459,15 +1627,16 @@ const [password, setPassword] = useState('');
     group: 'Utilities',
     summary: 'Renders children into document.body, or another container.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Portal'],
-    usage: `<p>The paragraph below is rendered with Portal into this box.</p>
+    importNames: ['Portal', 'Banner'],
+    usage: `const [host, setHost] = useState<HTMLDivElement | null>(null);
+<p>The paragraph below is rendered with Portal into this box.</p>
 <div ref={setHost} />
 {host ? (
   <Portal container={host}>
     <Banner tone="success">Mounted by Portal in this container.</Banner>
   </Portal>
 ) : null}`,
-    props: [{ name: 'container', type: 'Element', description: 'Optional mount node. Defaults to document.body.' }],
+    props: [{ name: 'container', type: 'Element | DocumentFragment | null', description: 'Optional mount node. Defaults to document.body.' }],
   },
   {
     id: 'click-away',
@@ -1475,12 +1644,13 @@ const [password, setPassword] = useState('');
     group: 'Utilities',
     summary: 'Calls a handler when the user clicks outside the wrapped content.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['ClickAwayListener'],
-    usage: `<ClickAwayListener onClickAway={() => setOpen(false)}>
+    importNames: ['ClickAwayListener', 'Button', 'Card'],
+    usage: `const [open, setOpen] = useState(false);
+<ClickAwayListener onClickAway={() => setOpen(false)}>
   <Button variant="secondary" onClick={() => setOpen(true)}>Open panel</Button>
   {open ? <Card>Click outside this panel to close it.</Card> : null}
 </ClickAwayListener>`,
-    props: [{ name: 'onClickAway', type: '() => void', description: 'Outside click handler.' }],
+    props: [{ name: 'onClickAway', type: '(event: MouseEvent | TouchEvent) => void', description: 'Outside click handler.' }],
   },
   {
     id: 'backdrop',
@@ -1488,8 +1658,9 @@ const [password, setPassword] = useState('');
     group: 'Utilities',
     summary: 'Full-screen dimmed layer behind overlays.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Backdrop'],
-    usage: `<Button onClick={() => setOpen(true)}>Show backdrop</Button>
+    importNames: ['Backdrop', 'Button'],
+    usage: `const [open, setOpen] = useState(false);
+<Button onClick={() => setOpen(true)}>Show backdrop</Button>
 <Backdrop open={open} onClick={() => setOpen(false)} />`,
     props: [
       { name: 'open', type: 'boolean', description: 'Visibility.' },
@@ -1502,7 +1673,7 @@ const [password, setPassword] = useState('');
     group: 'Utilities',
     summary: 'Hook that tracks a CSS media query.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['useMediaQuery'],
+    importNames: ['useMediaQuery', 'Banner'],
     usage: `const compact = useMediaQuery('(max-width: 960px)');
 <Banner>{compact ? 'Viewport is compact.' : 'Viewport is wide.'}</Banner>`,
     props: [{ name: 'query', type: 'string', description: 'Media query string.' }],
@@ -1513,7 +1684,7 @@ const [password, setPassword] = useState('');
     group: 'Utilities',
     summary: 'Renders children only after mount, with an optional fallback.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['NoSsr'],
+    importNames: ['NoSsr', 'Spinner', 'Banner'],
     usage: `<NoSsr fallback={<Spinner />}>
   <Banner tone="success">Mounted in the browser.</Banner>
 </NoSsr>`,
@@ -1538,7 +1709,64 @@ const [password, setPassword] = useState('');
     summary: 'Editor and preview with GFM, frontmatter, callouts, tasks, math, Mermaid with ELK layout, folds, TOC, and footnotes.',
     importPath: '@tiag0ss/tsui/markdown',
     importNames: ['MarkdownEditor'],
-    usage: `<MarkdownEditor
+    usage: `const sample = \`---
+title: Component gallery
+status: draft
+owner: Ada
+---
+
+# TSUI Markdown
+
+A **GFM** preview with a [link](https://example.com) and \`inline code\`.
+
+[[toc]]
+
+## Callouts and tasks
+
+> [!NOTE]
+> Callouts render with the library chrome.
+
+> [!WARNING]
+> Keep uploads injectable through \`onUpload\`.
+
+- [ ] Review tokens
+- [x] Ship playground
+- [ ] Publish later
+
+## Math and diagram
+
+$$E = mc^2$$
+
+Inline math $a^2 + b^2 = c^2$.
+
+\`\`\`ts
+export function greet(name: string) {
+  return \`Hello, \${name}\`;
+}
+\`\`\`
+
+\`\`\`mermaid
+graph TD
+  Tokens --> Forms
+  Forms --> Overlays
+  Overlays --> Boards
+\`\`\`
+
+:::fold Notes
+Folds keep long sections out of the way.
+:::
+
+| Surface | Status |
+| --- | --- |
+| Forms | Ready |
+| Boards | Ready |
+
+A footnote example.[^1]
+
+[^1]: Footnotes stay in the preview.
+\`;
+const [markdown, setMarkdown] = useState(sample);
+<MarkdownEditor
   value={markdown}
   onChange={setMarkdown}
   onUpload={async (file) => ({ url: URL.createObjectURL(file), name: file.name })}
@@ -1546,8 +1774,9 @@ const [password, setPassword] = useState('');
     props: [
       { name: 'value', type: 'string', description: 'Editor source.' },
       { name: 'onChange', type: '(value: string) => void', description: 'Called when the source changes.' },
-      { name: 'onUpload', type: '(file: File) => Promise<{ url, name }>', description: 'Optional image upload. The library does not call application APIs.' },
+      { name: 'onUpload', type: '(file: File) => Promise<{ url: string; name: string }>', description: 'Optional image upload. The library does not call application APIs.' },
       { name: 'defaultMode', type: "'edit' | 'split' | 'preview'", description: 'Initial editor mode.' },
+      { name: 'labels', type: 'MarkdownEditorLabels', description: 'Optional edit, split, preview, image, and uploading strings.' },
     ],
     notes: ['Mermaid diagrams use ELK layout, orthogonal edges, and the active theme tokens. Click a diagram or Expand to open the lightbox.'],
   },
@@ -1558,7 +1787,63 @@ const [password, setPassword] = useState('');
     summary: 'Read-only Markdown render with GFM, callouts, math, Mermaid, folds, TOC, and footnotes.',
     importPath: '@tiag0ss/tsui/markdown',
     importNames: ['MarkdownPreview', 'renderMarkdown'],
-    usage: `<MarkdownPreview markdown={markdown} />`,
+    usage: `const sample = \`---
+title: Component gallery
+status: draft
+owner: Ada
+---
+
+# TSUI Markdown
+
+A **GFM** preview with a [link](https://example.com) and \`inline code\`.
+
+[[toc]]
+
+## Callouts and tasks
+
+> [!NOTE]
+> Callouts render with the library chrome.
+
+> [!WARNING]
+> Keep uploads injectable through \`onUpload\`.
+
+- [ ] Review tokens
+- [x] Ship playground
+- [ ] Publish later
+
+## Math and diagram
+
+$$E = mc^2$$
+
+Inline math $a^2 + b^2 = c^2$.
+
+\`\`\`ts
+export function greet(name: string) {
+  return \`Hello, \${name}\`;
+}
+\`\`\`
+
+\`\`\`mermaid
+graph TD
+  Tokens --> Forms
+  Forms --> Overlays
+  Overlays --> Boards
+\`\`\`
+
+:::fold Notes
+Folds keep long sections out of the way.
+:::
+
+| Surface | Status |
+| --- | --- |
+| Forms | Ready |
+| Boards | Ready |
+
+A footnote example.[^1]
+
+[^1]: Footnotes stay in the preview.
+\`;
+<MarkdownPreview markdown={sample} />`,
     props: [
       { name: 'markdown', type: 'string', description: 'Markdown source, including optional frontmatter.' },
       { name: 'className', type: 'string', description: 'Extra class names on the preview root.' },
@@ -1578,8 +1863,17 @@ const [password, setPassword] = useState('');
     group: 'Boards',
     summary: 'Column board with drag and drop, filters, and a column picker.',
     importPath: '@tiag0ss/tsui/kanban',
-    importNames: ['KanbanBoard'],
-    usage: `<KanbanBoard
+    importNames: ['KanbanBoard', 'useToast'],
+    usage: `const { showToast } = useToast();
+const [items, setItems] = useState([
+  { id: '1', columnId: 'backlog', title: 'Audit tokens', subtitle: 'Light and dark', badge: 'design', meta: { owner: 'Ada' } },
+  { id: '2', columnId: 'ready', title: 'Form kit', subtitle: 'Labels, password, selects', color: '#0d9488' },
+  { id: '3', columnId: 'doing', title: 'Markdown editor', subtitle: 'Toolbar and upload', badge: 'docs', color: '#0369a1' },
+  { id: '4', columnId: 'doing', title: 'Gantt tree', subtitle: 'Parent and child rows' },
+  { id: '5', columnId: 'review', title: 'Docs shell', subtitle: 'Menu by type', color: '#7c3aed' },
+  { id: '6', columnId: 'done', title: 'Theme pickers', badge: 'done' },
+]);
+<KanbanBoard
   columns={[
     { id: 'backlog', label: 'Backlog' },
     { id: 'ready', label: 'Ready' },
@@ -1587,14 +1881,7 @@ const [password, setPassword] = useState('');
     { id: 'review', label: 'Review' },
     { id: 'done', label: 'Done' },
   ]}
-  items={[
-    { id: '1', columnId: 'backlog', title: 'Audit tokens', subtitle: 'Light and dark', badge: 'design', meta: { owner: 'Ada' } },
-    { id: '2', columnId: 'ready', title: 'Form kit', subtitle: 'Labels, password, selects', color: '#0d9488' },
-    { id: '3', columnId: 'doing', title: 'Markdown editor', subtitle: 'Toolbar and upload', badge: 'docs', color: '#0369a1' },
-    { id: '4', columnId: 'doing', title: 'Gantt tree', subtitle: 'Parent and child rows' },
-    { id: '5', columnId: 'review', title: 'Docs shell', subtitle: 'Menu by type', color: '#7c3aed' },
-    { id: '6', columnId: 'done', title: 'Theme pickers', badge: 'done' },
-  ]}
+  items={items}
   filters={[
     { id: 'q', label: 'Search', type: 'search', placeholder: 'Search cards' },
     { id: 'owner', label: 'Owner', type: 'select', field: 'meta.owner', options: [{ value: 'Ada', label: 'Ada' }] },
@@ -1606,8 +1893,8 @@ const [password, setPassword] = useState('');
       { name: 'columns', type: 'KanbanColumn[]', description: 'Columns with id, label, and optional color.' },
       { name: 'items', type: 'KanbanItem[]', description: 'Cards with id, columnId, and title.' },
       { name: 'filters', type: 'KanbanFilterDef[]', description: 'Search, select, multiselect, or toggle filters.' },
-      { name: 'onItemMove', type: '(payload) => void', description: 'Called after a card moves.' },
-      { name: 'onItemClick', type: '(item) => void', description: 'Card click handler.' },
+      { name: 'onItemMove', type: '(payload: KanbanMovePayload) => void', description: 'Called after a card moves.' },
+      { name: 'onItemClick', type: '(item: KanbanItem) => void', description: 'Card click handler.' },
       { name: 'labels', type: 'KanbanBoardLabels', description: 'Translated toolbar strings.' },
     ],
   },
@@ -1618,22 +1905,20 @@ const [password, setPassword] = useState('');
     summary: 'Timeline chart with groups, parent rows, scales, and optional editing.',
     importPath: '@tiag0ss/tsui/gantt',
     importNames: ['GanttChart'],
-    usage: `<GanttChart
-  editable
-  onItemsChange={setItems}
-  items={[
-    { id: 'lib', label: 'TSUI 0.1', start: '2026-12-08', end: '2026-12-22', group: 'Release' },
-    { id: 'theme', label: 'Themes', start: '2026-12-08', end: '2026-12-12', parentId: 'lib', color: '#0d9488' },
-    { id: 'md', label: 'Markdown', start: '2026-12-11', end: '2026-12-18', parentId: 'lib', color: '#0369a1' },
-    { id: 'boards', label: 'Boards', start: '2026-12-16', end: '2026-12-22', parentId: 'lib', color: '#059669' },
-    { id: 'docs', label: 'Docs', start: '2026-12-19', end: '2026-12-21', group: 'Release', color: '#7c3aed' },
-  ]}
-/>`,
+    usage: `const [items, setItems] = useState([
+  { id: 'lib', label: 'TSUI 0.1', start: '2026-12-08', end: '2026-12-22', group: 'Release' },
+  { id: 'theme', label: 'Themes', start: '2026-12-08', end: '2026-12-12', parentId: 'lib', color: '#0d9488' },
+  { id: 'md', label: 'Markdown', start: '2026-12-11', end: '2026-12-18', parentId: 'lib', color: '#0369a1' },
+  { id: 'boards', label: 'Boards', start: '2026-12-16', end: '2026-12-22', parentId: 'lib', color: '#059669' },
+  { id: 'docs', label: 'Docs', start: '2026-12-19', end: '2026-12-21', group: 'Release', color: '#7c3aed' },
+]);
+<GanttChart items={items} editable onItemsChange={setItems} />`,
     props: [
       { name: 'items', type: 'GanttItem[]', description: 'Rows with id, label, start, end, optional group and parentId.' },
       { name: 'scale', type: "'day' | 'week' | 'month' | 'custom'", defaultValue: "'week'", description: 'Initial scale.' },
       { name: 'editable', type: 'boolean', description: 'Enables move and resize.' },
-      { name: 'onItemsChange', type: '(items) => void', description: 'Called after an edit.' },
+      { name: 'onItemsChange', type: '(items: GanttItem[]) => void', description: 'Called after an edit.' },
+      { name: 'labels', type: 'GanttChartLabels', description: 'Optional today, previous, next, month, empty, maximize, and restore strings.' },
     ],
   },
   {
@@ -1642,7 +1927,7 @@ const [password, setPassword] = useState('');
     group: 'Boards',
     summary: 'Vertical event list with time, badge, and optional click handler.',
     importPath: '@tiag0ss/tsui/timeline',
-    importNames: ['Timeline'],
+    importNames: ['Timeline', 'Card'],
     usage: `<Card>
   <Timeline
     items={[
@@ -1656,7 +1941,7 @@ const [password, setPassword] = useState('');
 </Card>`,
     props: [
       { name: 'items', type: 'TimelineItem[]', description: 'Events with id, title, at, and optional subtitle, badge, color.' },
-      { name: 'onItemClick', type: '(item) => void', description: 'Event click handler.' },
+      { name: 'onItemClick', type: '(item: TimelineItem) => void', description: 'Event click handler.' },
     ],
   },
   {
@@ -1731,14 +2016,14 @@ const [password, setPassword] = useState('');
 
   { id: 'color-picker', title: 'Color picker', group: 'Inputs', summary: 'Saturation panel, hue slider, hex, and RGB fields.', importPath: '@tiag0ss/tsui', importNames: ['ColorPicker'], usage: `const [color, setColor] = useState('#0d9488');\n<ColorPicker value={color} onChange={setColor} />`, props: [{ name: 'value', type: 'string', description: 'Hex color.' }, { name: 'onChange', type: '(color: string) => void', description: 'Called with the next hex color.' }] },
   { id: 'color-palette', title: 'Color palette', group: 'Inputs', summary: 'Swatch grid with a selected check.', importPath: '@tiag0ss/tsui', importNames: ['ColorPalette'], usage: `const [color, setColor] = useState('#2563eb');\n<ColorPalette value={color} onChange={setColor} />`, props: [{ name: 'colors', type: 'string[]', description: 'Hex swatches. Defaults to the library palette.' }, { name: 'value', type: 'string', description: 'Selected hex color.' }, { name: 'onChange', type: '(color: string) => void', description: 'Called with the next hex color.' }], notes: ['Color palette popover has its own page.'] },
-  { id: 'file-uploader', title: 'File uploader', group: 'Inputs', summary: 'Drag-and-drop file picker. Pair it with Upload collection to show the queue.', importPath: '@tiag0ss/tsui', importNames: ['FileUploader'], usage: `<FileUploader multiple onFiles={(next) => setNames(next.map((file) => file.name))} />`, props: [{ name: 'onFiles', type: '(files: File[]) => void', description: 'Called with the chosen files.' }, { name: 'accept', type: 'string', description: 'Native accept filter.' }, { name: 'multiple', type: 'boolean', description: 'Allows several files.' }, { name: 'disabled', type: 'boolean', description: 'Disables picking and dropping.' }, { name: 'label', type: 'string', description: 'Button label.' }, { name: 'dropLabel', type: 'string', description: 'Drop-area copy.' }], notes: ['Upload collection has its own page and lists the chosen files.'] },
+  { id: 'file-uploader', title: 'File uploader', group: 'Inputs', summary: 'Drag-and-drop file picker. Pair it with Upload collection to show the queue.', importPath: '@tiag0ss/tsui', importNames: ['FileUploader'], usage: `const [names, setNames] = useState<string[]>([]);\n<FileUploader multiple onFiles={(next) => setNames(next.map((file) => file.name))} />\n{names.length ? <p>{names.join(', ')}</p> : null}`, props: [{ name: 'onFiles', type: '(files: File[]) => void', description: 'Called with the chosen files.' }, { name: 'accept', type: 'string', description: 'Native accept filter.' }, { name: 'multiple', type: 'boolean', description: 'Allows several files.' }, { name: 'disabled', type: 'boolean', description: 'Disables picking and dropping.' }, { name: 'label', type: 'string', description: 'Button label.' }, { name: 'dropLabel', type: 'string', description: 'Drop-area copy.' }], notes: ['Upload collection has its own page and lists the chosen files.'] },
   { id: 'multi-input', title: 'Multi input', group: 'Inputs', summary: 'Token input with optional suggestions.', importPath: '@tiag0ss/tsui', importNames: ['MultiInput'], keywords: ['tokenizer', 'tokens', 'tags'], usage: `const [people, setPeople] = useState(['Ada']);\nconst [tags, setTags] = useState(['ui']);\n<MultiInput tokens={people} onTokensChange={setPeople} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n<MultiInput tokens={tags} onTokensChange={setTags} placeholder="Add a tag" />`, props: [{ name: 'tokens', type: 'string[]', description: 'Current tokens.' }, { name: 'onTokensChange', type: '(tokens: string[]) => void', description: 'Called with the next token list.' }, { name: 'suggestions', type: 'string[]', description: 'Optional autocomplete values.' }, { name: 'placeholder', type: 'string', description: 'Empty-field hint.' }, { name: 'disabled', type: 'boolean', description: 'Disables adding and removing tokens.' }], notes: ['Press Enter or comma to add a token. Backspace on an empty field removes the last token.', 'Suggestions are optional. Without them, the field still accepts free-typed tokens.'] },
-  { id: 'search', title: 'Search', group: 'Inputs', summary: 'Search field with scopes, suggestions, and show more.', importPath: '@tiag0ss/tsui', importNames: ['Search'], usage: `<Search\n  value={query}\n  onChange={setQuery}\n  scope={scope}\n  onScopeChange={setScope}\n  scopes={[{ id: 'all', label: 'All' }, { id: 'people', label: 'People' }]}\n  suggestions={[\n    { id: '1', title: 'Ada Lovelace', description: 'Owner' },\n    { id: '2', title: 'Alan Turing', description: 'Editor' },\n    { id: '3', title: 'Grace Hopper', description: 'Reviewer' },\n    { id: '4', title: 'Linus Torvalds', description: 'Viewer' },\n    { id: '5', title: 'Margaret Hamilton', description: 'Owner' },\n    { id: '6', title: 'Katherine Johnson', description: 'Editor' },\n  ]}\n/>` },
+  { id: 'search', title: 'Search', group: 'Inputs', summary: 'Search field with scopes, suggestions, and show more.', importPath: '@tiag0ss/tsui', importNames: ['Search'], usage: `const [query, setQuery] = useState('');\nconst [scope, setScope] = useState('all');\n<Search\n  value={query}\n  onChange={setQuery}\n  scope={scope}\n  onScopeChange={setScope}\n  scopes={[{ id: 'all', label: 'All' }, { id: 'people', label: 'People' }]}\n  suggestions={[\n    { id: '1', title: 'Ada Lovelace', description: 'Owner' },\n    { id: '2', title: 'Alan Turing', description: 'Editor' },\n    { id: '3', title: 'Grace Hopper', description: 'Reviewer' },\n    { id: '4', title: 'Linus Torvalds', description: 'Viewer' },\n    { id: '5', title: 'Margaret Hamilton', description: 'Owner' },\n    { id: '6', title: 'Katherine Johnson', description: 'Editor' },\n  ]}\n/>`, props: [{ name: 'value', type: 'string', description: 'Current query.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called when the query changes.' }, { name: 'scopes', type: 'SearchScope[]', description: 'Optional scope options.' }, { name: 'scope', type: 'string', description: 'Selected scope id.' }, { name: 'onScopeChange', type: '(scope: string) => void', description: 'Called when the scope changes.' }, { name: 'suggestions', type: 'SearchSuggestion[]', description: 'Suggestion rows.' }, { name: 'placeholder', type: 'string', defaultValue: "'Search'", description: 'Empty field hint.' }, { name: 'showMoreLabel', type: 'string', defaultValue: "'Show more'", description: 'Label of the extra suggestions action.' }, { name: 'scopeLabel', type: 'string', defaultValue: "'Search scope'", description: 'Accessible name of the scope select.' }] },
   { id: 'range-slider', title: 'Range slider', group: 'Inputs', summary: 'Two-thumb slider for a numeric interval.', importPath: '@tiag0ss/tsui', importNames: ['RangeSlider'], usage: `const [range, setRange] = useState([20, 70]);\nconst [price, setPrice] = useState([15, 45]);\n<RangeSlider label="Score" value={range} onChange={setRange} min={0} max={100} />\n<RangeSlider label="Price" value={price} onChange={setPrice} min={10} max={80} step={5} />`, props: [{ name: 'value', type: '[number, number]', description: 'Start and end of the selected interval.' }, { name: 'onChange', type: '(value: [number, number]) => void', description: 'Called with the next interval.' }, { name: 'min', type: 'number', defaultValue: '0', description: 'Lowest selectable value.' }, { name: 'max', type: 'number', defaultValue: '100', description: 'Highest selectable value.' }, { name: 'step', type: 'number', defaultValue: '1', description: 'Increment between values.' }, { name: 'label', type: 'string', description: 'Visible field label.' }, { name: 'disabled', type: 'boolean', description: 'Disables both thumbs.' }] },
-  { id: 'dynamic-date-range', title: 'Dynamic date range', group: 'Inputs', summary: 'Relative ranges such as Today or Last 7 days, plus a custom interval.', importPath: '@tiag0ss/tsui', importNames: ['DynamicDateRange'], usage: `const [range, setRange] = useState(() => resolveDynamicDateRange('thisWeek'));\n<DynamicDateRange value={range} onChange={setRange} />` },
-  { id: 'form-layout', title: 'Form', group: 'Layout', summary: 'Form grid with groups and labelled items.', importPath: '@tiag0ss/tsui', importNames: ['Form', 'FormGroup', 'FormItem'], usage: `<Form columns={2}>\n  <FormGroup title="Identity">\n    <FormItem label="Name" required>\n      <TextBox defaultValue="Ada" />\n    </FormItem>\n    <FormItem label="Role">\n      <TextBox defaultValue="Owner" />\n    </FormItem>\n  </FormGroup>\n</Form>` },
+  { id: 'dynamic-date-range', title: 'Dynamic date range', group: 'Inputs', summary: 'Relative ranges such as Today or Last 7 days, plus a custom interval.', importPath: '@tiag0ss/tsui', importNames: ['DynamicDateRange', 'resolveDynamicDateRange'], usage: `const [range, setRange] = useState(() => resolveDynamicDateRange('thisWeek'));\n<DynamicDateRange value={range} onChange={setRange} />` },
+  { id: 'form-layout', title: 'Form', group: 'Layout', summary: 'Form grid with groups, labelled items, submit, and field errors.', importPath: '@tiag0ss/tsui', importNames: ['Form', 'FormGroup', 'FormItem', 'TextBox', 'Button'], usage: `const [name, setName] = useState('Ada');\nconst [role, setRole] = useState('Owner');\nconst [errors, setErrors] = useState<Record<string, string>>({});\nconst [saved, setSaved] = useState('');\n<Form\n  columns={2}\n  errors={errors}\n  onSubmit={() => {\n    const next: Record<string, string> = name.trim() ? {} : { name: 'Enter a name.' };\n    setErrors(next);\n    setSaved(Object.keys(next).length ? '' : \`\${name} · \${role}\`);\n  }}\n>\n  <FormGroup title="Identity">\n    <FormItem label="Name" name="name" required>\n      <TextBox value={name} onChange={(event) => setName(event.target.value)} />\n    </FormItem>\n    <FormItem label="Role" name="role">\n      <TextBox value={role} onChange={(event) => setRole(event.target.value)} />\n    </FormItem>\n  </FormGroup>\n  <Button type="submit">Save</Button>\n  {saved ? <p>{saved}</p> : null}\n</Form>`, props: [{ name: 'columns', type: '1 | 2 | 3', defaultValue: '1', description: 'Form grid columns.' }, { name: 'errors', type: 'Record<string, ReactNode>', description: 'Field errors keyed by FormItem name.' }, { name: 'onSubmit', type: '(event: FormEvent<HTMLFormElement>) => void', description: 'Called when the form is submitted. Default submit is prevented.' }, { name: 'children', type: 'ReactNode', description: 'Form groups, items, and actions.' }, { name: 'title', type: 'string', description: 'FormGroup legend.' }, { name: 'label', type: 'string', description: 'FormItem label.' }, { name: 'name', type: 'string', description: 'FormItem key used to read errors[name].' }, { name: 'required', type: 'boolean', description: 'Marks the FormItem as required.' }, { name: 'hint', type: 'ReactNode', description: 'FormItem helper text.' }, { name: 'error', type: 'ReactNode', description: 'FormItem error. Overrides errors[name].' }], notes: ['FormItem uses Field, so the label, hint, and error attach to the control.', 'Pass errors keyed by FormItem name.'] },
 
-  { id: 'icon', title: 'Icon', group: 'Data display', summary: 'Lucide stroke icon. Pass a name from ICON_NAMES.', importPath: '@tiag0ss/tsui', importNames: ['Icon'], usage: `<Icon name="search" size={20} />\n<Icon name="settings" size={20} />\n<Icon name="house" size={20} />\n<Icon name="pizza" size={20} />\n<Icon name="rocket" size={20} />\n<Icon name="triangle-exclamation-point" size={20} title="Warning" />\n<Button size="sm" variant="secondary">Browse all icons</Button>`, props: [{ name: 'name', type: 'IconName', description: 'Lucide icon name from ICON_NAMES.' }, { name: 'size', type: 'number', defaultValue: '16', description: 'Width and height in pixels.' }, { name: 'title', type: 'string', description: 'Accessible name. Omit for decorative icons.' }, { name: 'className', type: 'string', description: 'Extra class on the SVG.' }], notes: ['Icons come from Lucide. The full list lives on the Icons page, next to Theme.'] },
+  { id: 'icon', title: 'Icon', group: 'Data display', summary: 'Lucide stroke icon. Pass a name from ICON_NAMES.', importPath: '@tiag0ss/tsui', importNames: ['Icon', 'Button'], usage: `<Icon name="search" size={20} />\n<Icon name="settings" size={20} />\n<Icon name="house" size={20} />\n<Icon name="pizza" size={20} />\n<Icon name="rocket" size={20} />\n<Icon name="triangle-exclamation-point" size={20} title="Warning" />\n<Button size="sm" variant="secondary" onClick={() => undefined}>Browse all icons</Button>`, props: [{ name: 'name', type: 'IconName', description: 'Lucide icon name from ICON_NAMES.' }, { name: 'size', type: 'number', defaultValue: '16', description: 'Width and height in pixels.' }, { name: 'title', type: 'string', description: 'Accessible name. Omit for decorative icons.' }, { name: 'className', type: 'string', description: 'Extra class on the SVG.' }], notes: ['Icons come from Lucide. The full list lives on the Icons page, next to Theme.'] },
   { id: 'avatar-group', title: 'Avatar group', group: 'Data display', summary: 'Overlapping avatars with an overflow count.', importPath: '@tiag0ss/tsui', importNames: ['AvatarGroup'], usage: `<AvatarGroup items={[{ name: 'Ada' }, { name: 'Alan' }, { name: 'Grace' }, { name: 'Linus' }, { name: 'Margaret' }]} />` },
   { id: 'calendar-legend', title: 'Calendar legend', group: 'Inputs', summary: 'Legend of date types for Date picker.', importPath: '@tiag0ss/tsui', importNames: ['DatePicker', 'CalendarLegend'], usage: `const [value, setValue] = useState('2026-12-19');\n<DatePicker variant="calendar" value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>` },
   { id: 'carousel', title: 'Carousel', group: 'Data display', summary: 'Paged slides with previous, next, and dots.', importPath: '@tiag0ss/tsui', importNames: ['Carousel'], usage: `<Carousel>\n  <div>First slide</div>\n  <div>Second slide</div>\n  <div>Third slide</div>\n</Carousel>` },
@@ -1748,24 +2033,25 @@ const [password, setPassword] = useState('');
   { id: 'object-status', title: 'Object status', group: 'Data display', summary: 'Status pill with a colour dot. inverted fills the pill with the semantic colour.', importPath: '@tiag0ss/tsui', importNames: ['ObjectStatus'], usage: `<ObjectStatus state="success">Active</ObjectStatus>\n<ObjectStatus state="warning">Pending</ObjectStatus>\n<ObjectStatus state="error">Blocked</ObjectStatus>\n<ObjectStatus state="info">In review</ObjectStatus>\n<ObjectStatus>Draft</ObjectStatus>\n<ObjectStatus state="success" inverted>Active</ObjectStatus>\n<ObjectStatus state="warning" inverted>Pending</ObjectStatus>\n<ObjectStatus state="error" inverted>Blocked</ObjectStatus>` },
   { id: 'analytical-card-header', title: 'Analytical card header', group: 'Data display', summary: 'KPI header with value, scale, and trend.', importPath: '@tiag0ss/tsui', importNames: ['AnalyticalCardHeader'], usage: `<AnalyticalCardHeader title="Revenue" subtitle="This month" value="12.4" scale="k EUR" trend="up" state="success" />` },
   { id: 'numeric-side-indicator', title: 'Numeric side indicator', group: 'Data display', summary: 'Compact numeric KPI.', importPath: '@tiag0ss/tsui', importNames: ['NumericSideIndicator'], usage: `<NumericSideIndicator title="Open tasks" number={18} unit="items" state="warning" />` },
-  { id: 'hero-banner', title: 'Hero banner', group: 'Layout', summary: 'Page hero with title, subtitle, and actions.', importPath: '@tiag0ss/tsui', importNames: ['HeroBanner'], usage: `<HeroBanner title="TSUI" subtitle="Reusable React components." actions={<Button>Open docs</Button>} />` },
+  { id: 'hero-banner', title: 'Hero banner', group: 'Layout', summary: 'Page hero with title, subtitle, and actions.', importPath: '@tiag0ss/tsui', importNames: ['HeroBanner', 'Button'], usage: `<HeroBanner title="TSUI" subtitle="Reusable React components." actions={<Button>Open docs</Button>} />` },
   { id: 'card-header', title: 'Card header', group: 'Layout', summary: 'Card heading with avatar, subtitle, and action.', importPath: '@tiag0ss/tsui', importNames: ['Card', 'CardHeader', 'Avatar', 'Button'], usage: `<Card>\n  <CardHeader title="Ada Lovelace" subtitle="Owner" avatar={<Avatar name="Ada" size="sm" />} action={<Button size="sm">Edit</Button>} />\n  Card body\n</Card>` },
 
-  { id: 'message-view', title: 'Message view', group: 'Feedback', summary: 'Grouped validation messages with a details dialog.', importPath: '@tiag0ss/tsui', importNames: ['MessageView', 'MessageViewButton'], usage: `<MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />\n{open ? (\n  <MessageView\n    items={[\n      { id: '1', title: 'Name is required', type: 'error', group: 'Form', details: 'Enter a name before saving.' },\n      { id: '2', title: 'Draft is unsaved', type: 'warning', group: 'Form', subtitle: 'Save before leaving the page.' },\n    ]}\n  />\n) : null}`, props: [{ name: 'items', type: 'MessageViewItem[]', description: 'Messages with id, title, and optional subtitle, type, group, and details.' }, { name: 'emptyLabel', type: 'string', defaultValue: "'No messages'", description: 'Copy shown when items is empty.' }, { name: 'count', type: 'number', description: 'MessageViewButton count.' }, { name: 'onClick', type: '() => void', description: 'MessageViewButton click handler, usually toggling the list.' }], notes: ['Click a message to open its details. Message view button toggles the list.'] },
-  { id: 'message-box', title: 'Message box', group: 'Overlays', summary: 'Typed confirm or alert dialog, including the imperative showMessageBox helper.', importPath: '@tiag0ss/tsui', importNames: ['MessageBox', 'showMessageBox'], usage: `<Button variant="danger" onClick={() => setOpen(true)}>Confirm delete</Button>\n<Button variant="secondary" onClick={() => setAlertOpen(true)}>Show alert</Button>\n<Button variant="secondary" onClick={async () => {\n  const action = await showMessageBox({\n    type: 'warning',\n    title: 'Unsaved changes',\n    message: 'Leave this page without saving?',\n  });\n  showToast({ message: \`Action: \${action}\` });\n}}>Imperative warning</Button>\n<MessageBox\n  open={open}\n  type="confirm"\n  title="Delete board?"\n  message="Cards stay in the archive for 30 days."\n  confirmLabel="Delete"\n  danger\n  onAction={onAction}\n/>\n<MessageBox open={alertOpen} type="information" title="Export ready" message="The CSV is available in Downloads." onAction={closeAlert} />`, props: [{ name: 'type', type: "'confirm' | 'information' | 'warning' | 'error' | 'success'", description: 'Dialog tone and button set. Confirm shows Cancel; the other types are alerts.' }, { name: 'title', type: 'string', description: 'Dialog title.' }, { name: 'message', type: 'ReactNode', description: 'Dialog body.' }, { name: 'danger', type: 'boolean', description: 'Danger confirm button.' }, { name: 'altConfirmLabel', type: 'string', description: 'Optional extra confirm action. Calls onAction with alt.' }], keywords: ['confirm modal', 'alert'], notes: ['onAction receives yes or cancel for confirm, ok for alerts, and alt when altConfirmLabel is used.'] },
+  { id: 'message-view', title: 'Message view', group: 'Feedback', summary: 'Grouped validation messages with a details dialog.', importPath: '@tiag0ss/tsui', importNames: ['MessageView', 'MessageViewButton'], usage: `const [open, setOpen] = useState(true);\nconst items = [\n  { id: '1', title: 'Name is required', type: 'error', group: 'Form', details: 'Enter a name before saving.' },\n  { id: '2', title: 'Draft is unsaved', type: 'warning', group: 'Form', subtitle: 'Save before leaving the page.' },\n];\n<MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />\n{open ? <MessageView items={items} /> : <p>Messages hidden.</p>}`, props: [{ name: 'items', type: 'MessageViewItem[]', description: 'Messages with id, title, and optional subtitle, type, group, and details.' }, { name: 'emptyLabel', type: 'string', defaultValue: "'No messages'", description: 'Copy shown when items is empty.' }, { name: 'count', type: 'number', description: 'MessageViewButton count.' }, { name: 'onClick', type: '() => void', description: 'MessageViewButton click handler, usually toggling the list.' }], notes: ['Click a message to open its details. Message view button toggles the list.'] },
+  { id: 'message-box', title: 'Message box', group: 'Overlays', summary: 'Typed confirm or alert dialog, including the imperative showMessageBox helper.', importPath: '@tiag0ss/tsui', importNames: ['MessageBox', 'showMessageBox', 'Button', 'useToast'], usage: `const [open, setOpen] = useState(false);\nconst [alertOpen, setAlertOpen] = useState(false);\nconst { showToast } = useToast();\n<Button variant="danger" onClick={() => setOpen(true)}>Confirm delete</Button>\n<Button variant="secondary" onClick={() => setAlertOpen(true)}>Show alert</Button>\n<Button variant="secondary" onClick={async () => {\n  const action = await showMessageBox({\n    type: 'warning',\n    title: 'Unsaved changes',\n    message: 'Leave this page without saving?',\n  });\n  showToast({ message: \`Action: \${action}\` });\n}}>Imperative warning</Button>\n<MessageBox\n  open={open}\n  type="confirm"\n  title="Delete board?"\n  message="Cards stay in the archive for 30 days."\n  confirmLabel="Delete"\n  danger\n  onAction={(action) => {\n    setOpen(false);\n    if (action === 'yes') showToast({ message: 'Board deleted', tone: 'success' });\n  }}\n/>\n<MessageBox open={alertOpen} type="information" title="Export ready" message="The CSV is available in Downloads." onAction={() => setAlertOpen(false)} />`, props: [{ name: 'type', type: "'confirm' | 'information' | 'warning' | 'error' | 'success'", description: 'Dialog tone and button set. Confirm shows Cancel; the other types are alerts.' }, { name: 'title', type: 'string', description: 'Dialog title.' }, { name: 'message', type: 'ReactNode', description: 'Dialog body.' }, { name: 'danger', type: 'boolean', description: 'Danger confirm button.' }, { name: 'altConfirmLabel', type: 'string', description: 'Optional extra confirm action. Calls onAction with alt.' }], keywords: ['confirm modal', 'alert'], notes: ['onAction receives yes or cancel for confirm, ok for alerts, and alt when altConfirmLabel is used.'] },
   { id: 'time-range', title: 'Time range', group: 'Inputs', summary: 'Start and end time with optional clock pickers.', importPath: '@tiag0ss/tsui', importNames: ['TimeRangePicker'], usage: `const [range, setRange] = useState({ start: '09:00', end: '17:30' });\n<TimeRangePicker start={range.start} end={range.end} onChange={setRange} />` },
-  { id: 'date-time-range', title: 'Date time range', group: 'Inputs', summary: 'Compact range field with a dual-month calendar, presets, and start/end times.', importPath: '@tiag0ss/tsui', importNames: ['DateTimeRangePicker'], usage: `const [range, setRange] = useState({ startDate: '2026-12-18', startTime: '09:00', endDate: '2026-12-22', endTime: '17:30' });\n<DateTimeRangePicker {...range} onChange={setRange} />` },
-  { id: 'context-menu', title: 'Context menu', group: 'Navigation', summary: 'Right-click menu with nested items.', importPath: '@tiag0ss/tsui', importNames: ['ContextMenu'], usage: `<ContextMenu\n  items={[\n    { id: 'copy', label: 'Copy', onClick: copy },\n    { id: 'share', label: 'Share', children: [{ id: 'link', label: 'Copy link', onClick: copyLink }] },\n  ]}\n>\n  <div>Right click this area</div>\n</ContextMenu>` },
+  { id: 'date-time-range', title: 'Date time range', group: 'Inputs', summary: 'Compact range field with a dual-month calendar, presets, and start/end times.', importPath: '@tiag0ss/tsui', importNames: ['DateTimeRangePicker'], usage: `const [range, setRange] = useState({ startDate: '2026-12-18', startTime: '09:00', endDate: '2026-12-22', endTime: '17:30' });\n<DateTimeRangePicker {...range} onChange={setRange} />`, props: [{ name: 'startDate', type: 'string', description: 'ISO start date.' }, { name: 'startTime', type: 'string', description: 'Start time as HH:MM.' }, { name: 'endDate', type: 'string', description: 'ISO end date.' }, { name: 'endTime', type: 'string', description: 'End time as HH:MM.' }, { name: 'onChange', type: '(next: { startDate: string; startTime: string; endDate: string; endTime: string }) => void', description: 'Called with the next range.' }, { name: 'labels', type: 'DatePickerLabels', description: 'Optional preset, month navigation, time, and range strings.' }] },
+  { id: 'context-menu', title: 'Context menu', group: 'Navigation', summary: 'Right-click menu with nested items.', importPath: '@tiag0ss/tsui', importNames: ['ContextMenu', 'useToast'], usage: `const { showToast } = useToast();\n<ContextMenu\n  items={[\n    { id: 'copy', label: 'Copy', onClick: () => showToast({ message: 'Copied' }) },\n    { id: 'share', label: 'Share', children: [{ id: 'link', label: 'Copy link', onClick: () => showToast({ message: 'Link copied' }) }] },\n  ]}\n>\n  <div>Right click this area</div>\n</ContextMenu>` },
 
-  { id: 'shell-bar', title: 'Shell bar', group: 'Navigation', summary: 'Application header with search, notifications, products, and user menu.', importPath: '@tiag0ss/tsui', importNames: ['ShellBar', 'Search', 'NotificationList', 'ProductSwitch', 'UserMenu'], usage: `<ShellBar\n  title="TSUI"\n  search={<Search value={query} onChange={setQuery} />}\n  notificationCount={2}\n  notifications={<NotificationList items={[{ id: '1', title: 'New comment', time: 'now' }]} />}\n  productSwitch={<ProductSwitch items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }]} />}\n  userMenu={<UserMenu name="Ada" subtitle="Owner" items={[{ id: 'out', label: 'Sign out' }]} />}\n/>` },
+  { id: 'shell-bar', title: 'Shell bar', group: 'Navigation', summary: 'Application header with search, notifications, products, and user menu.', importPath: '@tiag0ss/tsui', importNames: ['ShellBar', 'Search', 'NotificationList', 'ProductSwitch', 'UserMenu'], usage: `const [query, setQuery] = useState('');\n<ShellBar\n  title="TSUI"\n  search={<Search value={query} onChange={setQuery} />}\n  notificationCount={2}\n  notifications={<NotificationList items={[{ id: '1', title: 'New comment', time: 'now' }]} />}\n  productSwitch={<ProductSwitch items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }]} />}\n  userMenu={<UserMenu name="Ada" subtitle="Owner" items={[{ id: 'out', label: 'Sign out' }]} />}\n/>` },
   {
     id: 'wizard',
     title: 'Wizard',
     group: 'Navigation',
     summary: 'Multi-step flow that uses Stepper for progress, plus content, validation, and finish.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Wizard'],
-    usage: `<Wizard
+    importNames: ['Wizard', 'TextBox'],
+    usage: `const [step, setStep] = useState(0);
+<Wizard
   activeStep={step}
   onStepChange={setStep}
   onFinish={() => setStep(0)}
@@ -1790,8 +2076,8 @@ const [password, setPassword] = useState('');
     group: 'Layout',
     summary: 'Page shell with a collapsible navigation slot beside the main content.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['NavigationLayout'],
-    usage: `<NavigationLayout\n  navigation={\n    <nav aria-label="Mailbox">\n      {['Inbox', 'Archive', 'Sent'].map((item) => (\n        <Button key={item} size="sm" variant={section === item ? 'secondary' : 'ghost'} onClick={() => setSection(item)}>\n          {item}\n        </Button>\n      ))}\n    </nav>\n  }\n>\n  <strong>{section}</strong>\n  <p>This shell places a collapsible navigation slot beside page content. Use Sidebar for the app rail.</p>\n</NavigationLayout>`,
+    importNames: ['NavigationLayout', 'Button'],
+    usage: `const [section, setSection] = useState('Inbox');\n<NavigationLayout\n  navigation={\n    <nav aria-label="Mailbox">\n      {['Inbox', 'Archive', 'Sent'].map((item) => (\n        <Button key={item} size="sm" variant={section === item ? 'secondary' : 'ghost'} onClick={() => setSection(item)}>\n          {item}\n        </Button>\n      ))}\n    </nav>\n  }\n>\n  <strong>{section}</strong>\n  <p>This shell places a collapsible navigation slot beside page content. Use Sidebar for the app rail.</p>\n</NavigationLayout>`,
     props: [
       { name: 'navigation', type: 'ReactNode', description: 'Content shown in the side slot while the layout is expanded.' },
       { name: 'children', type: 'ReactNode', description: 'Main page content.' },
@@ -1805,18 +2091,18 @@ const [password, setPassword] = useState('');
     ],
   },
 
-  { id: 'toolbar', title: 'Toolbar', group: 'Layout', summary: 'Action bar with spacer, separator, select, and overflow.', importPath: '@tiag0ss/tsui', importNames: ['Toolbar', 'ToolbarSpacer', 'ToolbarSeparator', 'ToolbarSelect'], usage: `<Toolbar overflow={<Button variant="toolbar" onClick={archive}>Archive</Button>}>\n  <Button variant="toolbar" onClick={createItem}>New</Button>\n  <ToolbarSeparator />\n  <ToolbarSelect value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter">\n    <option value="all">All</option>\n    <option value="open">Open</option>\n  </ToolbarSelect>\n  <ToolbarSpacer />\n  <Button variant="toolbar" onClick={save}>Save</Button>\n</Toolbar>`, notes: ['Toolbar lays out commands on a page. Wrap it in Page sticky chrome when the bar should stay at the top while the page scrolls.', 'Page sticky actions is the bottom commit row, such as Publish and Discard.'] },
-  { id: 'split-button', title: 'Split button', group: 'Inputs', summary: 'Primary action with a secondary menu.', importPath: '@tiag0ss/tsui', importNames: ['SplitButton'], usage: `<SplitButton\n  label="Save"\n  onClick={save}\n  items={[\n    { id: 'draft', label: 'Save draft', onClick: saveDraft },\n    { id: 'copy', label: 'Save copy', onClick: saveCopy },\n  ]}\n/>` },
+  { id: 'toolbar', title: 'Toolbar', group: 'Layout', summary: 'Action bar with spacer, separator, select, and overflow.', importPath: '@tiag0ss/tsui', importNames: ['Toolbar', 'ToolbarSpacer', 'ToolbarSeparator', 'ToolbarSelect', 'Button'], usage: `const [filter, setFilter] = useState('all');\nconst [status, setStatus] = useState('Ready');\n<Toolbar overflow={<Button variant="toolbar" onClick={() => setStatus('Archived')}>Archive</Button>}>\n  <Button variant="toolbar" onClick={() => setStatus('New item')}>New</Button>\n  <ToolbarSeparator />\n  <ToolbarSelect value={filter} onChange={(event) => setFilter(event.target.value)} aria-label="Filter">\n    <option value="all">All</option>\n    <option value="open">Open</option>\n  </ToolbarSelect>\n  <ToolbarSpacer />\n  <Button variant="toolbar" onClick={() => setStatus('Saved')}>Save</Button>\n</Toolbar>\n<p>{status}</p>`, notes: ['Toolbar lays out commands on a page. Wrap it in Page sticky chrome when the bar should stay at the top while the page scrolls.', 'Page sticky actions is the bottom commit row, such as Publish and Discard.'] },
+  { id: 'split-button', title: 'Split button', group: 'Inputs', summary: 'Primary action with a secondary menu.', importPath: '@tiag0ss/tsui', importNames: ['SplitButton'], usage: `const [status, setStatus] = useState('No action yet');\n<SplitButton\n  label="Save"\n  onClick={() => setStatus('Saved')}\n  items={[\n    { id: 'draft', label: 'Save draft', onClick: () => setStatus('Draft saved') },\n    { id: 'copy', label: 'Save copy', onClick: () => setStatus('Copy saved') },\n  ]}\n/>\n<p>{status}</p>` },
   { id: 'splitter', title: 'Splitter layout', group: 'Layout', summary: 'Two resizable panes.', importPath: '@tiag0ss/tsui', importNames: ['SplitterLayout'], usage: `<SplitterLayout start={<p>Left pane</p>} end={<p>Right pane</p>} />` },
   { id: 'panel', title: 'Panel', group: 'Layout', summary: 'Collapsible section with a header.', importPath: '@tiag0ss/tsui', importNames: ['Panel'], usage: `<Panel header="Details">Panel body</Panel>` },
-  { id: 'page-layout', title: 'Page', group: 'Layout', summary: 'Page shell with header, body, and footer. Bar is the compact header/footer strip.', importPath: '@tiag0ss/tsui', importNames: ['Page', 'Bar'], usage: `<Page header={<Bar start="Inbox" middle="12 items" end={<Button size="sm">New</Button>} />} footer={<Bar middle="Footer" />}>\n  Page body\n</Page>` },
+  { id: 'page-layout', title: 'Page', group: 'Layout', summary: 'Page shell with header, body, and footer. Bar is the compact header/footer strip.', importPath: '@tiag0ss/tsui', importNames: ['Page', 'Bar', 'Button'], usage: `<Page header={<Bar start="Inbox" middle="12 items" end={<Button size="sm">New</Button>} />} footer={<Bar middle="Footer" />}>\n  Page body\n</Page>` },
   {
     id: 'dynamic-page',
     title: 'Dynamic page',
     group: 'Layout',
     summary: 'Page title with a header that can stay pinned while the body scrolls.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['DynamicPage', 'FilterBar', 'FilterBarField', 'TextBox'],
+    importNames: ['DynamicPage', 'FilterBar', 'FilterBarField', 'TextBox', 'Button', 'Paper'],
     usage: `<DynamicPage\n  className="pg-dynamic-page"\n  title="Orders"\n  subtitle="This week"\n  actions={<Button size="sm">New order</Button>}\n  header={\n    <FilterBar>\n      <FilterBarField label="Customer">\n        <TextBox placeholder="Customer" />\n      </FilterBarField>\n    </FilterBar>\n  }\n>\n  {Array.from({ length: 12 }, (_, index) => (\n    <Paper key={index}>\n      <strong>Order {1840 + index}</strong>\n      <p>Customer {index % 2 === 0 ? 'Northwind' : 'Contoso'} · {index % 3 === 0 ? 'Open' : 'Shipped'}</p>\n    </Paper>\n  ))}\n</DynamicPage>`,
     props: [
       { name: 'title', type: 'string', description: 'Page title. Stays visible while the body scrolls.' },
@@ -1840,8 +2126,8 @@ const [password, setPassword] = useState('');
     group: 'Layout',
     summary: 'Main content with a responsive side pane that can change width, side, and visibility.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['DynamicSideContent'],
-    usage: `<Button size="sm" variant={sidePosition === 'start' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('start')}>Side start</Button>\n<Button size="sm" variant={sidePosition === 'end' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('end')}>Side end</Button>\n<Button size="sm" variant={showSide ? 'secondary' : 'ghost'} onClick={() => setShowSide((value) => !value)}>{showSide ? 'Hide side' : 'Show side'}</Button>\n<Button size="sm" variant={equalSplit ? 'secondary' : 'ghost'} onClick={() => setEqualSplit((value) => !value)}>Equal split</Button>\n<DynamicSideContent\n  sidePosition={sidePosition}\n  showSide={showSide}\n  equalSplit={equalSplit}\n  sideWidth="18rem"\n  main={\n    <Paper>\n      <strong>Invoice 2048</strong>\n      <p>Main content stays flexible. The side pane can move, hide, or share the width equally.</p>\n    </Paper>\n  }\n  side={\n    <>\n      <strong>Details</strong>\n      <p>Due 12 Jan · EUR 1,240 · Status Open</p>\n    </>\n  }\n/>`,
+    importNames: ['DynamicSideContent', 'Button', 'Paper'],
+    usage: `const [sidePosition, setSidePosition] = useState<'start' | 'end'>('end');\nconst [showSide, setShowSide] = useState(true);\nconst [equalSplit, setEqualSplit] = useState(false);\n<Button size="sm" variant={sidePosition === 'start' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('start')}>Side start</Button>\n<Button size="sm" variant={sidePosition === 'end' ? 'secondary' : 'ghost'} onClick={() => setSidePosition('end')}>Side end</Button>\n<Button size="sm" variant={showSide ? 'secondary' : 'ghost'} onClick={() => setShowSide((value) => !value)}>{showSide ? 'Hide side' : 'Show side'}</Button>\n<Button size="sm" variant={equalSplit ? 'secondary' : 'ghost'} onClick={() => setEqualSplit((value) => !value)}>Equal split</Button>\n<DynamicSideContent\n  sidePosition={sidePosition}\n  showSide={showSide}\n  equalSplit={equalSplit}\n  sideWidth="18rem"\n  main={\n    <Paper>\n      <strong>Invoice 2048</strong>\n      <p>Main content stays flexible. The side pane can move, hide, or share the width equally.</p>\n    </Paper>\n  }\n  side={\n    <>\n      <strong>Details</strong>\n      <p>Due 12 Jan · EUR 1,240 · Status Open</p>\n    </>\n  }\n/>`,
     props: [
       { name: 'main', type: 'ReactNode', description: 'Primary content.' },
       { name: 'side', type: 'ReactNode', description: 'Side pane content.' },
@@ -1870,12 +2156,49 @@ const [password, setPassword] = useState('');
   { id: '4', name: 'Katherine Johnson', role: 'Editor', status: 'Active' },
   { id: '5', name: 'Donald Knuth', role: 'Admin', status: 'Disabled' },
 ];
+const [name, setName] = useState('');
+const [role, setRole] = useState('');
+const [status, setStatus] = useState('');
+const [applied, setApplied] = useState({ name: '', role: '', status: '' });
+const rows = people.filter((person) => {
+  const matchesName = person.name.toLowerCase().includes(applied.name.trim().toLowerCase());
+  const matchesRole = !applied.role || person.role === applied.role;
+  const matchesStatus = !applied.status || person.status === applied.status;
+  return matchesName && matchesRole && matchesStatus;
+});
+const chips = [
+  applied.name ? { id: 'name', label: \`Name: \${applied.name}\` } : null,
+  applied.role ? { id: 'role', label: \`Role: \${applied.role}\` } : null,
+  applied.status ? { id: 'status', label: \`Status: \${applied.status}\` } : null,
+].filter((chip): chip is { id: string; label: string } => Boolean(chip));
+const clear = () => {
+  setName('');
+  setRole('');
+  setStatus('');
+  setApplied({ name: '', role: '', status: '' });
+};
 <FilterBar
   collapsible
-  activeCount={appliedCount}
+  activeCount={chips.length}
   onClear={clear}
-  applied={appliedChips}
-  actions={<Button onClick={apply}>Apply</Button>}
+  applied={
+    chips.length
+      ? chips.map((chip) => (
+          <Chip
+            key={chip.id}
+            label={chip.label}
+            onDelete={() => {
+              const next = { ...applied, [chip.id]: '' };
+              setApplied(next);
+              if (chip.id === 'name') setName('');
+              if (chip.id === 'role') setRole('');
+              if (chip.id === 'status') setStatus('');
+            }}
+          />
+        ))
+      : undefined
+  }
+  actions={<Button onClick={() => setApplied({ name, role, status })}>Apply</Button>}
 >
   <FilterBarField label="Name">
     <TextBox value={name} onChange={(event) => setName(event.target.value)} placeholder="Search people" />
@@ -1907,59 +2230,65 @@ const [password, setPassword] = useState('');
     />
   </FilterBarField>
 </FilterBar>
+<p>{rows.length === 1 ? '1 person' : \`\${rows.length} people\`}</p>
 <Table
   columns={[
     { id: 'name', header: 'Name', accessor: (row) => row.name },
     { id: 'role', header: 'Role', accessor: (row) => row.role },
     { id: 'status', header: 'Status', accessor: (row) => row.status },
   ]}
-  rows={filteredPeople}
+  rows={rows}
   emptyMessage="No people match these filters."
 />`,
     props: [
       { name: 'children', type: 'ReactNode', description: 'Filter fields. Prefer FilterBarField for labels.' },
       { name: 'actions', type: 'ReactNode', description: 'Apply, reset, or other actions.' },
       { name: 'applied', type: 'ReactNode', description: 'Chips or summary of the filters currently in use.' },
+      { name: 'title', type: 'ReactNode', defaultValue: "'Filters'", description: 'Filter bar heading.' },
       { name: 'activeCount', type: 'number', defaultValue: '0', description: 'Badge shown next to the title.' },
       { name: 'onClear', type: '() => void', description: 'Shows Clear when activeCount is greater than zero.' },
+      { name: 'clearLabel', type: 'string', defaultValue: "'Clear'", description: 'Clear button text.' },
+      { name: 'hideLabel', type: 'string', defaultValue: "'Hide filters'", description: 'Collapsible button text while the fields are visible.' },
+      { name: 'showLabel', type: 'string', defaultValue: "'Show filters'", description: 'Collapsible button text while the fields are hidden.' },
       { name: 'collapsible', type: 'boolean', defaultValue: 'false', description: 'Lets the user hide the fields.' },
+      { name: 'defaultOpen', type: 'boolean', defaultValue: 'true', description: 'Initial expanded state when collapsible.' },
     ],
     keywords: ['collapsible filter panel', 'filters'],
     notes: ['Set collapsible to hide and show the fields. Clear appears when activeCount is greater than zero and onClear is set.'],
   },
 
-  { id: 'action-sheet', title: 'Action sheet', group: 'Overlays', summary: 'Bottom sheet of actions.', importPath: '@tiag0ss/tsui', importNames: ['ActionSheet'], usage: `<Button onClick={() => setOpen(true)}>Open actions</Button>\n<ActionSheet\n  open={open}\n  actions={[{ id: 'edit', label: 'Edit' }, { id: 'delete', label: 'Delete', danger: true }]}\n  onClose={() => setOpen(false)}\n/>` },
-  { id: 'select-dialog', title: 'Select dialog', group: 'Overlays', summary: 'Searchable single or multi selection dialog.', importPath: '@tiag0ss/tsui', importNames: ['SelectDialog'], usage: `<Button onClick={() => setOpen(true)}>Select people</Button>\n<SelectDialog\n  open={open}\n  multiple\n  items={[{ id: 'ada', title: 'Ada Lovelace' }, { id: 'alan', title: 'Alan Turing' }]}\n  selectedIds={ids}\n  onConfirm={setIds}\n  onClose={() => setOpen(false)}\n/>` },
-  { id: 'view-settings', title: 'View settings', group: 'Overlays', summary: 'Dialog for sort, filter, and group.', importPath: '@tiag0ss/tsui', importNames: ['ViewSettingsDialog'], usage: `<Button onClick={() => setOpen(true)}>View settings</Button>\n<ViewSettingsDialog\n  open={open}\n  sortFields={[{ id: 'name', label: 'Name' }, { id: 'role', label: 'Role' }]}\n  filterFields={[{ id: 'role', label: 'Role', options: ['Owner', 'Editor'] }]}\n  groupFields={[{ id: 'role', label: 'Role' }]}\n  onConfirm={apply}\n  onClose={() => setOpen(false)}\n/>` },
-  { id: 'variant-management', title: 'Variant management', group: 'Inputs', summary: 'Saved view selector.', importPath: '@tiag0ss/tsui', importNames: ['VariantManagement'], usage: `<VariantManagement\n  value={view}\n  onChange={setView}\n  onSave={saveView}\n  variants={[\n    { id: 'default', label: 'Standard' },\n    { id: 'compact', label: 'Compact' },\n  ]}\n/>` },
-  { id: 'user-settings', title: 'User settings', group: 'Overlays', summary: 'Settings dialog with appearance pickers.', importPath: '@tiag0ss/tsui', importNames: ['UserSettingsDialog'], usage: `<Button onClick={() => setOpen(true)}>Open settings</Button>\n<UserSettingsDialog open={open} onClose={() => setOpen(false)} />` },
-  { id: 'upload-collection', title: 'Upload collection', group: 'Inputs', summary: 'Queue of files after they are chosen. It shows name, size, progress, and remove.', importPath: '@tiag0ss/tsui', importNames: ['UploadCollection', 'FileUploader'], usage: `<FileUploader multiple onFiles={addFiles} />\n<UploadCollection\n  items={[\n    { id: '1', name: 'notes.md', size: 2400, status: 'done' },\n    { id: '2', name: 'diagram.png', size: 88000, status: 'uploading', progress: 45 },\n  ]}\n  onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))}\n/>`, props: [{ name: 'items', type: 'UploadedFile[]', description: 'Files with id, name, optional size, status, progress, and error.' }, { name: 'onRemove', type: '(id: string) => void', description: 'Shows a remove button for each file.' }, { name: 'emptyLabel', type: 'string', defaultValue: "'No files'", description: 'Copy shown when the queue is empty.' }], notes: ['Upload collection does not pick files. Use File uploader to choose them, then pass the queue here.'] },
-  { id: 'barcode-scanner', title: 'Barcode scanner', group: 'Overlays', summary: 'Camera dialog that uses BarcodeDetector when the browser supports it.', importPath: '@tiag0ss/tsui', importNames: ['BarcodeScannerDialog'], usage: `<Button onClick={() => setOpen(true)}>Scan</Button>\n<BarcodeScannerDialog open={open} onScan={setCode} onClose={() => setOpen(false)} />\n{code ? <p>{code}</p> : null}` },
+  { id: 'action-sheet', title: 'Action sheet', group: 'Overlays', summary: 'Bottom sheet of actions.', importPath: '@tiag0ss/tsui', importNames: ['ActionSheet', 'Button'], usage: `const [open, setOpen] = useState(false);\n<Button onClick={() => setOpen(true)}>Open actions</Button>\n<ActionSheet\n  open={open}\n  actions={[{ id: 'edit', label: 'Edit' }, { id: 'delete', label: 'Delete', danger: true }]}\n  onClose={() => setOpen(false)}\n/>` },
+  { id: 'select-dialog', title: 'Select dialog', group: 'Overlays', summary: 'Searchable single or multi selection dialog.', importPath: '@tiag0ss/tsui', importNames: ['SelectDialog', 'Button'], usage: `const [open, setOpen] = useState(false);\nconst [ids, setIds] = useState<string[]>([]);\n<Button onClick={() => setOpen(true)}>Select people</Button>\n<SelectDialog\n  open={open}\n  multiple\n  items={[{ id: 'ada', title: 'Ada Lovelace' }, { id: 'alan', title: 'Alan Turing' }]}\n  selectedIds={ids}\n  onConfirm={setIds}\n  onClose={() => setOpen(false)}\n/>\n<p>{ids.join(', ') || 'None selected'}</p>` },
+  { id: 'view-settings', title: 'View settings', group: 'Overlays', summary: 'Dialog for sort, filter, and group.', importPath: '@tiag0ss/tsui', importNames: ['ViewSettingsDialog', 'Button'], usage: `const [open, setOpen] = useState(false);\n<Button onClick={() => setOpen(true)}>View settings</Button>\n<ViewSettingsDialog\n  open={open}\n  sortFields={[{ id: 'name', label: 'Name' }, { id: 'role', label: 'Role' }]}\n  filterFields={[{ id: 'role', label: 'Role', options: ['Owner', 'Editor'] }]}\n  groupFields={[{ id: 'role', label: 'Role' }]}\n  onConfirm={() => undefined}\n  onClose={() => setOpen(false)}\n/>` },
+  { id: 'variant-management', title: 'Variant management', group: 'Inputs', summary: 'Saved view selector.', importPath: '@tiag0ss/tsui', importNames: ['VariantManagement'], usage: `const [view, setView] = useState('default');\n<VariantManagement\n  value={view}\n  onChange={setView}\n  onSave={() => undefined}\n  variants={[\n    { id: 'default', label: 'Standard' },\n    { id: 'compact', label: 'Compact' },\n  ]}\n/>` },
+  { id: 'user-settings', title: 'User settings', group: 'Overlays', summary: 'Settings dialog with appearance pickers.', importPath: '@tiag0ss/tsui', importNames: ['UserSettingsDialog', 'Button'], usage: `const [open, setOpen] = useState(false);\n<Button onClick={() => setOpen(true)}>Open settings</Button>\n<UserSettingsDialog open={open} onClose={() => setOpen(false)} />` },
+  { id: 'upload-collection', title: 'Upload collection', group: 'Inputs', summary: 'Queue of files after they are chosen. It shows name, size, progress, and remove.', importPath: '@tiag0ss/tsui', importNames: ['UploadCollection', 'FileUploader'], usage: `const [files, setFiles] = useState([\n  { id: '1', name: 'notes.md', size: 2400, status: 'done' },\n  { id: '2', name: 'diagram.png', size: 88000, status: 'uploading', progress: 45 },\n]);\nconst addFiles = (next) => {\n  const added = next.map((file) => ({\n    id: \`\${file.name}-\${file.size}-\${Date.now()}\`,\n    name: file.name,\n    size: file.size,\n    status: 'uploading',\n    progress: 8,\n  }));\n  setFiles((current) => [...current, ...added]);\n  added.forEach((item) => {\n    let progress = 8;\n    const timer = window.setInterval(() => {\n      progress = Math.min(100, progress + 18);\n      setFiles((current) =>\n        current.map((file) =>\n          file.id === item.id ? { ...file, progress, status: progress >= 100 ? 'done' : 'uploading' } : file,\n        ),\n      );\n      if (progress >= 100) window.clearInterval(timer);\n    }, 220);\n  });\n};\n<FileUploader multiple onFiles={addFiles} />\n<UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />`, props: [{ name: 'items', type: 'UploadedFile[]', description: 'Files with id, name, optional size, status, progress, and error.' }, { name: 'onRemove', type: '(id: string) => void', description: 'Shows a remove button for each file.' }, { name: 'emptyLabel', type: 'string', defaultValue: "'No files'", description: 'Copy shown when the queue is empty.' }], notes: ['Upload collection does not pick files. Use File uploader to choose them, then pass the queue here.'] },
+  { id: 'barcode-scanner', title: 'Barcode scanner', group: 'Overlays', summary: 'Camera dialog that uses BarcodeDetector when the browser supports it.', importPath: '@tiag0ss/tsui', importNames: ['BarcodeScannerDialog', 'Button'], usage: `const [open, setOpen] = useState(false);\nconst [code, setCode] = useState('');\n<Button onClick={() => setOpen(true)}>Scan</Button>\n<BarcodeScannerDialog open={open} onScan={setCode} onClose={() => setOpen(false)} />\n{code ? <p>{code}</p> : null}` },
 
-  { id: 'label', title: 'Label', group: 'Inputs', summary: 'Form label with optional required marker and hint.', importPath: '@tiag0ss/tsui', importNames: ['Label'], usage: `<Label htmlFor="email" required hint="Used for sign-in.">Email</Label>\n<TextBox id="email" type="email" />`, props: [{ name: 'required', type: 'boolean', description: 'Shows a required marker.' }, { name: 'hint', type: 'ReactNode', description: 'Helper text under the label.' }] },
+  { id: 'label', title: 'Label', group: 'Inputs', summary: 'Form label with optional required marker and hint.', importPath: '@tiag0ss/tsui', importNames: ['Label', 'TextBox'], usage: `<Label htmlFor="doc-label-email" required hint="Used for sign-in.">Email</Label>\n<TextBox id="doc-label-email" type="email" />`, props: [{ name: 'required', type: 'boolean', description: 'Shows a required marker.' }, { name: 'hint', type: 'ReactNode', description: 'Helper text under the label.' }] },
   { id: 'time-picker', title: 'Time picker', group: 'Inputs', summary: 'Time control that stores HH:MM. Default is the keyboard field. Use native, clock, or digital for the other faces.', importPath: '@tiag0ss/tsui', importNames: ['TimePicker', 'Button'], keywords: ['time field', 'time clock', 'digital clock'], usage: `const [time, setTime] = useState('09:30');\nconst [hour12, setHour12] = useState(false);\n<TimePicker value={time} onChange={setTime} />\n<TimePicker variant="native" value={time} onChange={setTime} />\n<div>\n  <Button size="sm" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>24H</Button>\n  <Button size="sm" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>12H</Button>\n</div>\n<TimePicker variant="clock" value={time} onChange={setTime} hour12={hour12} />\n<TimePicker variant="digital" value={time} onChange={setTime} />\n<p>{time || 'Incomplete'}</p>`, props: [{ name: 'value', type: 'string', description: 'HH:MM, or empty while the field sections are incomplete.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called with the next time.' }, { name: 'variant', type: "'field' | 'native' | 'clock' | 'digital'", defaultValue: "'field'", description: 'field is keyboard sections, native is input type=time, clock is analog, digital is hour and minute columns.' }, { name: 'hour12', type: 'boolean', defaultValue: 'true', description: 'Clock face AM/PM. Set false for 24-hour.' }, { name: 'minuteStep', type: 'number', defaultValue: '5', description: 'Minute increment for the digital variant.' }, { name: 'min', type: 'string', description: 'Earliest allowed HH:MM.' }, { name: 'max', type: 'string', description: 'Latest allowed HH:MM.' }], notes: ['The clock face defaults to 12-hour. Digital hours are 00–23.'] },
-  { id: 'date-time-picker', title: 'Date time picker', group: 'Inputs', summary: 'Date and time on one control.', importPath: '@tiag0ss/tsui', importNames: ['DateTimePicker'], usage: `const [value, setValue] = useState({ date: '2026-12-19', time: '09:30' });\n<DateTimePicker date={value.date} time={value.time} onChange={setValue} />` },
-  { id: 'date-range-picker', title: 'Date range picker', group: 'Inputs', summary: 'Compact range field with presets and a dual-month calendar.', importPath: '@tiag0ss/tsui', importNames: ['DateRangePicker'], usage: `const [range, setRange] = useState({ start: '2026-12-18', end: '2026-12-22' });\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />` },
+  { id: 'date-time-picker', title: 'Date time picker', group: 'Inputs', summary: 'Date and time on one control.', importPath: '@tiag0ss/tsui', importNames: ['DateTimePicker'], usage: `const [value, setValue] = useState({ date: '2026-12-19', time: '09:30' });\n<DateTimePicker date={value.date} time={value.time} onChange={setValue} />`, props: [{ name: 'date', type: 'string', description: 'ISO date.' }, { name: 'time', type: 'string', description: 'HH:MM time.' }, { name: 'onChange', type: '(next: { date: string; time: string }) => void', description: 'Called with the next date and time.' }, { name: 'labels', type: 'DatePickerLabels', description: 'Optional calendar strings passed to DatePicker.' }] },
+  { id: 'date-range-picker', title: 'Date range picker', group: 'Inputs', summary: 'Compact range field with presets and a dual-month calendar.', importPath: '@tiag0ss/tsui', importNames: ['DateRangePicker'], usage: `const [range, setRange] = useState({ start: '2026-12-18', end: '2026-12-22' });\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />\n<p>{range.start} → {range.end}</p>`, props: [{ name: 'start', type: 'string', description: 'ISO start date.' }, { name: 'end', type: 'string', description: 'ISO end date.' }, { name: 'onChange', type: '(next: { start: string; end: string }) => void', description: 'Called with the next range.' }, { name: 'min', type: 'string', description: 'Earliest selectable date.' }, { name: 'max', type: 'string', description: 'Latest selectable date.' }, { name: 'labels', type: 'DatePickerLabels', description: 'Optional preset, month navigation, and range strings.' }] },
   { id: 'color-palette-popover', title: 'Color palette popover', group: 'Inputs', summary: 'Trigger that opens a color palette.', importPath: '@tiag0ss/tsui', importNames: ['ColorPalettePopover'], usage: `const [color, setColor] = useState('#2563eb');\n<ColorPalettePopover value={color} onChange={setColor} />` },
 
-  { id: 'count-badge', title: 'Count badge', group: 'Data display', summary: 'Numeric badge overlaid on another control.', importPath: '@tiag0ss/tsui', importNames: ['CountBadge'], usage: `<CountBadge count={4}>\n  <Button variant="secondary">Inbox</Button>\n</CountBadge>` },
-  { id: 'segmented-tag-badge', title: 'Segmented tag badge', group: 'Data display', summary: 'Badge that splits names such as product/ui into adjacent segments.', importPath: '@tiag0ss/tsui', importNames: ['SegmentedTagBadge'], usage: `<SegmentedTagBadge name="product/ui" />\n<SegmentedTagBadge name="design/system/tokens" color="#0d9488" />\n<SegmentedTagBadge name="docs" />`, props: [{ name: 'name', type: 'string', description: 'Slash-separated tag path.' }, { name: 'color', type: 'string', description: 'Optional accent colour for the border and text.' }] },
-  { id: 'avatar-badge', title: 'Avatar badge', group: 'Data display', summary: 'Status or count badge on an avatar.', importPath: '@tiag0ss/tsui', importNames: ['AvatarBadge'], usage: `<AvatarBadge status="online"><Avatar name="Ada Lovelace" /></AvatarBadge>\n<AvatarBadge count={3}><Avatar name="Alan Turing" /></AvatarBadge>` },
+  { id: 'count-badge', title: 'Count badge', group: 'Data display', summary: 'Numeric badge overlaid on another control.', importPath: '@tiag0ss/tsui', importNames: ['CountBadge', 'Button'], usage: `<CountBadge count={4}>\n  <Button variant="secondary">Inbox</Button>\n</CountBadge>` },
+  { id: 'segmented-tag-badge', title: 'Segmented tag badge', group: 'Data display', summary: 'Badge that splits names such as product/ui into adjacent segments.', importPath: '@tiag0ss/tsui', importNames: ['SegmentedTagBadge'], usage: `<SegmentedTagBadge name="product/ui" />\n<SegmentedTagBadge name="design/system/tokens" color="#0d9488" />\n<SegmentedTagBadge name="docs" />`, props: [{ name: 'name', type: 'string', description: 'Slash-separated tag path.' }, { name: 'color', type: 'string | null', description: 'Optional accent colour for the border and text.' }] },
+  { id: 'avatar-badge', title: 'Avatar badge', group: 'Data display', summary: 'Status or count badge on an avatar.', importPath: '@tiag0ss/tsui', importNames: ['AvatarBadge', 'Avatar'], usage: `<AvatarBadge status="online"><Avatar name="Ada Lovelace" /></AvatarBadge>\n<AvatarBadge count={3}><Avatar name="Alan Turing" /></AvatarBadge>` },
 
   { id: 'page-loading-skeleton', title: 'Page loading skeleton', group: 'Feedback', summary: 'Placeholder blocks for a page shell while content loads.', importPath: '@tiag0ss/tsui', importNames: ['PageLoadingSkeleton'], usage: `<PageLoadingSkeleton />`, props: [{ name: '(none)', type: '—', description: 'No props. Renders a header, toolbar, and body placeholder.' }], notes: ['Use this while a page shell is loading.'] },
   { id: 'product-switch', title: 'Product switch', group: 'Navigation', summary: 'Grid menu for switching products.', importPath: '@tiag0ss/tsui', importNames: ['ProductSwitch'], usage: `<ProductSwitch items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }, { id: 'boards', title: 'Boards', subtitle: 'Kanban' }]} />` },
   { id: 'user-menu', title: 'User menu', group: 'Navigation', summary: 'Avatar trigger with account actions.', importPath: '@tiag0ss/tsui', importNames: ['UserMenu'], usage: `<UserMenu name="Ada" subtitle="Owner" items={[{ id: 'out', label: 'Sign out' }]} />` },
 
   { id: 'box', title: 'Box', group: 'Layout', summary: 'Generic layout element. Defaults to a div.', importPath: '@tiag0ss/tsui', importNames: ['Box'], usage: `<Box>Content</Box>` },
-  { id: 'stack', title: 'Stack', group: 'Layout', summary: 'Flex stack with gap, alignment, and wrapping.', importPath: '@tiag0ss/tsui', importNames: ['Stack'], usage: `<Stack gap={4}>\n  <Stack gap={3}>\n    <Paper>\n      <strong>Inbox</strong>\n      <p>12 unread messages</p>\n    </Paper>\n    <Paper>\n      <strong>Archive</strong>\n      <p>Filed conversations</p>\n    </Paper>\n  </Stack>\n  <Stack direction="row" gap={2} align="center" wrap>\n    <Button>Save</Button>\n    <Button variant="secondary">Save draft</Button>\n    <Button variant="ghost">Cancel</Button>\n  </Stack>\n</Stack>` },
+  { id: 'stack', title: 'Stack', group: 'Layout', summary: 'Flex stack with gap, alignment, and wrapping.', importPath: '@tiag0ss/tsui', importNames: ['Stack', 'Paper', 'Button'], usage: `<Stack gap={4}>\n  <Stack gap={3}>\n    <Paper>\n      <strong>Inbox</strong>\n      <p>12 unread messages</p>\n    </Paper>\n    <Paper>\n      <strong>Archive</strong>\n      <p>Filed conversations</p>\n    </Paper>\n  </Stack>\n  <Stack direction="row" gap={2} align="center" wrap>\n    <Button>Save</Button>\n    <Button variant="secondary">Save draft</Button>\n    <Button variant="ghost">Cancel</Button>\n  </Stack>\n</Stack>` },
   {
     id: 'container',
     title: 'Container',
     group: 'Layout',
     summary: 'Centered content column with a max width.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Container'],
-    usage: `{(['sm', 'md', 'lg', 'xl', false] as const).map((value) => (\n  <Button key={String(value)} size="sm" variant={maxWidth === value ? 'secondary' : 'ghost'} onClick={() => setMaxWidth(value)}>\n    {value === false ? 'Full' : value}\n  </Button>\n))}\n<Container maxWidth={maxWidth}>\n  <Paper>\n    <strong>Centered column</strong>\n    <p>maxWidth {maxWidth === false ? 'false' : maxWidth}. The column stays in the middle of the page and stops growing past the selected width.</p>\n  </Paper>\n</Container>`,
+    importNames: ['Container', 'Button', 'Paper'],
+    usage: `const [maxWidth, setMaxWidth] = useState<'sm' | 'md' | 'lg' | 'xl' | false>('md');\n{(['sm', 'md', 'lg', 'xl', false] as const).map((value) => (\n  <Button key={String(value)} size="sm" variant={maxWidth === value ? 'secondary' : 'ghost'} onClick={() => setMaxWidth(value)}>\n    {value === false ? 'Full' : value}\n  </Button>\n))}\n<Container maxWidth={maxWidth}>\n  <Paper>\n    <strong>Centered column</strong>\n    <p>maxWidth {maxWidth === false ? 'false' : maxWidth}. The column stays in the middle of the page and stops growing past the selected width.</p>\n  </Paper>\n</Container>`,
     props: [
       { name: 'maxWidth', type: "false | 'sm' | 'md' | 'lg' | 'xl'", defaultValue: "'lg'", description: 'Column width: sm 40rem, md 56rem, lg 72rem, xl 88rem. false uses the full parent width.' },
       { name: 'children', type: 'ReactNode', description: 'Nested content.' },
@@ -1967,11 +2296,11 @@ const [password, setPassword] = useState('');
     ],
     notes: ['The column is centered and keeps horizontal padding. Switch maxWidth to see the column grow or shrink.'],
   },
-  { id: 'grid', title: 'Grid', group: 'Layout', summary: 'CSS grid with optional GridItem spans.', importPath: '@tiag0ss/tsui', importNames: ['Grid', 'GridItem'], usage: `<Grid columns={3} gap={3}>\n  <GridItem span={2}>\n    <Paper>Grid span 2</Paper>\n  </GridItem>\n  <GridItem span={1}>\n    <Paper elevation={2}>Paper</Paper>\n  </GridItem>\n</Grid>` },
-  { id: 'masonry', title: 'Masonry', group: 'Layout', summary: 'Column masonry for uneven blocks.', importPath: '@tiag0ss/tsui', importNames: ['Masonry'], usage: `<Masonry columns={3}>\n  <Card>Short</Card>\n  <Card>Taller masonry block with extra copy so the columns stagger.</Card>\n  <Card>Another card</Card>\n</Masonry>` },
+  { id: 'grid', title: 'Grid', group: 'Layout', summary: 'CSS grid with optional GridItem spans.', importPath: '@tiag0ss/tsui', importNames: ['Grid', 'GridItem', 'Paper'], usage: `<Grid columns={3} gap={3}>\n  <GridItem span={2}>\n    <Paper>Grid span 2</Paper>\n  </GridItem>\n  <GridItem span={1}>\n    <Paper elevation={2}>Paper</Paper>\n  </GridItem>\n</Grid>` },
+  { id: 'masonry', title: 'Masonry', group: 'Layout', summary: 'Column masonry for uneven blocks.', importPath: '@tiag0ss/tsui', importNames: ['Masonry', 'Card'], usage: `<Masonry columns={3}>\n  <Card>Short</Card>\n  <Card>Taller masonry block with extra copy so the columns stagger.</Card>\n  <Card>Another card</Card>\n</Masonry>` },
   { id: 'paper', title: 'Paper', group: 'Layout', summary: 'Elevated surface.', importPath: '@tiag0ss/tsui', importNames: ['Paper'], usage: `<Paper elevation={2}>Paper</Paper>` },
   { id: 'divider', title: 'Divider', group: 'Layout', summary: 'Horizontal or vertical rule.', importPath: '@tiag0ss/tsui', importNames: ['Divider'], usage: `<p>Above</p>\n<Divider />\n<p>Below</p>` },
-  { id: 'bar', title: 'Bar', group: 'Layout', summary: 'Compact header or footer strip with start, middle, and end slots.', importPath: '@tiag0ss/tsui', importNames: ['Bar'], usage: `<Bar start="Inbox" middle="12 items" end={<Button size="sm">New</Button>} />` },
+  { id: 'bar', title: 'Bar', group: 'Layout', summary: 'Compact header or footer strip with start, middle, and end slots.', importPath: '@tiag0ss/tsui', importNames: ['Bar', 'Button'], usage: `<Bar start="Inbox" middle="12 items" end={<Button size="sm">New</Button>} />` },
   {
     id: 'page-sticky-chrome',
     title: 'Page sticky chrome',
@@ -1995,7 +2324,7 @@ const [password, setPassword] = useState('');
     group: 'Layout',
     summary: 'Sticky action row that stays at the bottom of a scrolling page.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['PageStickyActions'],
+    importNames: ['PageStickyActions', 'Button'],
     usage: `<div className="pg-scroll-frame">\n  {Array.from({ length: 10 }, (_, index) => (\n    <p key={index}>Line {index + 1}. Page sticky actions keep the commit row in view while the body scrolls.</p>\n  ))}\n  <PageStickyActions>\n    <Button size="sm">Publish</Button>\n    <Button size="sm" variant="ghost">Discard</Button>\n  </PageStickyActions>\n</div>`,
     props: [
       { name: 'children', type: 'ReactNode', description: 'Commit actions such as Publish and Discard.' },
@@ -2007,7 +2336,7 @@ const [password, setPassword] = useState('');
     ],
   },
 
-  { id: 'mermaid-lightbox', title: 'Mermaid lightbox', group: 'Overlays', summary: 'Full-screen diagram preview with fit, pan, and zoom.', importPath: '@tiag0ss/tsui', importNames: ['MermaidLightbox'], usage: `<Button onClick={() => setSvg(diagram)}>Open diagram</Button>\n<MermaidLightbox svgHtml={svg} onClose={() => setSvg(null)} />` },
+  { id: 'mermaid-lightbox', title: 'Mermaid lightbox', group: 'Overlays', summary: 'Full-screen diagram preview with fit, pan, and zoom.', importPath: '@tiag0ss/tsui', importNames: ['MermaidLightbox', 'Button'], usage: `const diagram = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80"><rect x="8" y="16" width="100" height="48" rx="8" fill="#0d9488"/><text x="28" y="46" fill="white">Tokens</text><path d="M108 40 H172" stroke="#94a3b8" stroke-width="2"/><rect x="172" y="16" width="100" height="48" rx="8" fill="#0369a1"/><text x="196" y="46" fill="white">Forms</text></svg>';\nconst [svg, setSvg] = useState(null);\n<Button onClick={() => setSvg(diagram)}>Open diagram</Button>\n<MermaidLightbox svgHtml={svg} onClose={() => setSvg(null)} />` },
 
   { id: 'bar-chart', title: 'Bar chart', group: 'Data display', summary: 'Bar chart with axes and optional wheel zoom.', importPath: '@tiag0ss/tsui', importNames: ['BarChart'], usage: `const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<BarChart data={chart} />` },
   { id: 'line-chart', title: 'Line chart', group: 'Data display', summary: 'Line chart with one or more series.', importPath: '@tiag0ss/tsui', importNames: ['LineChart'], usage: `const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>` },
@@ -2018,27 +2347,27 @@ const [password, setPassword] = useState('');
   { id: 'heatmap-chart', title: 'Heatmap', group: 'Data display', summary: 'Heatmap of values across two categorical axes.', importPath: '@tiag0ss/tsui', importNames: ['HeatmapChart'], usage: `<HeatmapChart\n  data={[\n    { x: 'Mon', y: 'Open', value: 4 },\n    { x: 'Tue', y: 'Open', value: 7 },\n    { x: 'Wed', y: 'Open', value: 3 },\n    { x: 'Mon', y: 'Closed', value: 2 },\n    { x: 'Tue', y: 'Closed', value: 5 },\n    { x: 'Wed', y: 'Closed', value: 6 },\n  ]}\n/>` },
   { id: 'gauge-chart', title: 'Gauge', group: 'Data display', summary: 'Semicircle gauge for a single value.', importPath: '@tiag0ss/tsui', importNames: ['GaugeChart'], usage: `<GaugeChart value={72} label="Coverage" />` },
 
-  { id: 'input-mask', title: 'Input mask', group: 'Inputs', summary: 'Text field that keeps a fixed pattern such as a date or phone number.', importPath: '@tiag0ss/tsui', importNames: ['InputMask'], usage: `<InputMask mask="99/99/9999" value={value} onChange={setValue} placeholder="__/__/____" />`, props: [{ name: 'mask', type: 'string', description: '9 digit, a letter, * alphanumeric. Other characters are literals.' }, { name: 'value', type: 'string', description: 'Unmasked value by default.' }, { name: 'onChange', type: '(value: string, masked: string) => void', description: 'Called with the unmasked and masked strings.' }] },
+  { id: 'input-mask', title: 'Input mask', group: 'Inputs', summary: 'Text field that keeps a fixed pattern such as a date or phone number.', importPath: '@tiag0ss/tsui', importNames: ['InputMask'], usage: `const [value, setValue] = useState('');\n<InputMask mask="99/99/9999" value={value} onChange={setValue} placeholder="__/__/____" />`, props: [{ name: 'mask', type: 'string', description: '9 digit, a letter, * alphanumeric. Other characters are literals.' }, { name: 'value', type: 'string', description: 'Unmasked value by default.' }, { name: 'onChange', type: '(value: string, masked: string) => void', description: 'Called with the unmasked and masked strings.' }] },
   { id: 'input-otp', title: 'Input OTP', group: 'Inputs', summary: 'One-time code field with one cell per digit.', importPath: '@tiag0ss/tsui', importNames: ['InputOtp'], usage: `const [code, setCode] = useState('');\n<InputOtp value={code} onChange={setCode} />` },
   { id: 'knob', title: 'Knob', group: 'Inputs', summary: 'Circular numeric selector.', importPath: '@tiag0ss/tsui', importNames: ['Knob'], usage: `const [value, setValue] = useState(42);\n<Knob value={value} onChange={setValue} />` },
-  { id: 'float-label', title: 'Float label', group: 'Inputs', summary: 'Label that sits in the field and moves above the typed text when the field is focused or filled.', importPath: '@tiag0ss/tsui', importNames: ['FloatLabel', 'IftaLabel'], usage: `<FloatLabel label="Username" htmlFor="float-user">\n  <TextBox id="float-user" placeholder=" " value={user} onChange={(event) => setUser(event.target.value)} />\n</FloatLabel>\n<IftaLabel label="Email" htmlFor="ifta-email">\n  <TextBox id="ifta-email" defaultValue="ada@example.com" />\n</IftaLabel>`, props: [{ name: 'label', type: 'ReactNode', description: 'Floating label text.' }, { name: 'htmlFor', type: 'string', description: 'Id of the nested field.' }, { name: 'variant', type: "'over' | 'in' | 'on'", defaultValue: "'over'", description: 'over floats inside the field, in stays inset, on sits on the border.' }, { name: 'children', type: 'ReactNode', description: 'The field. Give TextBox placeholder=" " so the empty state can be detected.' }], notes: ['Keep a placeholder on the field. The label moves up and the field gains top padding so it does not cover the value.'] },
-  { id: 'key-filter', title: 'Key filter', group: 'Inputs', summary: 'Blocks keystrokes that do not match a pattern.', importPath: '@tiag0ss/tsui', importNames: ['useKeyFilter'], usage: `const digits = useKeyFilter('int');\n<TextBox {...digits} placeholder="Digits only" />`, props: [{ name: 'pattern', type: 'KeyFilterPattern', description: 'Preset or regular expression of allowed characters, such as int, num, or alpha.' }] },
-  { id: 'input-group', title: 'Input group', group: 'Inputs', summary: 'Input with leading or trailing addons.', importPath: '@tiag0ss/tsui', importNames: ['InputGroup', 'InputGroupAddon'], usage: `<InputGroup>\n  <InputGroupAddon>https://</InputGroupAddon>\n  <TextBox placeholder="website" />\n  <InputGroupAddon>.com</InputGroupAddon>\n</InputGroup>` },
+  { id: 'float-label', title: 'Float label', group: 'Inputs', summary: 'Label that sits in the field and moves above the typed text when the field is focused or filled.', importPath: '@tiag0ss/tsui', importNames: ['FloatLabel', 'IftaLabel', 'TextBox'], usage: `const [user, setUser] = useState('');\n<FloatLabel label="Username" htmlFor="float-user">\n  <TextBox id="float-user" placeholder=" " value={user} onChange={(event) => setUser(event.target.value)} />\n</FloatLabel>\n<IftaLabel label="Email" htmlFor="ifta-email">\n  <TextBox id="ifta-email" defaultValue="ada@example.com" />\n</IftaLabel>`, props: [{ name: 'label', type: 'ReactNode', description: 'Floating label text.' }, { name: 'htmlFor', type: 'string', description: 'Id of the nested field.' }, { name: 'variant', type: "'over' | 'in' | 'on'", defaultValue: "'over'", description: 'over floats inside the field, in stays inset, on sits on the border.' }, { name: 'children', type: 'ReactNode', description: 'The field. Give TextBox placeholder=" " so the empty state can be detected.' }], notes: ['Keep a placeholder on the field. The label moves up and the field gains top padding so it does not cover the value.'] },
+  { id: 'key-filter', title: 'Key filter', group: 'Inputs', summary: 'Blocks keystrokes that do not match a pattern.', importPath: '@tiag0ss/tsui', importNames: ['useKeyFilter', 'TextBox'], usage: `const digits = useKeyFilter('int');\n<TextBox {...digits} placeholder="Digits only" />`, props: [{ name: 'pattern', type: 'KeyFilterPattern', description: 'Preset or regular expression of allowed characters, such as int, num, or alpha.' }] },
+  { id: 'input-group', title: 'Input group', group: 'Inputs', summary: 'Input with leading or trailing addons.', importPath: '@tiag0ss/tsui', importNames: ['InputGroup', 'InputGroupAddon', 'TextBox'], usage: `<InputGroup>\n  <InputGroupAddon>https://</InputGroupAddon>\n  <TextBox placeholder="website" />\n  <InputGroupAddon>.com</InputGroupAddon>\n</InputGroup>` },
   { id: 'multi-date-picker', title: 'Multi date picker', group: 'Inputs', summary: 'Pick several separate ISO dates in one field.', importPath: '@tiag0ss/tsui', importNames: ['MultiDatePicker'], usage: `const [dates, setDates] = useState(['2026-12-20']);\n<MultiDatePicker values={dates} onChange={setDates} />` },
 
-  { id: 'data-view', title: 'Data view', group: 'Data display', summary: 'Same collection in list or grid layout, with pagination.', importPath: '@tiag0ss/tsui', importNames: ['DataView'], usage: `<DataView\n  items={[\n    { id: '1', name: 'Docs', role: 'Library' },\n    { id: '2', name: 'Boards', role: 'Kanban' },\n    { id: '3', name: 'Gantt', role: 'Plan' },\n    { id: '4', name: 'Theme', role: 'Tokens' },\n  ]}\n  pageSize={3}\n  renderItem={(item, layout) => (\n    <Card>\n      <strong>{item.name}</strong>\n      <p>{layout === 'grid' ? item.role : \`\${item.role} surface\`}</p>\n    </Card>\n  )}\n/>` },
-  { id: 'order-list', title: 'Order list', group: 'Data display', summary: 'Reorder items with buttons or drag and drop.', importPath: '@tiag0ss/tsui', importNames: ['OrderList'], usage: `<OrderList\n  items={[\n    { id: '1', label: 'Inbox' },\n    { id: '2', label: 'Archive' },\n    { id: '3', label: 'Drafts' },\n  ]}\n  onChange={setItems}\n/>` },
-  { id: 'organization-chart', title: 'Organization chart', group: 'Data display', summary: 'Hierarchical chart with selection and collapse.', importPath: '@tiag0ss/tsui', importNames: ['OrganizationChart'], usage: `<OrganizationChart\n  selectedId={id}\n  onSelect={setId}\n  nodes={[{\n    id: 'ceo',\n    label: 'Ada Lovelace',\n    title: 'Chief Executive',\n    children: [\n      {\n        id: 'eng',\n        label: 'Alan Turing',\n        title: 'Engineering',\n        children: [\n          { id: 'fe', label: 'Grace Hopper', title: 'Frontend' },\n          { id: 'be', label: 'Ken Thompson', title: 'Backend' },\n          { id: 'qa', label: 'Margaret Hamilton', title: 'Quality' },\n        ],\n      },\n      {\n        id: 'des',\n        label: 'Susan Kare',\n        title: 'Design',\n        children: [{ id: 'ux', label: 'Don Norman', title: 'Research' }],\n      },\n      { id: 'ops', label: 'Radia Perlman', title: 'Operations' },\n    ],\n  }]}\n/>`, props: [{ name: 'nodes', type: 'OrgNode[]', description: 'Tree of people or roles. Each node has id, label, optional title, and children.' }, { name: 'selectedId', type: 'string', description: 'Currently selected node.' }, { name: 'onSelect', type: '(id: string) => void', description: 'Called when a card is clicked.' }], notes: ['Connectors follow the tree. Collapse a branch with the control under a parent card.'] },
+  { id: 'data-view', title: 'Data view', group: 'Data display', summary: 'Same collection in list or grid layout, with pagination.', importPath: '@tiag0ss/tsui', importNames: ['DataView', 'Card'], usage: `<DataView\n  items={[\n    { id: '1', name: 'Docs', role: 'Library' },\n    { id: '2', name: 'Boards', role: 'Kanban' },\n    { id: '3', name: 'Gantt', role: 'Plan' },\n    { id: '4', name: 'Theme', role: 'Tokens' },\n  ]}\n  pageSize={3}\n  renderItem={(item, layout) => (\n    <Card>\n      <strong>{item.name}</strong>\n      <p>{layout === 'grid' ? item.role : \`\${item.role} surface\`}</p>\n    </Card>\n  )}\n/>` },
+  { id: 'order-list', title: 'Order list', group: 'Data display', summary: 'Reorder items with buttons or drag and drop.', importPath: '@tiag0ss/tsui', importNames: ['OrderList'], usage: `const [items, setItems] = useState([\n  { id: '1', label: 'Inbox' },\n  { id: '2', label: 'Archive' },\n  { id: '3', label: 'Drafts' },\n]);\n<OrderList items={items} onChange={setItems} />` },
+  { id: 'organization-chart', title: 'Organization chart', group: 'Data display', summary: 'Hierarchical chart with selection and collapse.', importPath: '@tiag0ss/tsui', importNames: ['OrganizationChart'], usage: `const [id, setId] = useState('ceo');\n<OrganizationChart\n  selectedId={id}\n  onSelect={setId}\n  nodes={[{\n    id: 'ceo',\n    label: 'Ada Lovelace',\n    title: 'Chief Executive',\n    children: [\n      {\n        id: 'eng',\n        label: 'Alan Turing',\n        title: 'Engineering',\n        children: [\n          { id: 'fe', label: 'Grace Hopper', title: 'Frontend' },\n          { id: 'be', label: 'Ken Thompson', title: 'Backend' },\n          { id: 'qa', label: 'Margaret Hamilton', title: 'Quality' },\n        ],\n      },\n      {\n        id: 'des',\n        label: 'Susan Kare',\n        title: 'Design',\n        children: [{ id: 'ux', label: 'Don Norman', title: 'Research' }],\n      },\n      { id: 'ops', label: 'Radia Perlman', title: 'Operations' },\n    ],\n  }]}\n/>`, props: [{ name: 'nodes', type: 'OrgNode[]', description: 'Tree of people or roles. Each node has id, label, optional title, and children.' }, { name: 'selectedId', type: 'string', description: 'Currently selected node.' }, { name: 'onSelect', type: '(id: string) => void', description: 'Called when a card is clicked.' }], notes: ['Connectors follow the tree. Collapse a branch with the control under a parent card.'] },
   { id: 'meter-group', title: 'Meter group', group: 'Data display', summary: 'Several measurements on one track.', importPath: '@tiag0ss/tsui', importNames: ['MeterGroup'], usage: `<MeterGroup\n  items={[\n    { label: 'Apps', value: 24, color: '#0d9488' },\n    { label: 'Media', value: 18, color: '#2563eb' },\n    { label: 'System', value: 12, color: '#d97706' },\n  ]}\n/>` },
-  { id: 'inplace', title: 'Inplace', group: 'Data display', summary: 'Shows a value and switches to edit on click.', importPath: '@tiag0ss/tsui', importNames: ['Inplace'], usage: `const [name, setName] = useState('Ada Lovelace');\n<Inplace display={name}>\n  <TextBox value={name} onChange={(event) => setName(event.target.value)} />\n</Inplace>`, notes: ['Click the value to edit. Click outside, Escape, or Enter returns to the display.'] },
+  { id: 'inplace', title: 'Inplace', group: 'Data display', summary: 'Shows a value and switches to edit on click.', importPath: '@tiag0ss/tsui', importNames: ['Inplace', 'TextBox'], usage: `const [name, setName] = useState('Ada Lovelace');\n<Inplace display={name}>\n  <TextBox value={name} onChange={(event) => setName(event.target.value)} />\n</Inplace>`, notes: ['Click the value to edit. Click outside, Escape, or Enter returns to the display.'] },
   { id: 'terminal', title: 'Terminal', group: 'Data display', summary: 'Command log with prompt, history, and responses.', importPath: '@tiag0ss/tsui', importNames: ['Terminal'], usage: `<Terminal onCommand={(command) => (command === 'help' ? 'Commands: help, ping' : command === 'ping' ? 'pong' : \`Unknown: \${command}\`)} />` },
 
   { id: 'scroll-area', title: 'Scroll area', group: 'Layout', summary: 'Scrollable region with a thin themed scrollbar.', importPath: '@tiag0ss/tsui', importNames: ['ScrollArea'], usage: `<ScrollArea height={140}>\n  {Array.from({ length: 12 }, (_, index) => (\n    <p key={index}>Scrollable row {index + 1}</p>\n  ))}\n</ScrollArea>` },
-  { id: 'animate-on-scroll', title: 'Animate on scroll', group: 'Layout', summary: 'Fades or rises content when it enters the viewport.', importPath: '@tiag0ss/tsui', importNames: ['AnimateOnScroll'], usage: `<ScrollArea height={220}>\n  <p>Scroll to reveal the cards.</p>\n  <div style={{ height: 180 }} />\n  <AnimateOnScroll>\n    <Card>This card rises into view.</Card>\n  </AnimateOnScroll>\n  <div style={{ height: 80 }} />\n  <AnimateOnScroll animation="fade">\n    <Card>This card fades in and stays visible.</Card>\n  </AnimateOnScroll>\n</ScrollArea>`, notes: ['The animation runs once when the content enters the nearest scroll area or the viewport.', 'Set once={false} to hide the content again after it leaves.'] },
+  { id: 'animate-on-scroll', title: 'Animate on scroll', group: 'Layout', summary: 'Fades or rises content when it enters the viewport.', importPath: '@tiag0ss/tsui', importNames: ['AnimateOnScroll', 'ScrollArea', 'Card'], usage: `<ScrollArea height={220}>\n  <p>Scroll to reveal the cards.</p>\n  <div style={{ height: 180 }} />\n  <AnimateOnScroll>\n    <Card>This card rises into view.</Card>\n  </AnimateOnScroll>\n  <div style={{ height: 80 }} />\n  <AnimateOnScroll animation="fade">\n    <Card>This card fades in and stays visible.</Card>\n  </AnimateOnScroll>\n</ScrollArea>`, notes: ['The animation runs once when the content enters the nearest scroll area or the viewport.', 'Set once={false} to hide the content again after it leaves.'] },
 
   { id: 'compare', title: 'Compare', group: 'Data display', summary: 'Compare two images with a slider.', importPath: '@tiag0ss/tsui', importNames: ['Compare'], usage: `<Compare\n  before="https://picsum.photos/id/1015/800/360"\n  after="https://picsum.photos/id/1015/800/360"\n  beforeAlt="Colour photograph"\n  afterAlt="Black and white photograph"\n  afterStyle={{ filter: 'grayscale(1) contrast(1.08)' }}\n/>`, notes: ['Use the same scene for before and after so the slider reveals a real difference.'] },
-  { id: 'focus-trap', title: 'Focus trap', group: 'Overlays', summary: 'Keeps Tab focus inside a region.', importPath: '@tiag0ss/tsui', importNames: ['FocusTrap'], usage: `<FocusTrap>\n  <TextBox placeholder="Name" />\n  <Button>Save</Button>\n</FocusTrap>` },
-  { id: 'overlay-manager', title: 'Overlay manager', group: 'Overlays', summary: 'Open overlays imperatively from anywhere.', importPath: '@tiag0ss/tsui', importNames: ['createOverlayManager'], usage: `const dialog = createOverlayManager(({ title, onClose }) => (\n  <Modal open title={title} onClose={onClose}>Overlay opened from anywhere.</Modal>\n));\n\n<Button onClick={() => dialog.open({ title: 'Saved' })}>Open overlay</Button>\n<dialog.Viewport />`, props: [{ name: 'render', type: '(props) => ReactNode', description: 'Renders the overlay. Receives open, onClose, and the props passed to open().' }, { name: 'open', type: '(props, id?) => string', description: 'Opens an overlay and returns its id.' }, { name: 'close', type: '(id: string) => void', description: 'Closes one overlay.' }, { name: 'Viewport', type: 'component', description: 'Mount this once to render the open overlays.' }] },
+  { id: 'focus-trap', title: 'Focus trap', group: 'Overlays', summary: 'Keeps Tab focus inside a region.', importPath: '@tiag0ss/tsui', importNames: ['FocusTrap', 'TextBox', 'Button'], usage: `<FocusTrap>\n  <TextBox placeholder="Name" />\n  <Button>Save</Button>\n</FocusTrap>` },
+  { id: 'overlay-manager', title: 'Overlay manager', group: 'Overlays', summary: 'Open overlays imperatively from anywhere.', importPath: '@tiag0ss/tsui', importNames: ['createOverlayManager', 'Modal', 'Button'], usage: `const demoOverlay = createOverlayManager(({ title, onClose }) => (\n  <Modal open title={title} onClose={onClose}>Overlay opened from anywhere.</Modal>\n));\n\n<Button onClick={() => demoOverlay.open({ title: 'Saved' })}>Open overlay</Button>\n<demoOverlay.Viewport />`, props: [{ name: 'render', type: '(props) => ReactNode', description: 'Renders the overlay. Receives open, onClose, and the props passed to open().' }, { name: 'open', type: '(props, id?) => string', description: 'Opens an overlay and returns its id.' }, { name: 'close', type: '(id: string) => void', description: 'Closes one overlay.' }, { name: 'Viewport', type: 'component', description: 'Mount this once to render the open overlays.' }] },
 ];
 
 for (const entry of CATALOG) {

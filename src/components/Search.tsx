@@ -26,6 +26,7 @@ export function Search({
   onScopeChange,
   placeholder = 'Search',
   showMoreLabel = 'Show more',
+  scopeLabel = 'Search scope',
   maxSuggestions = 5,
   onShowMore,
 }: {
@@ -39,6 +40,7 @@ export function Search({
   onScopeChange?: (scope: string) => void;
   placeholder?: string;
   showMoreLabel?: string;
+  scopeLabel?: string;
   maxSuggestions?: number;
   onShowMore?: () => void;
 }) {
@@ -95,7 +97,7 @@ export function Search({
         <select
           className="tsui-search-scope"
           value={scope ?? scopes[0]?.id}
-          aria-label="Search scope"
+          aria-label={scopeLabel}
           onChange={(event) => onScopeChange?.(event.target.value)}
         >
           {scopes.map((item) => (
