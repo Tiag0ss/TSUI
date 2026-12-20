@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="TSUI">
+  <rect width="128" height="128" rx="28" fill="#0f172a"/>
+  <rect x="18" y="18" width="92" height="92" rx="20" fill="#0d9488"/>
+  <rect x="34" y="38" width="60" height="10" rx="5" fill="#ecfeff"/>
+  <rect x="34" y="58" width="44" height="10" rx="5" fill="#99f6e4"/>
+  <rect x="34" y="78" width="52" height="10" rx="5" fill="#ccfbf1"/>
+</svg>

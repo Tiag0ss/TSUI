@@ -1,8 +1,8 @@
 export type ThemeMode = 'system' | 'light' | 'dark';
-export type ThemePalette = 'synapse' | 'catppuccin' | 'ocean' | 'forest';
+export type ThemePalette = 'synapse' | 'catppuccin' | 'ocean' | 'forest' | 'ledger' | 'ember';
 export type ColorVisionMode = 'default' | 'deuteranopia' | 'protanopia' | 'tritanopia';
 
-export const THEME_PALETTES: ThemePalette[] = ['synapse', 'catppuccin', 'ocean', 'forest'];
+export const THEME_PALETTES: ThemePalette[] = ['synapse', 'catppuccin', 'ocean', 'forest', 'ledger', 'ember'];
 export const DEFAULT_THEME_PALETTE: ThemePalette = 'synapse';
 export const COLOR_VISION_MODES: ColorVisionMode[] = [
   'default',
@@ -19,6 +19,8 @@ export const THEME_PALETTE_META: Record<
   catppuccin: { label: 'Catppuccin', swatchLight: '#8839ef', swatchDark: '#cba6f7' },
   ocean: { label: 'Ocean', swatchLight: '#0369a1', swatchDark: '#38bdf8' },
   forest: { label: 'Forest', swatchLight: '#059669', swatchDark: '#34d399' },
+  ledger: { label: 'Ledger', swatchLight: '#0070f2', swatchDark: '#4db1ff' },
+  ember: { label: 'Ember', swatchLight: '#c2410c', swatchDark: '#fb923c' },
 };
 
 const THEME_STORAGE_KEY = 'themeMode';
@@ -130,7 +132,7 @@ export const THEME_EARLY_APPLY_SCRIPT = `
     } else {
       root.setAttribute('data-theme-mode', 'system');
     }
-    if (themePalette === 'synapse' || themePalette === 'catppuccin' || themePalette === 'ocean' || themePalette === 'forest') {
+    if (themePalette === 'synapse' || themePalette === 'catppuccin' || themePalette === 'ocean' || themePalette === 'forest' || themePalette === 'ledger' || themePalette === 'ember') {
       root.setAttribute('data-theme-palette', themePalette);
     } else {
       root.setAttribute('data-theme-palette', 'synapse');

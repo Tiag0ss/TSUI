@@ -24,6 +24,14 @@ export function DocPage({ id, navigate }: { id: string; navigate: (id: string) =
   const next = index >= 0 && index < pages.length - 1 ? pages[index + 1] : null;
   const snippet = importSnippet(entry);
 
+  if (entry.id === 'overview') {
+    return (
+      <article className="pg-doc pg-doc-overview">
+        <DocExample id="overview" navigate={navigate} />
+      </article>
+    );
+  }
+
   return (
     <article className="pg-doc">
       <Breadcrumbs

@@ -39,6 +39,7 @@ import {
   Field,
   Grid,
   GridItem,
+  HeroBanner,
   IconButton,
   ImageLightbox,
   ImageList,
@@ -57,6 +58,7 @@ import {
   Modal,
   NoSsr,
   NumberField,
+  ObjectStatus,
   PageLoadingSkeleton,
   Portal,
   PageStickyActions,
@@ -83,6 +85,7 @@ import {
   Stack,
   Stepper,
   Switch,
+  THEME_PALETTES,
   TabPanel,
   Table,
   Tabs,
@@ -110,7 +113,7 @@ import {
 import { GanttChart, type GanttItem } from '@tiag0ss/tsui/gantt';
 import { KanbanBoard, type KanbanItem } from '@tiag0ss/tsui/kanban';
 import { MarkdownEditor, MarkdownPreview } from '@tiag0ss/tsui/markdown';
-import { catalogGroups, pagesInGroup } from './catalog';
+import { CATALOG, catalogGroups, pagesInGroup } from './catalog';
 import { GAP_EXAMPLES } from './examplesGap';
 
 export const SAMPLE_MD = `---
@@ -193,27 +196,150 @@ function Demo({ children }: { children: ReactNode }) {
   return <div className="pg-demo">{children}</div>;
 }
 
+const OVERVIEW_FEATURES = [
+  { id: 'installation', title: 'Installation', text: 'Install the package, import styles, and wrap the tree in ThemeProvider.' },
+  { id: 'theme', title: 'Theme', text: 'Switch mode, palette, and color-vision preferences from one provider.' },
+  { id: 'markdown', title: 'Markdown', text: 'Edit and render GFM, callouts, math, and Mermaid diagrams.' },
+  { id: 'kanban', title: 'Kanban', text: 'Move cards across columns with filters and a column picker.' },
+  { id: 'gantt', title: 'Gantt', text: 'Plan grouped work on a day, week, or month scale.' },
+  { id: 'charts', title: 'Charts', text: 'Bar, line, area, scatter, and pie charts with optional zoom.' },
+];
+
 function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
+  const groups = catalogGroups().filter((section) => section.group !== 'Getting started');
+  const pageCount = CATALOG.filter((entry) => !entry.index).length;
+
   return (
-    <div className="pg-stack">
-      <Banner>Browse the menu by type, or open a component page for usage, props, and a live example.</Banner>
-      <div className="pg-grid pg-grid-3">
-        {catalogGroups()
-          .filter((section) => section.group !== 'Getting started')
-          .map((section) => {
-            const target = section.items.find((item) => item.index) ?? section.items[0];
+    <div className="pg-overview">
+      <HeroBanner
+        title="TSUI"
+        subtitle="A React component library with themes, forms, overlays, Markdown, and boards. Every public surface has usage, props, and a live example."
+        actions={
+          <>
+            <Button onClick={() => navigate('installation')}>Get started</Button>
+            <Button variant="secondary" onClick={() => navigate('button')}>
+              Browse components
+            </Button>
+            <Button variant="ghost" onClick={() => navigate('theme')}>
+              Open theme
+            </Button>
+          </>
+        }
+      />
+
+      <div className="pg-grid pg-grid-4">
+        <Paper className="pg-stat">
+          <span className="pg-muted">Documented pages</span>
+          <strong>{pageCount}</strong>
+        </Paper>
+        <Paper className="pg-stat">
+          <span className="pg-muted">Palettes</span>
+          <strong>{THEME_PALETTES.length}</strong>
+        </Paper>
+        <Paper className="pg-stat">
+          <span className="pg-muted">Theme modes</span>
+          <strong>3</strong>
+        </Paper>
+        <Paper className="pg-stat">
+          <span className="pg-muted">Menu groups</span>
+          <strong>{groups.length}</strong>
+        </Paper>
+      </div>
+
+      <section className="pg-overview-section">
+        <Typography variant="h4">Start here</Typography>
+        <div className="pg-grid pg-grid-3">
+          <Paper>
+            <Typography variant="overline">1</Typography>
+            <strong>Install</strong>
+            <p className="pg-muted">Add @tiag0ss/tsui, import the compiled CSS, and wrap the app in ThemeProvider.</p>
+            <Button size="sm" variant="secondary" onClick={() => navigate('installation')}>
+              Installation
+            </Button>
+          </Paper>
+          <Paper>
+            <Typography variant="overline">2</Typography>
+            <strong>Pick a surface</strong>
+            <p className="pg-muted">Open a component page for the import path, usage snippet, props, and a live example.</p>
+            <Button size="sm" variant="secondary" onClick={() => navigate('inputs')}>
+              Inputs
+            </Button>
+          </Paper>
+          <Paper>
+            <Typography variant="overline">3</Typography>
+            <strong>Match the product</strong>
+            <p className="pg-muted">Choose a palette, then pass translated labels from the host app when needed.</p>
+            <Button size="sm" variant="secondary" onClick={() => navigate('theme')}>
+              Theme
+            </Button>
+          </Paper>
+        </div>
+      </section>
+
+      <section className="pg-overview-section">
+        <Typography variant="h4">Live sample</Typography>
+        <div className="pg-demo pg-overview-sample">
+          <div className="pg-row">
+            <Button>Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="ghost">Ghost</Button>
+            <Chip label="Docs" selected />
+            <Chip label="Library" />
+            <ObjectStatus state="success">Ready</ObjectStatus>
+            <ObjectStatus state="warning">Review</ObjectStatus>
+          </div>
+          <LinearProgress value={68} />
+          <Banner>Browse the menu by type, or search for a component name such as FilterBar.</Banner>
+        </div>
+      </section>
+
+      <section className="pg-overview-section">
+        <Typography variant="h4">Browse by type</Typography>
+        <div className="pg-grid pg-grid-3">
+          {groups.map((section) => {
+            const indexItem = section.items.find((item) => item.index);
+            const target = indexItem ?? section.items[0];
+            const count = section.items.filter((item) => !item.index).length;
             return (
               <button key={section.group} type="button" className="pg-type-card" onClick={() => navigate(target.id)}>
                 <strong>{section.group}</strong>
-                <span className="pg-muted">
-                  {section.items.filter((item) => !item.index).length === 1
-                    ? '1 page'
-                    : `${section.items.filter((item) => !item.index).length} pages`}
-                </span>
+                <span className="pg-muted">{indexItem?.summary ?? target.summary}</span>
+                <span className="pg-type-count">{count === 1 ? '1 page' : `${count} pages`}</span>
               </button>
             );
           })}
-      </div>
+        </div>
+      </section>
+
+      <section className="pg-overview-section">
+        <Typography variant="h4">Featured surfaces</Typography>
+        <div className="pg-grid pg-grid-3">
+          {OVERVIEW_FEATURES.map((item) => (
+            <button key={item.id} type="button" className="pg-type-card" onClick={() => navigate(item.id)}>
+              <strong>{item.title}</strong>
+              <span className="pg-muted">{item.text}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="pg-overview-section">
+        <Typography variant="h4">Quick start</Typography>
+        <pre className="pg-code">
+          <code>{`npm install @tiag0ss/tsui
+
+import { Button, ThemeProvider } from '@tiag0ss/tsui';
+import '@tiag0ss/tsui/styles.css';
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <Button>Save</Button>
+    </ThemeProvider>
+  );
+}`}</code>
+        </pre>
+      </section>
     </div>
   );
 }

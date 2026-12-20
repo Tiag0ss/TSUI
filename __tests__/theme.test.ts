@@ -10,6 +10,8 @@ describe('Theme helpers', () => {
 
   it('accepts only known palettes', () => {
     expect(isThemePalette('ocean')).toBe(true);
+    expect(isThemePalette('ledger')).toBe(true);
+    expect(isThemePalette('ember')).toBe(true);
     expect(isThemePalette('unknown')).toBe(false);
   });
 });
