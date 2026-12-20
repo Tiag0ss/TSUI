@@ -1,12 +1,54 @@
-import { Breadcrumbs, Button, Card, Typography } from '@tiag0ss/tsui';
+import { useEffect, useMemo, useState } from 'react';
+import { Breadcrumbs, Button, Card, Icon, IconButton, Typography } from '@tiag0ss/tsui';
 import { CATALOG, CATALOG_BY_ID, pagesInGroup, type DocEntry } from './catalog';
 import { DocExample } from './examples';
+import { highlightDocsCode } from './highlightDocsCode';
+
+async function copyText(text: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const field = document.createElement('textarea');
+    field.value = text;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.left = '-9999px';
+    document.body.appendChild(field);
+    field.select();
+    const ok = document.execCommand('copy');
+    field.remove();
+    return ok;
+  }
+}
 
 function CodeBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  const html = useMemo(() => highlightDocsCode(code), [code]);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [code]);
+
+  const copy = async () => {
+    const ok = await copyText(code);
+    if (!ok) return;
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1400);
+  };
+
   return (
-    <pre className="pg-code">
-      <code>{code}</code>
-    </pre>
+    <div className="pg-code-block">
+      <IconButton
+        className="pg-code-copy"
+        label={copied ? 'Copied' : 'Copy code'}
+        icon={<Icon name={copied ? 'check' : 'copy'} />}
+        onClick={() => void copy()}
+      />
+      <pre className="pg-code">
+        <code dangerouslySetInnerHTML={{ __html: html }} />
+      </pre>
+    </div>
   );
 }
 
