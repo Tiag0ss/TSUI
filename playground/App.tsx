@@ -1,0 +1,179 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Button,
+  ColorVisionPicker,
+  Drawer,
+  DropdownMenu,
+  Sidebar,
+  TextBox,
+  ThemeModePicker,
+  ThemePalettePicker,
+  ThemeProvider,
+  ToastProvider,
+  UserAvatar,
+  useTheme,
+  useToast,
+} from '@tiag0ss/tsui';
+import { CATALOG, CATALOG_BY_ID, catalogGroups } from './catalog';
+import { DocPage } from './DocPage';
+import { icons } from './icons';
+import './playground.css';
+
+const GROUP_ICONS: Record<string, typeof icons.overview> = {
+  'Getting started': icons.overview,
+  Theme: icons.feedback,
+  Inputs: icons.forms,
+  'Data display': icons.overview,
+  Feedback: icons.feedback,
+  Navigation: icons.overlays,
+  Layout: icons.overview,
+  Overlays: icons.overlays,
+  Utilities: icons.forms,
+  Content: icons.markdown,
+  Boards: icons.kanban,
+};
+
+function readPageId() {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  return raw && CATALOG_BY_ID[raw] ? raw : 'overview';
+}
+
+function PlaygroundInner() {
+  const theme = useTheme();
+  const { showToast } = useToast();
+  const [page, setPage] = useState(readPageId);
+  const [query, setQuery] = useState('');
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const navigate = (id: string) => {
+    const next = CATALOG_BY_ID[id] ? id : 'overview';
+    window.location.hash = `#/${next}`;
+    setPage(next);
+  };
+
+  useEffect(() => {
+    const onHash = () => setPage(readPageId());
+    if (!window.location.hash) window.location.hash = '#/overview';
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    document.querySelector('.pg-content')?.scrollTo({ top: 0 });
+  }, [page]);
+
+  const current = CATALOG_BY_ID[page] ?? CATALOG_BY_ID.overview;
+  const needle = query.trim().toLowerCase();
+
+  const menu = useMemo(() => {
+    return catalogGroups()
+      .map((section) => {
+        const items = section.items.filter((item) => {
+          if (!needle) return true;
+          return `${item.title} ${item.summary} ${item.group} ${item.id} ${(item.importNames ?? []).join(' ')}`.toLowerCase().includes(needle);
+        });
+        if (items.length === 0) return null;
+        const indexItem = items.find((item) => item.index);
+        const children = items.filter((item) => !item.index);
+        if (section.group === 'Getting started' || section.group === 'Theme' || section.group === 'Content') {
+          return items.map((item) => ({
+            id: item.id,
+            label: item.title,
+            section: section.group,
+            icon: GROUP_ICONS[section.group],
+            active: page === item.id,
+            onClick: () => navigate(item.id),
+          }));
+        }
+        return [
+          {
+            id: `group-${section.group}`,
+            label: section.group,
+            section: section.group === 'Boards' ? 'Boards' : 'Components',
+            icon: GROUP_ICONS[section.group],
+            active: current.group === section.group,
+            onClick: () => navigate(indexItem?.id ?? children[0]?.id ?? 'overview'),
+            children: children.map((item) => ({
+              id: item.id,
+              label: item.title,
+              active: page === item.id,
+              onClick: () => navigate(item.id),
+            })),
+          },
+        ];
+      })
+      .flat()
+      .filter((item): item is NonNullable<typeof item> => Boolean(item));
+  }, [current.group, needle, page]);
+
+  return (
+    <div className="pg-shell tsui-root">
+      <Sidebar
+        brand="TSUI"
+        persistKey="tsui.sidebar.pinned"
+        defaultGroupsOpen={Boolean(needle)}
+        items={menu}
+        header={
+          <div className="pg-brand">
+            <strong>TSUI</strong>
+            <span>Docs</span>
+          </div>
+        }
+        footer={
+          <div className="pg-row">
+            <UserAvatar userId="tiago" name="Tiago" size="sm" />
+            <span className="pg-muted">Playground user</span>
+          </div>
+        }
+      />
+      <div className="pg-main">
+        <header className="pg-topbar">
+          <h1>{current.title}</h1>
+          <span className="pg-muted">{current.group}</span>
+          <div className="pg-grow" />
+          <div className="pg-search">
+            <TextBox
+              type="search"
+              placeholder="Search components"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              aria-label="Search components"
+            />
+          </div>
+          <Button size="sm" variant="ghost" onClick={() => setSettingsOpen(true)}>
+            Appearance
+          </Button>
+          <DropdownMenu
+            label="Actions"
+            items={[
+              { id: 'toast', label: 'Show toast', onClick: () => showToast({ message: 'Docs are ready', tone: 'success' }) },
+              { id: 'overview', label: 'Go to overview', onClick: () => navigate('overview') },
+            ]}
+          />
+          <UserAvatar userId="tiago" name="Tiago Silva" />
+        </header>
+        <main className="pg-content">
+          <DocPage id={page} navigate={navigate} />
+        </main>
+      </div>
+
+      <Drawer open={settingsOpen} title="Appearance" onClose={() => setSettingsOpen(false)}>
+        <div className="pg-stack">
+          <ThemeModePicker mode={theme.mode} onChange={theme.setMode} />
+          <ThemePalettePicker palette={theme.palette} onChange={theme.setPalette} />
+          <ColorVisionPicker mode={theme.colorVision} onChange={theme.setColorVision} />
+        </div>
+      </Drawer>
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <ThemeProvider>
+      <ToastProvider>
+        <PlaygroundInner />
+      </ToastProvider>
+    </ThemeProvider>
+  );
+}

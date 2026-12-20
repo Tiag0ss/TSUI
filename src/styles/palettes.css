@@ -1,0 +1,135 @@
+html.light[data-theme-palette="synapse"] {
+  --tsui-bg: #f4f7fb;
+  --tsui-bg-glow: #dbeafe;
+  --tsui-panel: #ffffff;
+  --tsui-surface: #f8fafc;
+  --tsui-surface-2: #eef2f7;
+  --tsui-border: #e2e8f0;
+  --tsui-border-strong: #cbd5e1;
+  --tsui-text: #0f172a;
+  --tsui-muted: #64748b;
+  --tsui-accent: #0d9488;
+  --tsui-accent-fg: #ffffff;
+  --tsui-accent-soft: #0f766e;
+  --tsui-danger: #dc2626;
+  --tsui-warn: #d97706;
+}
+
+html.dark[data-theme-palette="synapse"] {
+  --tsui-bg: #0a0e13;
+  --tsui-bg-glow: #12202e;
+  --tsui-panel: #111820;
+  --tsui-surface: #0e141c;
+  --tsui-surface-2: #1a2430;
+  --tsui-border: #243041;
+  --tsui-border-strong: #334155;
+  --tsui-text: #e8eef6;
+  --tsui-muted: #8b98a8;
+  --tsui-accent: #14b8a6;
+  --tsui-accent-fg: #042f2e;
+  --tsui-accent-soft: #5eead4;
+  --tsui-danger: #f87171;
+  --tsui-warn: #fbbf24;
+}
+
+html.light[data-theme-palette="catppuccin"] {
+  --tsui-bg: #eff1f5;
+  --tsui-bg-glow: #dce0e8;
+  --tsui-panel: #e6e9ef;
+  --tsui-surface: #ccd0da;
+  --tsui-surface-2: #bcc0cc;
+  --tsui-border: #ccd0da;
+  --tsui-border-strong: #acb0be;
+  --tsui-text: #4c4f69;
+  --tsui-muted: #6c6f85;
+  --tsui-accent: #8839ef;
+  --tsui-accent-fg: #eff1f5;
+  --tsui-accent-soft: #7287fd;
+  --tsui-danger: #d20f39;
+  --tsui-warn: #df8e1d;
+}
+
+html.dark[data-theme-palette="catppuccin"] {
+  --tsui-bg: #1e1e2e;
+  --tsui-bg-glow: #313244;
+  --tsui-panel: #181825;
+  --tsui-surface: #11111b;
+  --tsui-surface-2: #313244;
+  --tsui-border: #45475a;
+  --tsui-border-strong: #585b70;
+  --tsui-text: #cdd6f4;
+  --tsui-muted: #a6adc8;
+  --tsui-accent: #cba6f7;
+  --tsui-accent-fg: #11111b;
+  --tsui-accent-soft: #b4befe;
+  --tsui-danger: #f38ba8;
+  --tsui-warn: #f9e2af;
+}
+
+html.light[data-theme-palette="ocean"] {
+  --tsui-bg: #f0f9ff;
+  --tsui-bg-glow: #e0f2fe;
+  --tsui-panel: #ffffff;
+  --tsui-surface: #f8fafc;
+  --tsui-surface-2: #e0f2fe;
+  --tsui-border: #bae6fd;
+  --tsui-border-strong: #7dd3fc;
+  --tsui-text: #0c4a6e;
+  --tsui-muted: #475569;
+  --tsui-accent: #0369a1;
+  --tsui-accent-fg: #ffffff;
+  --tsui-accent-soft: #0284c7;
+  --tsui-danger: #dc2626;
+  --tsui-warn: #d97706;
+}
+
+html.dark[data-theme-palette="ocean"] {
+  --tsui-bg: #0c1929;
+  --tsui-bg-glow: #1e3a5f;
+  --tsui-panel: #0f172a;
+  --tsui-surface: #0a1628;
+  --tsui-surface-2: #1e293b;
+  --tsui-border: #1e3a5f;
+  --tsui-border-strong: #334155;
+  --tsui-text: #e0f2fe;
+  --tsui-muted: #94a3b8;
+  --tsui-accent: #38bdf8;
+  --tsui-accent-fg: #0c1929;
+  --tsui-accent-soft: #7dd3fc;
+  --tsui-danger: #f87171;
+  --tsui-warn: #fbbf24;
+}
+
+html.light[data-theme-palette="forest"] {
+  --tsui-bg: #f4f9f4;
+  --tsui-bg-glow: #dcfce7;
+  --tsui-panel: #ffffff;
+  --tsui-surface: #f0fdf4;
+  --tsui-surface-2: #dcfce7;
+  --tsui-border: #bbf7d0;
+  --tsui-border-strong: #86efac;
+  --tsui-text: #14532d;
+  --tsui-muted: #4d7c69;
+  --tsui-accent: #059669;
+  --tsui-accent-fg: #ffffff;
+  --tsui-accent-soft: #047857;
+  --tsui-danger: #dc2626;
+  --tsui-warn: #ca8a04;
+}
+
+html.dark[data-theme-palette="forest"] {
+  --tsui-bg: #0a1612;
+  --tsui-bg-glow: #1a2e24;
+  --tsui-panel: #0f1f18;
+  --tsui-surface: #0a1612;
+  --tsui-surface-2: #1a2e24;
+  --tsui-border: #2d4a3e;
+  --tsui-border-strong: #3d5a4e;
+  --tsui-text: #ecfdf5;
+  --tsui-muted: #86efac;
+  --tsui-accent: #34d399;
+  --tsui-accent-fg: #052e16;
+  --tsui-accent-soft: #6ee7b7;
+  --tsui-danger: #f87171;
+  --tsui-warn: #fbbf24;
+}

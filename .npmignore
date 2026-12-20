@@ -1,0 +1,10 @@
+src
+playground
+__tests__
+scripts
+node_modules
+*.tgz
+coverage
+vitest.config.ts
+tsup.config.ts
+tsconfig.json
