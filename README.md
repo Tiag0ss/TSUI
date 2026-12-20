@@ -14,6 +14,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/react-19-61dafb" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-ready-3178c6" />
   <img alt="CSS included" src="https://img.shields.io/badge/CSS-compiled-0369a1" />
+  <img alt="CI" src="https://github.com/Tiag0ss/TSUI/actions/workflows/ci.yml/badge.svg" />
 </p>
 
 <p align="center">
@@ -55,6 +56,8 @@ export function App() {
 
 Import the stylesheet once. TSUI does not need Tailwind. Class names use `tsui-*`. Tokens use `--tsui-*`. Built files include `"use client"` for Next.js client trees.
 
+Set `dir="rtl"` on `html` or a wrapping element when the page is right-to-left. The compiled stylesheet includes the RTL overrides.
+
 ## Gallery
 
 <table>
@@ -85,11 +88,14 @@ Import the stylesheet once. TSUI does not need Tailwind. Class names use `tsui-*
 | | |
 | --- | --- |
 | **Components** | Inputs, data display, feedback, navigation, layout, overlays, utilities |
+| **Forms** | `Field` wires id, hint, and error. `Form` accepts `errors` and `onSubmit` |
+| **Tables** | Sort, search, paging, density, columns, pin, tree rows, persist |
 | **Themes** | `system` / `light` / `dark`, six palettes, color-vision filters |
 | **Content** | Markdown editor and preview with GFM, math, and Mermaid |
 | **Boards** | Kanban, Gantt, Timeline, Scheduler |
 | **Docs** | Usage, props, and live examples grouped by type |
-| **i18n** | English defaults, optional `labels` from the host app |
+| **i18n** | English defaults, optional `labels` and control strings from the host app |
+| **RTL** | `[dir='rtl']` styles ship in `@tiag0ss/tsui/styles.css` |
 
 ## Theme
 
@@ -132,6 +138,26 @@ Default palette is `synapse`. Inject `THEME_EARLY_APPLY_SCRIPT` in `<head>` befo
 import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
 ```
 
+## Forms
+
+Wrap controls in `Field` so the label, hint, and error share an id. Built-in inputs read that context.
+
+```tsx
+import { Field, Form, FormItem, TextBox } from '@tiag0ss/tsui';
+
+<Field label="Name" hint="As it should appear" error={nameError}>
+  <TextBox value={name} onChange={(event) => setName(event.target.value)} />
+</Field>
+
+<Form errors={errors} onSubmit={handleSubmit}>
+  <FormItem label="Email" name="email" required>
+    <TextBox />
+  </FormItem>
+</Form>
+```
+
+`Form` calls `preventDefault` when `onSubmit` is set. `FormItem` reads `errors[name]` from the parent form when `error` is omitted.
+
 ## Components
 
 <table>
@@ -146,15 +172,19 @@ import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
       Input mask, OTP, Knob, Float label, Key filter, Input group<br />
       Checkbox, Radio, Switch, Select, Multi select<br />
       Slider, Range slider, Rating, Toggle button, Chip, Transfer list<br />
-      Date / time / range pickers, Multi date<br />
-      Color picker, File uploader, Multi input, Search, Variant management
+      Date / time / range pickers, Multi date, Dynamic date range<br />
+      Inline fields, Calendar legend<br />
+      Color picker, Color palette, File uploader, Upload collection<br />
+      Multi input, Search, Variant management
     </td>
     <td>
-      Typography, Badge, Avatar, Avatar group, List, Data view, Order list<br />
+      Typography, Badge, Count badge, Segmented tag badge<br />
+      Avatar, Avatar group, Avatar badge, List, Data view, Order list<br />
       Table, Tree view, Organization chart, Accordion<br />
       Image list, Carousel, Media gallery, Compare, Icon<br />
-      Meter group, Inplace, Terminal, Object status, KPI headers<br />
-      Charts (bar, line, radar, heatmap, gauge)<br />
+      Meter group, Inplace, Terminal, Object status, Expandable text<br />
+      Analytical card header, Numeric side indicator, KPI headers<br />
+      Charts (bar, line, area, scatter, pie, radar, heatmap, gauge)<br />
       Dates are ISO <code>YYYY-MM-DD</code>. Times are <code>HH:MM</code>.
     </td>
   </tr>
@@ -165,21 +195,47 @@ import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
   <tr>
     <td>
       Banner, Toast, Tooltip, Spinner, Progress, Skeleton, Empty state<br />
-      Notification list, Message view<br />
-      Sidebar, App bar, Shell bar, Breadcrumbs, Pagination<br />
+      Page loading skeleton, Notification list, Message view<br />
+      Sidebar, App bar, Shell bar, Product switch, User menu<br />
+      Breadcrumbs, Pagination, Bottom navigation, Link<br />
       Stepper, Wizard, Tabs, Menubar, Dropdown, Context menu
     </td>
     <td>
-      Box, Stack, Grid, Paper, Card, Toolbar, Form, Filter bar<br />
-      Scroll area, Animate on scroll<br />
-      Page, Dynamic page, Object page, Flexible columns<br />
-      Modal, Drawer, Popover, Lightbox, Action sheet<br />
-      Focus trap, Overlay manager<br />
+      Box, Stack, Grid, Paper, Card, Card header, Divider, Toolbar<br />
+      Form, Filter bar, Scroll area, Animate on scroll, Splitter<br />
+      Container, Bar, Page, Panel, Dynamic page, Dynamic side content<br />
+      Object page, Flexible columns, Navigation layout, Auth shell<br />
+      Page chrome, Sticky actions, Masonry, Hero banner<br />
+      Modal, Message box, Prompt modal, What's new, Drawer<br />
+      Popover, Lightbox, Mermaid lightbox, Action sheet<br />
+      Focus trap, Overlay manager, Barcode scanner<br />
       Select dialog, View settings, User settings<br />
       Overlays portal to <code>document.body</code>.
     </td>
   </tr>
 </table>
+
+Select is `SearchableSelect`. Use `editable` for typed suggestions and `inline` for an always-visible list. Option values keep their original `string` or `number` type.
+
+## Table
+
+`Table` stays a simple sortable grid until you turn on tools.
+
+```tsx
+import { Table } from '@tiag0ss/tsui';
+
+<Table
+  columns={columns}
+  rows={rows}
+  persistKey="people"
+  densityControl
+  columnPicker
+  searchable
+  pageSize={10}
+/>
+```
+
+`searchable`, `pageSize`, `groupBy`, or `getChildren` switch on the grid tools. `persistKey` stores density, hidden columns, pin, order, widths, and sort in `localStorage`. Columns can pin left or right. Tree rows use `getChildren`. Aggregations sit in the footer.
 
 ## Markdown
 
@@ -240,7 +296,7 @@ import { Scheduler } from '@tiag0ss/tsui';
 
 ## Labels
 
-Default strings are English. Pass translated `labels` when needed.
+Default strings are English. Pass translated `labels` when needed. Overlay and icon controls also accept strings such as `closeLabel`, `showLabel`, and `hideLabel`.
 
 ```tsx
 <KanbanBoard labels={{ search: 'Pesquisar', allColumns: 'Todas as colunas' }} />
@@ -249,14 +305,26 @@ Default strings are English. Pass translated `labels` when needed.
 <SearchableSelect value={role} onChange={setRole} options={roles} labels={{ placeholder: 'Selecionar', search: 'Pesquisar' }} />
 <Table columns={columns} rows={rows} labels={{ columns: 'Colunas', empty: 'Sem linhas', search: 'Pesquisar' }} />
 <DatePicker value={date} onChange={setDate} labels={{ previousMonth: 'Mês anterior', nextMonth: 'Mês seguinte' }} />
+<Pagination page={page} count={count} onChange={setPage} labels={{ previous: 'Anterior', next: 'Seguinte' }} />
+<Modal open={open} onClose={close} closeLabel="Fechar" title="Detalhe">…</Modal>
+<PasswordInput showLabel="Mostrar" hideLabel="Ocultar" />
 ```
+
+| Prop | Surfaces |
+| --- | --- |
+| `labels` | Kanban, Gantt, Markdown editor, Select, Multi select, Table, Date pickers, Pagination |
+| `closeLabel` | Modal, Drawer, Image lightbox |
+| `showLabel` / `hideLabel` | Password, Filter bar |
+| `decreaseLabel` / `increaseLabel` | Number field |
+| `collapseLabel` / `expandLabel` | Tree view |
+| `scopeLabel` | Search |
 
 ## Exports
 
 | Import | Contents |
 | --- | --- |
 | `@tiag0ss/tsui` | Components, theme, charts, Markdown, boards |
-| `@tiag0ss/tsui/styles.css` | Compiled stylesheet, highlight.js, KaTeX |
+| `@tiag0ss/tsui/styles.css` | Compiled stylesheet, RTL overrides, highlight.js, KaTeX |
 | `@tiag0ss/tsui/markdown` | Editor, preview, `renderMarkdown` |
 | `@tiag0ss/tsui/kanban` | `KanbanBoard` and helpers |
 | `@tiag0ss/tsui/gantt` | `GanttChart` and layout helpers |
@@ -304,6 +372,10 @@ Tools: `list_components`, `search_docs`, `get_component_docs`, `get_guidelines`.
 | `pnpm pack:check` | Dry-run npm pack |
 | `pnpm mcp:build` | Build the local MCP server |
 | `pnpm mcp:test` | MCP unit tests |
+| `pnpm mcp:smoke` | MCP stdio smoke test |
+| `pnpm generate:icons` | Refresh Lucide icon names |
+
+GitHub Actions runs typecheck, tests, build, and MCP tests on push and pull request.
 
 Published files: `dist`, `assets`, `README.md`, `LICENSE`.
 
