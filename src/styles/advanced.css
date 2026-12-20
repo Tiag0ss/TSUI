@@ -481,8 +481,9 @@
 .tsui-hero p { color: var(--tsui-muted); margin-top: 0.3rem; }
 .tsui-hero-actions { margin-top: 0.8rem; display: flex; gap: 0.4rem; }
 
-.tsui-message-view h3 { margin: 0 0 0.35rem; font-size: 0.8rem; color: var(--tsui-muted); }
-.tsui-message-view ul { list-style: none; margin: 0 0 0.8rem; padding: 0; display: grid; gap: 0.3rem; }
+.tsui-message-view { display: grid; gap: 0.8rem; }
+.tsui-message-view h3 { margin: 0 0 0.35rem; font-size: 0.8rem; color: var(--tsui-muted); display: flex; justify-content: space-between; }
+.tsui-message-view ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.3rem; }
 .tsui-message-view button {
   width: 100%;
   text-align: left;
@@ -490,13 +491,19 @@
   background: var(--tsui-panel);
   color: var(--tsui-text);
   border-radius: var(--tsui-radius-sm);
-  padding: 0.5rem 0.6rem;
+  padding: 0.55rem 0.65rem;
   cursor: pointer;
-  display: grid;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
 }
+.tsui-message-copy { display: grid; gap: 0.1rem; }
 .tsui-message-view button span { color: var(--tsui-muted); font-size: 0.75rem; }
-.tsui-message-view button.is-error { border-color: color-mix(in srgb, var(--tsui-danger) 40%, var(--tsui-border)); }
-.tsui-message-view button.is-warning { border-color: color-mix(in srgb, var(--tsui-warn) 40%, var(--tsui-border)); }
+.tsui-message-view button.is-error { border-color: color-mix(in srgb, var(--tsui-danger) 40%, var(--tsui-border)); color: var(--tsui-danger); }
+.tsui-message-view button.is-warning { border-color: color-mix(in srgb, var(--tsui-warn) 40%, var(--tsui-border)); color: var(--tsui-warn); }
+.tsui-message-view button.is-error .tsui-message-copy strong,
+.tsui-message-view button.is-warning .tsui-message-copy strong { color: var(--tsui-text); }
+.tsui-message-empty { margin: 0; color: var(--tsui-muted); }
 
 .tsui-toolbar {
   display: flex;
@@ -799,12 +806,14 @@
 }
 .tsui-clock-meridiem button.is-active { color: var(--tsui-accent-fg); background: var(--tsui-accent); border-color: var(--tsui-accent); }
 .tsui-clock-face { width: 13.5rem; height: 13.5rem; }
+.tsui-clock.is-24h .tsui-clock-face { width: 16rem; height: 16rem; }
 .tsui-clock-disc { fill: var(--tsui-surface); stroke: var(--tsui-border); }
 .tsui-clock-hand { stroke: var(--tsui-accent); stroke-width: 2.5; }
 .tsui-clock-hub { fill: var(--tsui-accent); }
 .tsui-clock-tick { fill: transparent; cursor: pointer; }
 .tsui-clock-tick.is-selected { fill: var(--tsui-accent); }
 .tsui-clock-tick-label { fill: var(--tsui-text); font-size: 0.72rem; pointer-events: none; }
+.tsui-clock.is-24h .tsui-clock-tick-label { font-size: 0.64rem; }
 .tsui-clock-tick-label.is-selected { fill: var(--tsui-accent-fg); }
 .tsui-digital-clock { display: grid; gap: 0.45rem; width: 12rem; }
 .tsui-digital-clock-readout {

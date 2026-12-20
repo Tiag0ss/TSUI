@@ -264,26 +264,48 @@
   cursor: pointer;
   box-shadow: var(--tsui-shadow);
 }
+.tsui-fab .tsui-icon { display: block; }
 .tsui-fab-circular { width: 3rem; height: 3rem; border-radius: 999px; font-size: 1.3rem; }
 .tsui-fab-extended { height: 3rem; border-radius: 999px; padding: 0 1rem; font-weight: 650; }
+.tsui-fab-end { position: absolute; right: 1rem; bottom: 1rem; z-index: 2; }
 
 .tsui-speed-dial {
   position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.4rem;
+  gap: 0.55rem;
 }
+.tsui-speed-dial-end { position: absolute; right: 1rem; bottom: 1rem; z-index: 2; }
+.tsui-speed-dial-actions { display: grid; gap: 0.45rem; justify-items: end; }
 .tsui-speed-dial-action {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--tsui-text);
+  padding: 0;
+  cursor: pointer;
+}
+.tsui-speed-dial-label {
   border: 1px solid var(--tsui-border);
   background: var(--tsui-panel);
-  color: var(--tsui-text);
   border-radius: 999px;
-  padding: 0.3rem 0.7rem;
-  cursor: pointer;
+  padding: 0.22rem 0.6rem;
+  font-size: 0.78rem;
+  box-shadow: var(--tsui-shadow);
+}
+.tsui-speed-dial-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  background: var(--tsui-panel);
+  border: 1px solid var(--tsui-border);
+  box-shadow: var(--tsui-shadow);
 }
 
 .tsui-list { list-style: none; margin: 0; padding: 0.25rem; }
@@ -595,7 +617,10 @@ button.tsui-step-head:focus-visible {
 .tsui-tab-panel { padding: 0.8rem 0; }
 
 .tsui-transfer { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.tsui-transfer-pane { display: grid; gap: 0.4rem; padding: 0.35rem; border: 1px dashed transparent; border-radius: var(--tsui-radius-sm); }
+.tsui-transfer-pane.is-over { border-color: var(--tsui-accent); background: color-mix(in srgb, var(--tsui-accent) 8%, transparent); }
 .tsui-transfer-title { font-size: 0.75rem; font-weight: 650; color: var(--tsui-muted); margin-bottom: 0.35rem; }
+.tsui-transfer .tsui-list-item-wrap { cursor: grab; }
 .tsui-transfer .tsui-list {
   border: 1px solid var(--tsui-border);
   border-radius: var(--tsui-radius-sm);
@@ -715,25 +740,45 @@ button.tsui-step-head:focus-visible {
   .tsui-range-times { grid-template-columns: 1fr; }
 }
 
+.tsui-tree-view {
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius);
+  background: var(--tsui-panel);
+  padding: 0.35rem;
+}
 .tsui-tree { list-style: none; margin: 0; padding: 0; }
-.tsui-tree-row { display: flex; align-items: center; gap: 0.2rem; }
+.tsui-tree-row { display: flex; align-items: center; gap: 0.15rem; border-radius: 0.4rem; }
+.tsui-tree-row:hover { background: var(--tsui-surface-2); }
+.tsui-tree-row.is-selected { background: color-mix(in srgb, var(--tsui-accent) 12%, var(--tsui-surface)); }
 .tsui-tree-toggle {
   width: 1.3rem;
+  height: 1.3rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: var(--tsui-muted);
   cursor: pointer;
+  padding: 0;
 }
 .tsui-tree-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1;
   border: 0;
   background: transparent;
   color: var(--tsui-text);
   cursor: pointer;
   font: inherit;
-  padding: 0.25rem 0.35rem;
+  padding: 0.28rem 0.35rem;
   border-radius: 0.3rem;
+  text-align: left;
 }
-.tsui-tree-label.is-selected { background: var(--tsui-surface-2); color: var(--tsui-accent-soft); }
+.tsui-tree-icon { display: inline-flex; color: var(--tsui-muted); }
+.tsui-tree-row.is-selected .tsui-tree-label,
+.tsui-tree-row.is-selected .tsui-tree-icon { color: var(--tsui-accent); }
 
 .tsui-chart { width: 100%; }
 .tsui-chart-bars { display: flex; align-items: flex-end; gap: 0.5rem; height: 100%; }
@@ -815,10 +860,9 @@ button.tsui-step-head:focus-visible {
   cursor: text;
 }
 .tsui-date-field-section.is-empty { color: var(--tsui-muted); }
-.tsui-date-field-section.is-active,
-.tsui-date-field-section:focus {
+.tsui-date-field-section:focus { outline: none; }
+.tsui-date-field:focus-within .tsui-date-field-section.is-active {
   background: color-mix(in srgb, var(--tsui-accent) 18%, transparent);
-  outline: none;
 }
 
 .tsui-table th.is-pinned,

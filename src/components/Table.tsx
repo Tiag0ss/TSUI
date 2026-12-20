@@ -14,6 +14,7 @@ export type TableColumn<T> = {
   width?: string;
   editable?: boolean;
   editValue?: (row: T) => string;
+  exportValue?: (row: T) => string;
   pin?: 'left' | 'right';
 };
 
@@ -66,6 +67,7 @@ export function Table<T extends { id: string }>({
   getRowMeta,
   footer,
   isRowSelectable,
+  onColumnResize,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -83,6 +85,7 @@ export function Table<T extends { id: string }>({
   getRowMeta?: (row: T) => TableRowMeta | undefined;
   footer?: Partial<Record<string, ReactNode>>;
   isRowSelectable?: (row: T) => boolean;
+  onColumnResize?: (columnId: string, width: number) => void;
 }) {
   const [sort, setSort] = useState<{ id: string; dir: 'asc' | 'desc' } | null>(null);
   const [internalSelected, setInternalSelected] = useState<string[]>([]);
@@ -172,6 +175,24 @@ export function Table<T extends { id: string }>({
                   ) : (
                     column.header
                   )}
+                  {onColumnResize ? (
+                    <span
+                      className="tsui-table-resize"
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        const startX = event.clientX;
+                        const startWidth = (event.currentTarget.parentElement as HTMLElement).getBoundingClientRect().width;
+                        const onMove = (move: MouseEvent) => onColumnResize(column.id, Math.max(72, startWidth + move.clientX - startX));
+                        const onUp = () => {
+                          window.removeEventListener('mousemove', onMove);
+                          window.removeEventListener('mouseup', onUp);
+                        };
+                        window.addEventListener('mousemove', onMove);
+                        window.addEventListener('mouseup', onUp);
+                      }}
+                    />
+                  ) : null}
                 </th>
               ))}
             </tr>

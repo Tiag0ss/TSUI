@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   ActionSheet,
+  AnimateOnScroll,
   AnalyticalCardHeader,
   AreaChart,
   Avatar,
@@ -23,6 +24,8 @@ import {
   ColorPicker,
   Container,
   CountBadge,
+  Compare,
+  DataView,
   DateField,
   DateRangePicker,
   DateTimePicker,
@@ -37,6 +40,8 @@ import {
   FilterBar,
   FilterBarField,
   FlexibleColumnLayout,
+  FloatLabel,
+  FocusTrap,
   Form,
   FormGroup,
   FormItem,
@@ -47,13 +52,26 @@ import {
   HeroBanner,
   Icon,
   ICON_NAMES,
+  IftaLabel,
+  Inplace,
+  InputGroup,
+  InputGroupAddon,
+  InputMask,
+  InputOtp,
+  Knob,
   Label,
+  Listbox,
   LineChart,
   Masonry,
   MediaGallery,
   MessageView,
   MessageViewButton,
+  MeterGroup,
+  Modal,
+  MultiDatePicker,
   MultiInput,
+  OrderList,
+  OrganizationChart,
   NavigationLayout,
   NotificationList,
   NumericSideIndicator,
@@ -71,6 +89,7 @@ import {
   ProductSwitch,
   RangeSlider,
   ScatterChart,
+  ScrollArea,
   Search,
   SearchableSelect,
   SegmentedTagBadge,
@@ -80,6 +99,7 @@ import {
   ShellBar,
   SplitButton,
   SplitterLayout,
+  Terminal,
   TextBox,
   TimeField,
   TimePicker,
@@ -95,7 +115,9 @@ import {
   VariantManagement,
   ViewSettingsDialog,
   Wizard,
+  createOverlayManager,
   resolveDynamicDateRange,
+  useKeyFilter,
   type DynamicDateRangeValue,
   type UploadedFile,
 } from '@tiag0ss/tsui';
@@ -194,9 +216,11 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   },
   'range-slider': function RangeSliderExample() {
     const [range, setRange] = useState<[number, number]>([20, 70]);
+    const [price, setPrice] = useState<[number, number]>([15, 45]);
     return (
       <Demo>
-        <RangeSlider label="Score" value={range} onChange={setRange} />
+        <RangeSlider label="Score" value={range} onChange={setRange} min={0} max={100} />
+        <RangeSlider label="Price" value={price} onChange={setPrice} min={10} max={80} step={5} />
       </Demo>
     );
   },
@@ -227,10 +251,11 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   icon: function IconExample() {
     return (
       <Demo>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+        <div className="pg-icon-grid">
           {ICON_NAMES.map((name) => (
-            <span key={name} title={name} style={{ display: 'inline-flex', gap: '0.25rem', alignItems: 'center' }}>
-              <Icon name={name} />
+            <span key={name} className="pg-icon-tile" title={name}>
+              <Icon name={name} size={20} />
+              <span>{name}</span>
             </span>
           ))}
         </div>
@@ -333,14 +358,15 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     </Demo>
   ),
   'message-view': function MessageViewExample() {
+    const [open, setOpen] = useState(true);
     const items = [
       { id: '1', title: 'Name is required', type: 'error' as const, group: 'Form', details: 'Enter a name before saving.' },
-      { id: '2', title: 'Draft is unsaved', type: 'warning' as const, group: 'Form' },
+      { id: '2', title: 'Draft is unsaved', type: 'warning' as const, group: 'Form', subtitle: 'Save before leaving the page.' },
     ];
     return (
       <Demo>
-        <MessageViewButton count={items.length} onClick={() => undefined} />
-        <MessageView items={items} />
+        <MessageViewButton count={items.length} onClick={() => setOpen((value) => !value)} />
+        {open ? <MessageView items={items} /> : <p className="pg-muted">Messages hidden.</p>}
       </Demo>
     );
   },
@@ -654,16 +680,41 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </Demo>
     );
   },
-  'upload-collection': () => (
-    <Demo>
-      <UploadCollection
-        items={[
-          { id: '1', name: 'notes.md', size: 2400, status: 'done' },
-          { id: '2', name: 'diagram.png', size: 88000, status: 'uploading', progress: 45 },
-        ]}
-      />
-    </Demo>
-  ),
+  'upload-collection': function UploadCollectionExample() {
+    const [files, setFiles] = useState<UploadedFile[]>([
+      { id: '1', name: 'notes.md', size: 2400, status: 'done' },
+      { id: '2', name: 'diagram.png', size: 88000, status: 'uploading', progress: 45 },
+    ]);
+    const addFiles = (next: File[]) => {
+      const added = next.map((file) => ({
+        id: `${file.name}-${file.size}-${Date.now()}`,
+        name: file.name,
+        size: file.size,
+        status: 'uploading' as const,
+        progress: 8,
+      }));
+      setFiles((current) => [...current, ...added]);
+      added.forEach((item) => {
+        let progress = 8;
+        const timer = window.setInterval(() => {
+          progress = Math.min(100, progress + 18);
+          setFiles((current) =>
+            current.map((file) =>
+              file.id === item.id ? { ...file, progress, status: progress >= 100 ? ('done' as const) : ('uploading' as const) } : file,
+            ),
+          );
+          if (progress >= 100) window.clearInterval(timer);
+        }, 220);
+      });
+    };
+    return (
+      <Demo>
+        <p className="pg-muted">File uploader picks files. Upload collection is the queue: name, size, progress, and remove.</p>
+        <FileUploader multiple onFiles={addFiles} />
+        <UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />
+      </Demo>
+    );
+  },
   'barcode-scanner': function BarcodeExample() {
     const [open, setOpen] = useState(false);
     const [code, setCode] = useState('');
@@ -740,6 +791,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     const [tokens, setTokens] = useState(['Ada']);
     return (
       <Demo>
+        <p className="pg-muted">Tokenizer is Multi input without suggestions. Type a value and press Enter.</p>
         <Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder="Add a name" />
       </Demo>
     );
@@ -769,7 +821,11 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   ),
   'segmented-tag-badge': () => (
     <Demo>
-      <SegmentedTagBadge name="product/ui" />
+      <div className="pg-row">
+        <SegmentedTagBadge name="product/ui" />
+        <SegmentedTagBadge name="design/system/tokens" color="#0d9488" />
+        <SegmentedTagBadge name="docs" />
+      </div>
     </Demo>
   ),
   'user-avatar': () => (
@@ -989,4 +1045,239 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <GaugeChart value={72} label="Coverage" />
     </Demo>
   ),
+  'input-mask': function InputMaskExample() {
+    const [value, setValue] = useState('');
+    return (
+      <Demo>
+        <InputMask mask="99/99/9999" value={value} onChange={setValue} placeholder="__/__/____" />
+      </Demo>
+    );
+  },
+  'input-otp': function InputOtpExample() {
+    const [code, setCode] = useState('');
+    return (
+      <Demo>
+        <InputOtp value={code} onChange={setCode} />
+      </Demo>
+    );
+  },
+  knob: function KnobExample() {
+    const [value, setValue] = useState(42);
+    return (
+      <Demo>
+        <Knob value={value} onChange={setValue} />
+      </Demo>
+    );
+  },
+  'float-label': function FloatLabelExample() {
+    const [user, setUser] = useState('');
+    return (
+      <Demo>
+        <div style={{ display: 'grid', gap: '1rem', maxWidth: '16rem' }}>
+          <FloatLabel label="Username" htmlFor="float-user">
+            <TextBox id="float-user" placeholder=" " value={user} onChange={(event) => setUser(event.target.value)} />
+          </FloatLabel>
+          <IftaLabel label="Email" htmlFor="ifta-email">
+            <TextBox id="ifta-email" defaultValue="ada@example.com" />
+          </IftaLabel>
+        </div>
+      </Demo>
+    );
+  },
+  'key-filter': function KeyFilterExample() {
+    const digits = useKeyFilter('int');
+    return (
+      <Demo>
+        <TextBox {...digits} placeholder="Digits only" />
+      </Demo>
+    );
+  },
+  'input-group': () => (
+    <Demo>
+      <InputGroup>
+        <InputGroupAddon>https://</InputGroupAddon>
+        <TextBox placeholder="website" />
+        <InputGroupAddon>.com</InputGroupAddon>
+      </InputGroup>
+    </Demo>
+  ),
+  listbox: function ListboxExample() {
+    const [city, setCity] = useState('lis');
+    return (
+      <Demo>
+        <Listbox
+          filter
+          options={[
+            { value: 'lis', label: 'Lisbon' },
+            { value: 'opo', label: 'Porto' },
+            { value: 'far', label: 'Faro' },
+          ]}
+          value={city}
+          onChange={(value) => setCity(String(value))}
+        />
+      </Demo>
+    );
+  },
+  'multi-date-picker': function MultiDateExample() {
+    const [dates, setDates] = useState(['2026-12-20']);
+    return (
+      <Demo>
+        <MultiDatePicker values={dates} onChange={setDates} />
+      </Demo>
+    );
+  },
+  'data-view': () => (
+    <Demo>
+      <DataView
+        items={[
+          { id: '1', name: 'Docs', role: 'Library' },
+          { id: '2', name: 'Boards', role: 'Kanban' },
+          { id: '3', name: 'Gantt', role: 'Plan' },
+          { id: '4', name: 'Theme', role: 'Tokens' },
+        ]}
+        pageSize={3}
+        renderItem={(item, layout) => (
+          <Card>
+            <strong>{item.name}</strong>
+            <p className="pg-muted">{layout === 'grid' ? item.role : `${item.role} surface`}</p>
+          </Card>
+        )}
+      />
+    </Demo>
+  ),
+  'order-list': function OrderListExample() {
+    const [items, setItems] = useState([
+      { id: '1', label: 'Inbox' },
+      { id: '2', label: 'Archive' },
+      { id: '3', label: 'Drafts' },
+    ]);
+    return (
+      <Demo>
+        <OrderList items={items} onChange={setItems} />
+      </Demo>
+    );
+  },
+  'organization-chart': function OrgExample() {
+    const [id, setId] = useState('ceo');
+    return (
+      <Demo>
+        <OrganizationChart
+          selectedId={id}
+          onSelect={setId}
+          nodes={[
+            {
+              id: 'ceo',
+              label: 'Ada Lovelace',
+              title: 'Chief Executive',
+              children: [
+                {
+                  id: 'eng',
+                  label: 'Alan Turing',
+                  title: 'Engineering',
+                  children: [
+                    { id: 'fe', label: 'Grace Hopper', title: 'Frontend' },
+                    { id: 'be', label: 'Ken Thompson', title: 'Backend' },
+                    { id: 'qa', label: 'Margaret Hamilton', title: 'Quality' },
+                  ],
+                },
+                {
+                  id: 'des',
+                  label: 'Susan Kare',
+                  title: 'Design',
+                  children: [{ id: 'ux', label: 'Don Norman', title: 'Research' }],
+                },
+                { id: 'ops', label: 'Radia Perlman', title: 'Operations' },
+              ],
+            },
+          ]}
+        />
+      </Demo>
+    );
+  },
+  'meter-group': () => (
+    <Demo>
+      <MeterGroup
+        items={[
+          { label: 'Apps', value: 24, color: '#0d9488' },
+          { label: 'Media', value: 18, color: '#2563eb' },
+          { label: 'System', value: 12, color: '#d97706' },
+        ]}
+      />
+    </Demo>
+  ),
+  inplace: function InplaceExample() {
+    const [name, setName] = useState('Ada Lovelace');
+    return (
+      <Demo>
+        <Inplace display={name}>
+          <TextBox value={name} onChange={(event) => setName(event.target.value)} />
+        </Inplace>
+      </Demo>
+    );
+  },
+  terminal: () => (
+    <Demo>
+      <Terminal onCommand={(command) => (command === 'help' ? 'Commands: help, ping' : command === 'ping' ? 'pong' : `Unknown: ${command}`)} />
+    </Demo>
+  ),
+  'scroll-area': () => (
+    <Demo>
+      <ScrollArea height={140}>
+        {Array.from({ length: 12 }, (_, index) => (
+          <p key={index}>Scrollable row {index + 1}</p>
+        ))}
+      </ScrollArea>
+    </Demo>
+  ),
+  'animate-on-scroll': () => (
+    <Demo>
+      <ScrollArea height={220}>
+        <p className="pg-muted">Scroll to reveal the cards.</p>
+        <div style={{ height: 180 }} />
+        <AnimateOnScroll>
+          <Card>This card rises into view.</Card>
+        </AnimateOnScroll>
+        <div style={{ height: 80 }} />
+        <AnimateOnScroll animation="fade">
+          <Card>This card fades in and stays visible.</Card>
+        </AnimateOnScroll>
+        <div style={{ height: 48 }} />
+      </ScrollArea>
+    </Demo>
+  ),
+  compare: () => (
+    <Demo>
+      <Compare
+        before="https://picsum.photos/id/1015/800/360"
+        after="https://picsum.photos/id/1015/800/360"
+        beforeAlt="Colour photograph"
+        afterAlt="Black and white photograph"
+        afterStyle={{ filter: 'grayscale(1) contrast(1.08)' }}
+      />
+    </Demo>
+  ),
+  'focus-trap': () => (
+    <Demo>
+      <FocusTrap>
+        <div style={{ display: 'grid', gap: '0.5rem', maxWidth: '16rem' }}>
+          <TextBox placeholder="Name" />
+          <Button>Save</Button>
+        </div>
+      </FocusTrap>
+    </Demo>
+  ),
+  'overlay-manager': function OverlayManagerExample() {
+    return (
+      <Demo>
+        <Button onClick={() => demoOverlay.open({ title: 'Saved' })}>Open overlay</Button>
+        <demoOverlay.Viewport />
+      </Demo>
+    );
+  },
 };
+
+const demoOverlay = createOverlayManager<{ title: string }>(({ title, onClose }) => (
+  <Modal open title={title} onClose={onClose}>
+    Overlay opened from anywhere.
+  </Modal>
+));

@@ -124,6 +124,35 @@
   padding: 1rem;
 }
 
+.pg-fab-stage {
+  position: relative;
+  min-height: 14rem;
+  padding: 1rem 1rem 4.5rem;
+  border: 1px dashed var(--tsui-border);
+  border-radius: var(--tsui-radius-sm);
+  background: var(--tsui-surface);
+}
+.pg-fab-stage p { margin: 0.35rem 0 0; max-width: 28rem; }
+
+.pg-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.2rem, 1fr));
+  gap: 0.45rem;
+}
+.pg-icon-tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.55rem 0.35rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius-sm);
+  background: var(--tsui-surface);
+  color: var(--tsui-muted);
+  font-size: 0.68rem;
+  text-align: center;
+}
+.pg-icon-tile .tsui-icon { color: var(--tsui-text); }
+
 .pg-type-card {
   display: grid;
   gap: 0.35rem;

@@ -14,40 +14,56 @@ export function TimeClock({
   onChange,
   min,
   max,
+  hour12 = true,
 }: {
   value: string;
   onChange: (value: string) => void;
   min?: string;
   max?: string;
+  hour12?: boolean;
 }) {
   const parsed = parseTime(value);
   const [view, setView] = useState<ClockView>('hours');
-  const size = 220;
+  const size = hour12 ? 220 : 260;
   const center = size / 2;
-  const radius = 88;
+  const radius = hour12 ? 88 : 108;
+  const innerRadius = hour12 ? 56 : 70;
 
   const ticks = useMemo(() => {
     if (view === 'hours') {
-      return Array.from({ length: 12 }, (_, index) => {
+      if (hour12) {
+        return Array.from({ length: 12 }, (_, index) => {
+          const hour = index === 0 ? 12 : index;
+          const meridiem = parsed.hours >= 12;
+          const valueHours = meridiem ? (hour === 12 ? 12 : hour + 12) : hour === 12 ? 0 : hour;
+          return { key: String(hour), label: String(hour), valueHours, minutes: parsed.minutes, angle: (hour % 12) * 30, inner: false };
+        });
+      }
+      const outer = Array.from({ length: 12 }, (_, index) => {
         const hour = index === 0 ? 12 : index;
-        const meridiem = parsed.hours >= 12;
-        const valueHours = meridiem ? (hour === 12 ? 12 : hour + 12) : hour === 12 ? 0 : hour;
-        return { key: String(hour), label: String(hour), valueHours, minutes: parsed.minutes, angle: (hour % 12) * 30 };
+        return { key: `outer-${hour}`, label: String(hour).padStart(2, '0'), valueHours: hour, minutes: parsed.minutes, angle: (hour % 12) * 30, inner: false };
       });
+      const inner = Array.from({ length: 12 }, (_, index) => {
+        const hour = index === 0 ? 0 : index + 12;
+        return { key: `inner-${hour}`, label: String(hour).padStart(2, '0'), valueHours: hour, minutes: parsed.minutes, angle: index * 30, inner: true };
+      });
+      return [...outer, ...inner];
     }
     return Array.from({ length: 12 }, (_, index) => {
       const minutes = index * 5;
-      return { key: String(minutes), label: String(minutes).padStart(2, '0'), valueHours: parsed.hours, minutes, angle: minutes * 6 };
+      return { key: String(minutes), label: String(minutes).padStart(2, '0'), valueHours: parsed.hours, minutes, angle: minutes * 6, inner: false };
     });
-  }, [parsed.hours, parsed.minutes, view]);
+  }, [hour12, parsed.hours, parsed.minutes, view]);
 
+  const selectedInner = !hour12 && view === 'hours' && (parsed.hours === 0 || parsed.hours > 12);
   const handAngle = view === 'hours' ? (parsed.hours % 12) * 30 + parsed.minutes * 0.5 : parsed.minutes * 6;
   const handRad = ((handAngle - 90) * Math.PI) / 180;
-  const handX = center + Math.cos(handRad) * (radius - 18);
-  const handY = center + Math.sin(handRad) * (radius - 18);
+  const handLength = (selectedInner ? innerRadius : radius) - 18;
+  const handX = center + Math.cos(handRad) * handLength;
+  const handY = center + Math.sin(handRad) * handLength;
 
   return (
-    <div className="tsui-clock">
+    <div className={cx('tsui-clock', !hour12 && 'is-24h')}>
       <div className="tsui-clock-readout">
         <button type="button" className={cx('tsui-clock-part', view === 'hours' && 'is-active')} onClick={() => setView('hours')}>
           {String(parsed.hours).padStart(2, '0')}
@@ -56,22 +72,24 @@ export function TimeClock({
         <button type="button" className={cx('tsui-clock-part', view === 'minutes' && 'is-active')} onClick={() => setView('minutes')}>
           {String(parsed.minutes).padStart(2, '0')}
         </button>
-        <div className="tsui-clock-meridiem">
-          <button
-            type="button"
-            className={cx(parsed.hours < 12 && 'is-active')}
-            onClick={() => onChange(clampTime(formatTime(parsed.hours % 12, parsed.minutes), min, max))}
-          >
-            AM
-          </button>
-          <button
-            type="button"
-            className={cx(parsed.hours >= 12 && 'is-active')}
-            onClick={() => onChange(clampTime(formatTime((parsed.hours % 12) + 12, parsed.minutes), min, max))}
-          >
-            PM
-          </button>
-        </div>
+        {hour12 ? (
+          <div className="tsui-clock-meridiem">
+            <button
+              type="button"
+              className={cx(parsed.hours < 12 && 'is-active')}
+              onClick={() => onChange(clampTime(formatTime(parsed.hours % 12, parsed.minutes), min, max))}
+            >
+              AM
+            </button>
+            <button
+              type="button"
+              className={cx(parsed.hours >= 12 && 'is-active')}
+              onClick={() => onChange(clampTime(formatTime((parsed.hours % 12) + 12, parsed.minutes), min, max))}
+            >
+              PM
+            </button>
+          </div>
+        ) : null}
       </div>
       <svg className="tsui-clock-face" viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Time clock">
         <circle cx={center} cy={center} r={radius + 14} className="tsui-clock-disc" />
@@ -79,15 +97,21 @@ export function TimeClock({
         <circle cx={center} cy={center} r="4" className="tsui-clock-hub" />
         {ticks.map((tick) => {
           const rad = ((tick.angle - 90) * Math.PI) / 180;
-          const x = center + Math.cos(rad) * radius;
-          const y = center + Math.sin(rad) * radius;
-          const selected = view === 'hours' ? hourLabel(parsed.hours) === Number(tick.label) : parsed.minutes === tick.minutes;
+          const tickRadius = tick.inner ? innerRadius : radius;
+          const x = center + Math.cos(rad) * tickRadius;
+          const y = center + Math.sin(rad) * tickRadius;
+          const selected =
+            view === 'hours'
+              ? hour12
+                ? hourLabel(parsed.hours) === Number(tick.label)
+                : parsed.hours === tick.valueHours
+              : parsed.minutes === tick.minutes;
           return (
             <g key={tick.key}>
               <circle
                 cx={x}
                 cy={y}
-                r="16"
+                r={tick.inner ? 13 : 15}
                 className={cx('tsui-clock-tick', selected && 'is-selected')}
                 onClick={() => {
                   onChange(clampTime(formatTime(tick.valueHours, tick.minutes), min, max));

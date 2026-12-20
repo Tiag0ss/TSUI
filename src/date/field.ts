@@ -47,7 +47,10 @@ export function clampDateParts(parts: DateFieldParts): DateFieldParts {
 }
 
 export function commitDateParts(parts: DateFieldParts, min?: string, max?: string): string {
-  const iso = datePartsToIso(clampDateParts(parts));
+  let iso = datePartsToIso(parts);
+  if (!iso && parts.day && parts.month && parts.year && parts.month >= 1 && parts.month <= 12 && parts.year >= 1) {
+    iso = datePartsToIso(clampDateParts(parts));
+  }
   if (!iso) return '';
   if (!isIsoInRange(iso, min, max)) return '';
   return iso;
@@ -87,22 +90,29 @@ export function incrementDateParts(parts: DateFieldParts, section: keyof DateFie
   return yearParts;
 }
 
-export function applyDateDigit(parts: DateFieldParts, section: keyof DateFieldParts, digit: number, buffer: string): { parts: DateFieldParts; buffer: string; advance: boolean } {
-  const nextBuffer = `${buffer}${digit}`.replace(/^0+(?=\d)/, '').slice(section === 'year' ? -4 : -2);
+export function applyDateDigit(
+  parts: DateFieldParts,
+  section: keyof DateFieldParts,
+  digit: number,
+  buffer: string,
+): { parts: DateFieldParts; buffer: string; advance: boolean } {
+  const width = section === 'year' ? 4 : 2;
+  const nextBuffer = `${buffer}${digit}`.slice(-width);
   const numeric = Number(nextBuffer);
+
   if (section === 'day') {
-    const day = Math.min(31, Math.max(1, numeric || 1));
     const complete = nextBuffer.length >= 2 || digit > 3;
-    return { parts: { ...parts, day: complete ? day : numeric || day }, buffer: complete ? '' : nextBuffer, advance: complete };
+    const day = complete ? Math.min(31, Math.max(1, numeric || 1)) : numeric;
+    return { parts: { ...parts, day }, buffer: complete ? '' : nextBuffer, advance: complete };
   }
   if (section === 'month') {
-    const month = Math.min(12, Math.max(1, numeric || 1));
     const complete = nextBuffer.length >= 2 || digit > 1;
-    return { parts: { ...parts, month: complete ? month : numeric || month }, buffer: complete ? '' : nextBuffer, advance: complete };
+    const month = complete ? Math.min(12, Math.max(1, numeric || 1)) : numeric;
+    return { parts: { ...parts, month }, buffer: complete ? '' : nextBuffer, advance: complete };
   }
-  const year = Math.min(9999, numeric);
+
   const complete = nextBuffer.length >= 4;
-  return { parts: { ...parts, year: nextBuffer ? year : null }, buffer: complete ? '' : nextBuffer, advance: complete };
+  return { parts: { ...parts, year: nextBuffer ? numeric : null }, buffer: complete ? '' : nextBuffer, advance: complete };
 }
 
 export function timeToParts(value: string): TimeFieldParts {
@@ -133,7 +143,12 @@ export function incrementTimeParts(parts: TimeFieldParts, section: keyof TimeFie
   return { ...parts, minutes: next };
 }
 
-export function applyTimeDigit(parts: TimeFieldParts, section: keyof TimeFieldParts, digit: number, buffer: string): { parts: TimeFieldParts; buffer: string; advance: boolean } {
+export function applyTimeDigit(
+  parts: TimeFieldParts,
+  section: keyof TimeFieldParts,
+  digit: number,
+  buffer: string,
+): { parts: TimeFieldParts; buffer: string; advance: boolean } {
   const nextBuffer = `${buffer}${digit}`.slice(-2);
   const numeric = Number(nextBuffer);
   if (section === 'hours') {

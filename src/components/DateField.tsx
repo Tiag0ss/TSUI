@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import {
   applyDateDigit,
   applyTimeDigit,
   commitDateParts,
-  emptyDateParts,
-  emptyTimeParts,
   formatDateSection,
   incrementDateParts,
   incrementTimeParts,
@@ -24,6 +22,10 @@ const TIME_SECTIONS: TimeSection[] = ['hours', 'minutes'];
 
 function isDigit(key: string) {
   return key.length === 1 && key >= '0' && key <= '9';
+}
+
+function focusSection(root: HTMLElement | null, section: string) {
+  root?.querySelector<HTMLElement>(`[data-section="${section}"]`)?.focus();
 }
 
 export function DateField({
@@ -47,26 +49,41 @@ export function DateField({
   const [active, setActive] = useState<DateSection>('day');
   const [buffer, setBuffer] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
+  const emitted = useRef(value);
 
   useEffect(() => {
+    if (value === emitted.current) return;
+    emitted.current = value;
     setParts(isoToDateParts(value));
     setBuffer('');
   }, [value]);
 
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (document.activeElement !== root && !root.contains(document.activeElement)) return;
+    focusSection(root, active);
+  }, [active]);
+
   const commit = (next: DateFieldParts) => {
     setParts(next);
     const iso = commitDateParts(next, min, max);
-    if (iso) onChange(iso);
-    if (next.day == null && next.month == null && next.year == null) onChange('');
+    if (iso) {
+      emitted.current = iso;
+      onChange(iso);
+    }
+    if (next.day == null && next.month == null && next.year == null) {
+      emitted.current = '';
+      onChange('');
+    }
   };
 
   const move = (delta: number) => {
     const index = DATE_SECTIONS.indexOf(active);
     const next = DATE_SECTIONS[index + delta];
-    if (next) {
-      setActive(next);
-      setBuffer('');
-    }
+    if (!next) return;
+    setActive(next);
+    setBuffer('');
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -79,6 +96,18 @@ export function DateField({
     if (event.key === 'ArrowRight' || event.key === '/') {
       event.preventDefault();
       move(1);
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      setActive('day');
+      setBuffer('');
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      setActive('year');
+      setBuffer('');
       return;
     }
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -97,9 +126,15 @@ export function DateField({
       event.preventDefault();
       const next = applyDateDigit(parts, active, Number(event.key), buffer);
       setBuffer(next.buffer);
-      commit(next.parts);
+      if (next.buffer) setParts(next.parts);
+      else commit(next.parts);
       if (next.advance) move(1);
     }
+  };
+
+  const onRootFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    focusSection(rootRef.current, active);
   };
 
   return (
@@ -113,7 +148,7 @@ export function DateField({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       onKeyDown={onKeyDown}
-      onFocus={() => rootRef.current?.querySelector<HTMLElement>('[data-section].is-active')?.focus()}
+      onFocus={onRootFocus}
     >
       {DATE_SECTIONS.map((section, index) => {
         const width = section === 'year' ? 4 : 2;
@@ -128,7 +163,7 @@ export function DateField({
               tabIndex={-1}
               className={cx('tsui-date-field-section', active === section && 'is-active', valueNow == null && 'is-empty')}
               aria-label={section}
-              aria-valuemin={section === 'year' ? 1 : 1}
+              aria-valuemin={1}
               aria-valuemax={section === 'year' ? 9999 : section === 'month' ? 12 : 31}
               aria-valuenow={valueNow ?? undefined}
               aria-valuetext={valueNow == null ? placeholder : formatDateSection(valueNow, width, placeholder)}
@@ -139,6 +174,7 @@ export function DateField({
               onClick={() => {
                 setActive(section);
                 setBuffer('');
+                focusSection(rootRef.current, section);
               }}
             >
               {formatDateSection(valueNow, width, placeholder)}
@@ -167,26 +203,41 @@ export function TimeField({
   const [active, setActive] = useState<TimeSection>('hours');
   const [buffer, setBuffer] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
+  const emitted = useRef(value);
 
   useEffect(() => {
+    if (value === emitted.current) return;
+    emitted.current = value;
     setParts(timeToParts(value));
     setBuffer('');
   }, [value]);
 
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (document.activeElement !== root && !root.contains(document.activeElement)) return;
+    focusSection(root, active);
+  }, [active]);
+
   const commit = (next: TimeFieldParts) => {
     setParts(next);
     const formatted = timePartsToValue(next);
-    if (formatted) onChange(formatted);
-    if (next.hours == null && next.minutes == null) onChange('');
+    if (formatted) {
+      emitted.current = formatted;
+      onChange(formatted);
+    }
+    if (next.hours == null && next.minutes == null) {
+      emitted.current = '';
+      onChange('');
+    }
   };
 
   const move = (delta: number) => {
     const index = TIME_SECTIONS.indexOf(active);
     const next = TIME_SECTIONS[index + delta];
-    if (next) {
-      setActive(next);
-      setBuffer('');
-    }
+    if (!next) return;
+    setActive(next);
+    setBuffer('');
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -199,6 +250,18 @@ export function TimeField({
     if (event.key === 'ArrowRight' || event.key === ':') {
       event.preventDefault();
       move(1);
+      return;
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      setActive('hours');
+      setBuffer('');
+      return;
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      setActive('minutes');
+      setBuffer('');
       return;
     }
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -222,6 +285,11 @@ export function TimeField({
     }
   };
 
+  const onRootFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    focusSection(rootRef.current, active);
+  };
+
   return (
     <div
       ref={rootRef}
@@ -233,7 +301,7 @@ export function TimeField({
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : 0}
       onKeyDown={onKeyDown}
-      onFocus={() => rootRef.current?.querySelector<HTMLElement>('[data-section].is-active')?.focus()}
+      onFocus={onRootFocus}
     >
       {TIME_SECTIONS.map((section, index) => {
         const valueNow = parts[section];
@@ -258,6 +326,7 @@ export function TimeField({
               onClick={() => {
                 setActive(section);
                 setBuffer('');
+                focusSection(rootRef.current, section);
               }}
             >
               {valueNow == null ? placeholder : String(valueNow).padStart(2, '0')}

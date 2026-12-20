@@ -21,6 +21,8 @@ describe('date field helpers', () => {
     expect(commitDateParts({ day: 19, month: 12, year: 2026 }, '2026-12-20')).toBe('');
     expect(commitDateParts({ day: 19, month: 12, year: 2026 }, undefined, '2026-12-18')).toBe('');
     expect(commitDateParts({ day: 19, month: 12, year: 2026 }, '2026-12-01', '2026-12-31')).toBe('2026-12-19');
+    expect(commitDateParts({ day: 25, month: 0, year: 2026 })).toBe('');
+    expect(commitDateParts({ day: 0, month: 12, year: 2026 })).toBe('');
   });
 
   it('types digits into the active date section', () => {
@@ -30,6 +32,14 @@ describe('date field helpers', () => {
     const second = applyDateDigit(first.parts, 'day', 9, first.buffer);
     expect(second.parts.day).toBe(19);
     expect(second.advance).toBe(true);
+    const zero = applyDateDigit({ day: 19, month: 12, year: 2026 }, 'day', 0, '');
+    expect(zero.parts.day).toBe(0);
+    expect(zero.advance).toBe(false);
+    const fifth = applyDateDigit(zero.parts, 'day', 5, zero.buffer);
+    expect(fifth.parts.day).toBe(5);
+    expect(fifth.advance).toBe(true);
+    const tens = applyDateDigit({ day: 19, month: 12, year: 2026 }, 'day', 2, '');
+    expect(applyDateDigit(tens.parts, 'day', 5, tens.buffer).parts.day).toBe(25);
   });
 
   it('increments month and clamps the day', () => {

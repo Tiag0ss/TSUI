@@ -50,8 +50,11 @@ export function RangeSlider({
         />
       </div>
       <div className="tsui-range-values">
-        <span>{start}</span>
-        <span>{end}</span>
+        <span>{min}</span>
+        <span>
+          {start} – {end}
+        </span>
+        <span>{max}</span>
       </div>
     </div>
   );

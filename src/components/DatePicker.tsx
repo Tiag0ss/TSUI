@@ -35,12 +35,14 @@ function dayClassName({
   iso,
   inMonth,
   value,
+  values,
   rangeStart,
   rangeEnd,
 }: {
   iso: string;
   inMonth: boolean;
   value?: string;
+  values?: string[];
   rangeStart?: string;
   rangeEnd?: string;
 }) {
@@ -48,7 +50,7 @@ function dayClassName({
   const start = rangeStart && iso === rangeStart;
   const end = rangeEnd && iso === rangeEnd;
   const inRange = Boolean(rangeStart && rangeEnd && iso >= rangeStart && iso <= rangeEnd);
-  const selected = iso === value || start || end;
+  const selected = iso === value || Boolean(values?.includes(iso)) || start || end;
   return [
     'tsui-calendar-day',
     inMonth ? '' : 'is-outside',
@@ -65,6 +67,7 @@ function dayClassName({
 function MonthDays({
   cursor,
   value,
+  values,
   min,
   max,
   rangeStart,
@@ -74,6 +77,7 @@ function MonthDays({
 }: {
   cursor: Date;
   value?: string;
+  values?: string[];
   min?: string;
   max?: string;
   rangeStart?: string;
@@ -101,6 +105,7 @@ function MonthDays({
                 iso: day.iso,
                 inMonth: day.inMonth,
                 value,
+                values,
                 rangeStart,
                 rangeEnd,
               })}
@@ -118,6 +123,7 @@ function MonthDays({
 
 export function Calendar({
   value,
+  values,
   onChange,
   min,
   max,
@@ -126,6 +132,7 @@ export function Calendar({
   legend,
 }: {
   value?: string;
+  values?: string[];
   onChange: (iso: string) => void;
   min?: string;
   max?: string;
@@ -143,7 +150,7 @@ export function Calendar({
         <strong>{formatMonthLabel(cursor)}</strong>
         <IconButton label="Next month" icon={<Icon name="chevron-right" />} onClick={() => setCursor((current) => addMonths(current, 1))} />
       </div>
-      <MonthDays value={value} min={min} max={max} rangeStart={rangeStart} rangeEnd={rangeEnd} cursor={cursor} onChange={onChange} />
+      <MonthDays value={value} values={values} min={min} max={max} rangeStart={rangeStart} rangeEnd={rangeEnd} cursor={cursor} onChange={onChange} />
       {legend?.length ? <CalendarLegend items={legend} /> : null}
     </div>
   );
@@ -183,6 +190,45 @@ export function DatePicker({
         onChange={(iso) => {
           onChange(iso);
           setOpen(false);
+        }}
+      />
+    </Popover>
+  );
+}
+
+export function MultiDatePicker({
+  values,
+  onChange,
+  min,
+  max,
+  placeholder = 'Select dates',
+}: {
+  values: string[];
+  onChange: (values: string[]) => void;
+  min?: string;
+  max?: string;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover
+      open={open}
+      onClose={() => setOpen(false)}
+      anchor={
+        <TextBox
+          readOnly
+          value={values.join(', ')}
+          placeholder={placeholder}
+          onClick={() => setOpen(true)}
+        />
+      }
+    >
+      <Calendar
+        values={values}
+        min={min}
+        max={max}
+        onChange={(iso) => {
+          onChange(values.includes(iso) ? values.filter((item) => item !== iso) : [...values, iso].sort());
         }}
       />
     </Popover>

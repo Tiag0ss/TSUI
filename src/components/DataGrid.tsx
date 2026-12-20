@@ -8,6 +8,7 @@ import {
   matchingTreeIds,
   type GridAggregate,
 } from '../lib/grid';
+import { downloadText, toCsv } from '../lib/csv';
 import { pageCount, paginate } from '../lib/pagination';
 import { Button } from './Button';
 import { Pagination } from './Pagination';
@@ -39,6 +40,7 @@ export function DataGrid<T extends { id: string }>({
   getChildren,
   aggregations,
   defaultExpandedIds,
+  exportable = true,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -51,6 +53,7 @@ export function DataGrid<T extends { id: string }>({
   getChildren?: (row: T) => T[] | undefined;
   aggregations?: Partial<Record<string, GridAggregate>>;
   defaultExpandedIds?: string[];
+  exportable?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -61,6 +64,8 @@ export function DataGrid<T extends { id: string }>({
     Object.fromEntries(columns.filter((column) => column.pin).map((column) => [column.id, column.pin])),
   );
   const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds ?? []));
+  const [order, setOrder] = useState(() => columns.map((column) => column.id));
+  const [widths, setWidths] = useState<Record<string, number>>({});
 
   const needle = query.trim().toLowerCase();
   const matches = (row: T) => (getSearchText?.(row) ?? JSON.stringify(row)).toLowerCase().includes(needle);
@@ -96,9 +101,16 @@ export function DataGrid<T extends { id: string }>({
     return flat.filter((item) => searchIds.has(item.row.id));
   }, [getChildren, grouped, openIds, searchIds]);
 
-  const visibleColumns = columns
+  const orderedColumns = order
+    .map((id) => columns.find((column) => column.id === id))
+    .filter((column): column is TableColumn<T> => Boolean(column));
+  const visibleColumns = (orderedColumns.length ? orderedColumns : columns)
     .filter((column) => !hidden.includes(column.id))
-    .map((column) => ({ ...column, pin: pins[column.id] || column.pin }));
+    .map((column) => ({
+      ...column,
+      pin: pins[column.id] || column.pin,
+      width: widths[column.id] ? `${widths[column.id]}px` : column.width,
+    }));
   const pages = pageCount(treeRows.length, pageSize);
   const current = Math.min(page, pages);
   const visibleTree = virtualize ? treeRows : paginate(treeRows, current, pageSize);
@@ -146,6 +158,26 @@ export function DataGrid<T extends { id: string }>({
     return next;
   }, [aggregations, filteredRoots, getChildren, needle, searchIds, visibleColumns]);
 
+  const moveColumn = (id: string, delta: number) => {
+    setOrder((current) => {
+      const next = [...current];
+      const index = next.indexOf(id);
+      const target = index + delta;
+      if (index < 0 || target < 0 || target >= next.length) return current;
+      [next[index], next[target]] = [next[target]!, next[index]!];
+      return next;
+    });
+  };
+
+  const exportCsv = () => {
+    const source = collectTreeRows(filteredRoots, getChildren).filter((row) => !needle || !getChildren || searchIds?.has(row.id));
+    const headers = visibleColumns.map((column) => (typeof column.header === 'string' ? column.header : column.id));
+    const rowsCsv = source.map((row) =>
+      visibleColumns.map((column) => column.exportValue?.(row) ?? String(column.sortValue?.(row) ?? '')),
+    );
+    downloadText('datagrid.csv', toCsv(headers, rowsCsv));
+  };
+
   const cyclePin = (id: string) => {
     setPins((currentPins) => {
       const value = currentPins[id] ?? columns.find((column) => column.id === id)?.pin ?? '';
@@ -174,6 +206,11 @@ export function DataGrid<T extends { id: string }>({
           }}
         />
         <span className="tsui-hint">{getChildren ? treeRows.length : filteredRoots.length} rows</span>
+        {exportable ? (
+          <Button size="sm" variant="ghost" onClick={exportCsv}>
+            Export
+          </Button>
+        ) : null}
         {groupBy && !getChildren ? (
           <Button size="sm" variant="ghost" onClick={() => setGroupDir((value) => (value === 'asc' ? 'desc' : 'asc'))}>
             Group {groupDir}
@@ -202,6 +239,12 @@ export function DataGrid<T extends { id: string }>({
                 <button type="button" className="tsui-datagrid-pin" onClick={() => cyclePin(column.id)}>
                   {pin === 'left' ? 'Pinned left' : pin === 'right' ? 'Pinned right' : 'Pin'}
                 </button>
+                <button type="button" className="tsui-datagrid-pin" onClick={() => moveColumn(column.id, -1)}>
+                  Left
+                </button>
+                <button type="button" className="tsui-datagrid-pin" onClick={() => moveColumn(column.id, 1)}>
+                  Right
+                </button>
               </div>
             );
           })}
@@ -216,6 +259,7 @@ export function DataGrid<T extends { id: string }>({
         isRowSelectable={(row) => !row.id.startsWith('__group_')}
         virtualize={virtualize}
         footer={footer}
+        onColumnResize={(columnId, width) => setWidths((current) => ({ ...current, [columnId]: width }))}
         getRowMeta={
           getChildren
             ? (row) => {

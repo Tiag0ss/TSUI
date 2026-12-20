@@ -143,16 +143,18 @@ import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
     <td>
       Button, Icon button, Button group, FAB, Speed dial, Split button<br />
       Text box, Text area, Password, Number field, Field, Label<br />
+      Input mask, OTP, Knob, Float label, Key filter, Input group, Listbox<br />
       Checkbox, Radio, Switch, Select, Multi select, Autocomplete<br />
       Slider, Range slider, Rating, Toggle button, Chip, Transfer list<br />
-      Calendar, Date / time / range pickers, Date field, Time field, clocks<br />
+      Calendar, Date / time / range pickers, Multi date, Date field, Time field, clocks<br />
       Color picker, File uploader, Multi input, Search, Variant management
     </td>
     <td>
-      Typography, Badge, Avatar, Avatar group, List<br />
-      Table, Data grid, Tree view, Accordion<br />
-      Image list, Carousel, Media gallery, Icon<br />
-      Object status, KPI headers, charts (bar, line, radar, heatmap, gauge)<br />
+      Typography, Badge, Avatar, Avatar group, List, Data view, Order list<br />
+      Table, Data grid, Tree view, Organization chart, Accordion<br />
+      Image list, Carousel, Media gallery, Compare, Icon<br />
+      Meter group, Inplace, Terminal, Object status, KPI headers<br />
+      Charts (bar, line, radar, heatmap, gauge)<br />
       Dates are ISO <code>YYYY-MM-DD</code>. Times are <code>HH:MM</code>.
     </td>
   </tr>
@@ -169,8 +171,10 @@ import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
     </td>
     <td>
       Box, Stack, Grid, Paper, Card, Toolbar, Form, Filter bar<br />
+      Scroll area, Animate on scroll<br />
       Page, Dynamic page, Object page, Flexible columns<br />
       Modal, Drawer, Popover, Lightbox, Action sheet<br />
+      Focus trap, Overlay manager<br />
       Select dialog, View settings, User settings<br />
       Overlays portal to <code>document.body</code>.
     </td>

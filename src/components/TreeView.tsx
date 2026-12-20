@@ -1,8 +1,10 @@
 import { useState, type ReactNode } from 'react';
+import { Icon } from './Icon';
 
 export type TreeNode = {
   id: string;
   label: ReactNode;
+  icon?: ReactNode;
   children?: TreeNode[];
 };
 
@@ -28,20 +30,17 @@ function TreeItems({
         const open = expanded.has(node.id);
         return (
           <li key={node.id} role="treeitem" aria-expanded={hasChildren ? open : undefined} aria-selected={selectedId === node.id}>
-            <div className="tsui-tree-row" style={{ paddingLeft: `${depth * 0.9}rem` }}>
+            <div className={`tsui-tree-row${selectedId === node.id ? ' is-selected' : ''}`} style={{ paddingLeft: `${0.35 + depth * 0.95}rem` }}>
               {hasChildren ? (
                 <button type="button" className="tsui-tree-toggle" onClick={() => onToggle(node.id)} aria-label={open ? 'Collapse' : 'Expand'}>
-                  {open ? '▾' : '▸'}
+                  <Icon name={open ? 'chevron-down' : 'chevron-right'} size={14} />
                 </button>
               ) : (
                 <span className="tsui-tree-toggle" />
               )}
-              <button
-                type="button"
-                className={`tsui-tree-label ${selectedId === node.id ? 'is-selected' : ''}`}
-                onClick={() => onSelect?.(node.id)}
-              >
-                {node.label}
+              <button type="button" className="tsui-tree-label" onClick={() => onSelect?.(node.id)}>
+                <span className="tsui-tree-icon">{node.icon ?? <Icon name={hasChildren ? 'folder' : 'file'} size={15} />}</span>
+                <span>{node.label}</span>
               </button>
             </div>
             {hasChildren && open ? (
@@ -74,20 +73,22 @@ export function TreeView({
 }) {
   const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds ?? nodes.map((node) => node.id)));
   return (
-    <TreeItems
-      nodes={nodes}
-      expanded={expanded}
-      selectedId={selectedId}
-      onSelect={onSelect}
-      depth={0}
-      onToggle={(id) =>
-        setExpanded((current) => {
-          const next = new Set(current);
-          if (next.has(id)) next.delete(id);
-          else next.add(id);
-          return next;
-        })
-      }
-    />
+    <div className="tsui-tree-view">
+      <TreeItems
+        nodes={nodes}
+        expanded={expanded}
+        selectedId={selectedId}
+        onSelect={onSelect}
+        depth={0}
+        onToggle={(id) =>
+          setExpanded((current) => {
+            const next = new Set(current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+          })
+        }
+      />
+    </div>
   );
 }

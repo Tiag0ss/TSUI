@@ -12,6 +12,7 @@ const parts = [
   'src/styles/base.css',
   'src/styles/components.css',
   'src/styles/extras.css',
+  'src/styles/prime.css',
   'src/styles/advanced.css',
   'src/styles/markdown.css',
 ];

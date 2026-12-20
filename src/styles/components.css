@@ -66,12 +66,15 @@
   justify-content: center;
   width: 2rem;
   height: 2rem;
+  padding: 0;
   border-radius: var(--tsui-radius-sm);
   border: 1px solid var(--tsui-border);
   background: var(--tsui-surface);
   color: var(--tsui-text);
   cursor: pointer;
+  line-height: 0;
 }
+.tsui-icon-btn .tsui-icon { display: block; }
 .tsui-icon-btn:hover:not(:disabled) { background: var(--tsui-surface-2); }
 .tsui-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -290,6 +293,22 @@
   border: 1px solid var(--tsui-border);
   background: var(--tsui-surface-2);
   color: var(--tsui-text);
+}
+.tsui-seg-tag {
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--tsui-border);
+  border-radius: 999px;
+  background: var(--tsui-surface-2);
+  color: var(--tsui-text);
+  font-size: 0.7rem;
+  font-weight: 650;
+}
+.tsui-seg-tag-part { padding: 0.18rem 0.5rem; }
+.tsui-seg-tag-part + .tsui-seg-tag-part {
+  border-left: 1px solid var(--tsui-border);
+  background: color-mix(in srgb, var(--tsui-accent) 10%, var(--tsui-surface-2));
 }
 
 .tsui-overlay {

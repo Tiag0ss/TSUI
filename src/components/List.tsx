@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from 'react';
+import type { ButtonHTMLAttributes, DragEventHandler, HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../lib/cx';
 
 export function List({ className, children, ...rest }: HTMLAttributes<HTMLUListElement> & { children?: ReactNode }) {
@@ -38,10 +38,19 @@ export function ListItemButton({
   className,
   children,
   selected = false,
+  draggable,
+  onDragStart,
+  onDragEnd,
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { selected?: boolean; children?: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  selected?: boolean;
+  children?: ReactNode;
+  draggable?: boolean;
+  onDragStart?: DragEventHandler<HTMLLIElement>;
+  onDragEnd?: DragEventHandler<HTMLLIElement>;
+}) {
   return (
-    <li className="tsui-list-item-wrap">
+    <li className="tsui-list-item-wrap" draggable={draggable} onDragStart={onDragStart} onDragEnd={onDragEnd}>
       <button type="button" className={cx('tsui-list-button', selected && 'is-selected', className)} {...rest}>
         {children}
       </button>

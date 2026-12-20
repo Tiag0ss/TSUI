@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { FocusTrap } from './FocusTrap';
 import { IconButton } from './IconButton';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -32,7 +33,7 @@ export function Modal({
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    panelRef.current?.focus();
+    panelRef.current?.querySelector<HTMLElement>('[data-autofocus], button, input, textarea, select')?.focus();
     return () => {
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
@@ -52,16 +53,18 @@ export function Modal({
         tabIndex={-1}
         onClick={(event) => event.stopPropagation()}
       >
-        {title ? (
-          <div className="tsui-modal-header">
-            <h2 id={titleId} className="tsui-modal-title">
-              {title}
-            </h2>
-            <IconButton label={closeLabel} icon="×" onClick={onClose} />
-          </div>
-        ) : null}
-        <div className="tsui-modal-body">{children}</div>
-        {footer ? <div className="tsui-modal-footer">{footer}</div> : null}
+        <FocusTrap onEscape={onClose}>
+          {title ? (
+            <div className="tsui-modal-header">
+              <h2 id={titleId} className="tsui-modal-title">
+                {title}
+              </h2>
+              <IconButton label={closeLabel} icon="×" onClick={onClose} />
+            </div>
+          ) : null}
+          <div className="tsui-modal-body">{children}</div>
+          {footer ? <div className="tsui-modal-footer">{footer}</div> : null}
+        </FocusTrap>
       </div>
     </div>,
     document.body

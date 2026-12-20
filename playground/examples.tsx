@@ -43,6 +43,7 @@ import {
   GridItem,
   HeatmapChart,
   HeroBanner,
+  Icon,
   IconButton,
   ImageLightbox,
   ImageList,
@@ -440,8 +441,9 @@ function IconButtonExample() {
   return (
     <Demo>
       <div className="pg-row">
-        <IconButton label="Search" icon="⌕" />
-        <IconButton label="Close" icon="×" />
+        <IconButton label="Search" icon={<Icon name="search" />} />
+        <IconButton label="Close" icon={<Icon name="close" />} />
+        <IconButton label="Settings" icon={<Icon name="settings" />} />
       </div>
     </Demo>
   );
@@ -463,7 +465,14 @@ function FabExample() {
   const { showToast } = useToast();
   return (
     <Demo>
-      <Fab label="Create" icon="+" onClick={() => showToast({ message: 'Create action' })} />
+      <div className="pg-fab-stage">
+        <div>
+          <strong>Inbox</strong>
+          <p className="pg-muted">The floating action button stays over the content for the primary create action.</p>
+        </div>
+        <Fab anchor="end" label="Create" onClick={() => showToast({ message: 'Create action' })} />
+      </div>
+      <Fab variant="extended" label="New message" onClick={() => showToast({ message: 'New message' })} />
     </Demo>
   );
 }
@@ -472,12 +481,20 @@ function SpeedDialExample() {
   const { showToast } = useToast();
   return (
     <Demo>
-      <SpeedDial
-        actions={[
-          { id: 'note', label: 'Note', onClick: () => showToast({ message: 'Note' }) },
-          { id: 'task', label: 'Task', onClick: () => showToast({ message: 'Task' }) },
-        ]}
-      />
+      <div className="pg-fab-stage">
+        <div>
+          <strong>Workspace</strong>
+          <p className="pg-muted">Open the dial to reveal related actions above the floating button.</p>
+        </div>
+        <SpeedDial
+          anchor="end"
+          actions={[
+            { id: 'note', label: 'Note', icon: <Icon name="edit" size={16} />, onClick: () => showToast({ message: 'Note' }) },
+            { id: 'task', label: 'Task', icon: <Icon name="check" size={16} />, onClick: () => showToast({ message: 'Task' }) },
+            { id: 'file', label: 'File', icon: <Icon name="file" size={16} />, onClick: () => showToast({ message: 'File' }) },
+          ]}
+        />
+      </div>
     </Demo>
   );
 }
@@ -692,6 +709,7 @@ function TransferListExample() {
   });
   return (
     <Demo>
+      <p className="pg-muted">Click an item or drag it to the other list.</p>
       <TransferList left={transfer.left} right={transfer.right} onChange={setTransfer} />
     </Demo>
   );
@@ -726,10 +744,19 @@ function DatePickerExample() {
 
 function TimeClockExample() {
   const [time, setTime] = useState('09:30');
+  const [hour12, setHour12] = useState(false);
   return (
     <Demo>
       <div className="pg-row">
-        <TimeClock value={time} onChange={setTime} />
+        <Button size="sm" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>
+          24H
+        </Button>
+        <Button size="sm" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>
+          12H
+        </Button>
+      </div>
+      <div className="pg-row">
+        <TimeClock value={time} onChange={setTime} hour12={hour12} />
         <DigitalClock value={time} onChange={setTime} />
       </div>
     </Demo>
@@ -795,6 +822,7 @@ function BadgeExample() {
         <Badge>Default</Badge>
         <Badge color="#0d9488">Accent</Badge>
         <SegmentedTagBadge name="product/ui" />
+        <SegmentedTagBadge name="design/system/tokens" color="#0d9488" />
         <CountBadge count={4}>
           <Button variant="secondary">Inbox</Button>
         </CountBadge>
@@ -873,9 +901,9 @@ function DataGridExample() {
       <Stack gap={4}>
         <DataGrid
           columns={[
-            { ...COLUMNS[0]!, pin: 'left', width: '12rem' },
-            COLUMNS[1]!,
-            COLUMNS[2]!,
+            { ...COLUMNS[0]!, pin: 'left', width: '12rem', sortValue: (row) => row.name },
+            { ...COLUMNS[1]!, sortValue: (row) => row.role },
+            { ...COLUMNS[2]!, sortValue: (row) => row.score },
           ]}
           rows={rows}
           getSearchText={(row) => `${row.name} ${row.role}`}
@@ -902,10 +930,13 @@ function DataGridExample() {
 }
 
 function TreeViewExample() {
+  const [selectedId, setSelectedId] = useState('readme');
   return (
     <Demo>
       <TreeView
-        defaultExpandedIds={['docs']}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        defaultExpandedIds={['docs', 'api']}
         nodes={[
           {
             id: 'docs',

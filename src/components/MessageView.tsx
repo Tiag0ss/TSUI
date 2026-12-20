@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from './Button';
+import { Icon } from './Icon';
 import { Modal } from './Modal';
 
 export type MessageViewItem = {
@@ -10,6 +11,13 @@ export type MessageViewItem = {
   group?: string;
   details?: string;
 };
+
+const TYPE_ICON = {
+  error: 'error',
+  warning: 'warning',
+  success: 'success',
+  info: 'info',
+} as const;
 
 export function MessageView({
   items,
@@ -31,16 +39,25 @@ export function MessageView({
     <div className="tsui-message-view">
       {Object.entries(groups).map(([group, groupItems]) => (
         <section key={group}>
-          <h3>{group}</h3>
+          <h3>
+            {group}
+            <span>{groupItems.length}</span>
+          </h3>
           <ul>
-            {groupItems.map((item) => (
-              <li key={item.id}>
-                <button type="button" className={`is-${item.type ?? 'info'}`} onClick={() => setActive(item)}>
-                  <strong>{item.title}</strong>
-                  {item.subtitle ? <span>{item.subtitle}</span> : null}
-                </button>
-              </li>
-            ))}
+            {groupItems.map((item) => {
+              const type = item.type ?? 'info';
+              return (
+                <li key={item.id}>
+                  <button type="button" className={`is-${type}`} onClick={() => setActive(item)}>
+                    <Icon name={TYPE_ICON[type]} size={16} />
+                    <span className="tsui-message-copy">
+                      <strong>{item.title}</strong>
+                      {item.subtitle ? <span>{item.subtitle}</span> : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}
