@@ -26,6 +26,7 @@ import {
   ConfirmModal,
   CountBadge,
   DataGrid,
+  DateField,
   DatePicker,
   DateRangePicker,
   DateTimePicker,
@@ -37,8 +38,10 @@ import {
   EmptyState,
   Fab,
   Field,
+  GaugeChart,
   Grid,
   GridItem,
+  HeatmapChart,
   HeroBanner,
   IconButton,
   ImageLightbox,
@@ -69,6 +72,7 @@ import {
   PieChart,
   Popover,
   PromptModal,
+  RadarChart,
   RadioGroup,
   Rating,
   ScatterChart,
@@ -92,6 +96,7 @@ import {
   TextArea,
   TextBox,
   TimeClock,
+  TimeField,
   TimeRangePicker,
   ThemeModePicker,
   ThemePalettePicker,
@@ -202,7 +207,7 @@ const OVERVIEW_FEATURES = [
   { id: 'markdown', title: 'Markdown', text: 'Edit and render GFM, callouts, math, and Mermaid diagrams.' },
   { id: 'kanban', title: 'Kanban', text: 'Move cards across columns with filters and a column picker.' },
   { id: 'gantt', title: 'Gantt', text: 'Plan grouped work on a day, week, or month scale.' },
-  { id: 'charts', title: 'Charts', text: 'Bar, line, area, scatter, and pie charts with optional zoom.' },
+  { id: 'charts', title: 'Charts', text: 'Bar, line, area, scatter, pie, radar, heatmap, and gauge charts.' },
   { id: 'mcp', title: 'MCP', text: 'Local stdio server that exposes TSUI docs to an AI client.' },
 ];
 
@@ -701,6 +706,8 @@ function DatePickerExample() {
       <Stack gap={3}>
         <Calendar value={date} onChange={setDate} />
         <DatePicker value={date} onChange={setDate} />
+        <DateField value={date} onChange={setDate} />
+        <TimeField value={time} onChange={setTime} />
         <DateTimePicker
           date={date}
           time={time}
@@ -836,17 +843,60 @@ function TableExample() {
   );
 }
 
+type TeamRow = { id: string; name: string; role: string; score: number; children?: TeamRow[] };
+
+const TEAMS: TeamRow[] = [
+  {
+    id: 'eng',
+    name: 'Engineering',
+    role: 'Team',
+    score: 92,
+    children: [
+      { id: 'ada', name: 'Ada Lovelace', role: 'Editor', score: 96 },
+      { id: 'alan', name: 'Alan Turing', role: 'Viewer', score: 88 },
+    ],
+  },
+  {
+    id: 'ops',
+    name: 'Operations',
+    role: 'Team',
+    score: 90,
+    children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],
+  },
+];
+
 function DataGridExample() {
   const [rows, setRows] = useState(PEOPLE);
+  const [teams, setTeams] = useState(TEAMS);
   return (
     <Demo>
-      <DataGrid
-        columns={COLUMNS}
-        rows={rows}
-        getSearchText={(row) => `${row.name} ${row.role}`}
-        groupBy={(row) => row.role}
-        onRowsChange={setRows}
-      />
+      <Stack gap={4}>
+        <DataGrid
+          columns={[
+            { ...COLUMNS[0]!, pin: 'left', width: '12rem' },
+            COLUMNS[1]!,
+            COLUMNS[2]!,
+          ]}
+          rows={rows}
+          getSearchText={(row) => `${row.name} ${row.role}`}
+          groupBy={(row) => row.role}
+          aggregations={{ score: 'avg' }}
+          onRowsChange={setRows}
+        />
+        <DataGrid
+          columns={[
+            { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true, editValue: (row) => row.name },
+            { id: 'role', header: 'Role', accessor: (row) => row.role },
+            { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },
+          ]}
+          rows={teams}
+          getChildren={(row) => row.children}
+          defaultExpandedIds={['eng']}
+          getSearchText={(row) => `${row.name} ${row.role}`}
+          aggregations={{ score: 'sum' }}
+          onRowsChange={setTeams}
+        />
+      </Stack>
     </Demo>
   );
 }
@@ -1681,6 +1731,24 @@ function ChartsExample() {
       <AreaChart data={chart} />
       <ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />
       <PieChart data={chart.slice(0, 3)} />
+      <RadarChart
+        categories={['Speed', 'Quality', 'Docs', 'Support', 'Themes']}
+        series={[
+          { label: 'TSUI', values: [8, 9, 7, 6, 9] },
+          { label: 'Target', values: [7, 8, 8, 7, 8] },
+        ]}
+      />
+      <HeatmapChart
+        data={[
+          { x: 'Mon', y: 'Open', value: 4 },
+          { x: 'Tue', y: 'Open', value: 7 },
+          { x: 'Wed', y: 'Open', value: 3 },
+          { x: 'Mon', y: 'Closed', value: 2 },
+          { x: 'Tue', y: 'Closed', value: 5 },
+          { x: 'Wed', y: 'Closed', value: 6 },
+        ]}
+      />
+      <GaugeChart value={72} label="Coverage" />
       </Stack>
     </Demo>
   );

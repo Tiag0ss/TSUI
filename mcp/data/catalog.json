@@ -743,9 +743,11 @@
         "DateTimePicker",
         "DateRangePicker",
         "TimeClock",
-        "DigitalClock"
+        "DigitalClock",
+        "DateField",
+        "TimeField"
       ],
-      "usage": "<Calendar value={date} onChange={setDate} />\n<DatePicker value={date} onChange={setDate} />\n<DateTimePicker date={date} time={time} onChange={setDateTime} />\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />\n<TimeClock value={time} onChange={setTime} />\n<DigitalClock value={time} onChange={setTime} />",
+      "usage": "<Calendar value={date} onChange={setDate} />\n<DatePicker value={date} onChange={setDate} />\n<DateField value={date} onChange={setDate} />\n<TimeField value={time} onChange={setTime} />\n<DateTimePicker date={date} time={time} onChange={setDateTime} />\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />\n<TimeClock value={time} onChange={setTime} />\n<DigitalClock value={time} onChange={setTime} />",
       "props": [
         {
           "name": "value",
@@ -959,6 +961,11 @@
           "name": "virtualize",
           "type": "boolean",
           "description": "Renders only the visible window of rows."
+        },
+        {
+          "name": "pin",
+          "type": "'left' | 'right'",
+          "description": "On a column, keeps it visible while scrolling horizontally."
         }
       ]
     },
@@ -966,17 +973,17 @@
       "id": "data-grid",
       "title": "Data grid",
       "group": "Data display",
-      "summary": "Table with search, selection, pagination, grouping, column toggle, editing, and optional virtualization.",
+      "summary": "Table with search, selection, pagination, grouping, column toggle, pinning, tree rows, aggregation, editing, and optional virtualization.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "DataGrid"
       ],
-      "usage": "<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true },\n  ]}\n  rows={people}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  onRowsChange={setPeople}\n/>",
+      "usage": "<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true, pin: 'left', width: '12rem' },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true },\n  ]}\n  rows={people}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setPeople}\n/>",
       "props": [
         {
           "name": "columns",
           "type": "TableColumn<T>[]",
-          "description": "Table columns. Mark editable columns for double-click editing."
+          "description": "Table columns. Mark editable columns for double-click editing. pin sticks a column left or right."
         },
         {
           "name": "rows",
@@ -998,6 +1005,21 @@
           "name": "groupBy",
           "type": "(row: T) => string",
           "description": "Groups rows under a shared label."
+        },
+        {
+          "name": "getChildren",
+          "type": "(row: T) => T[] | undefined",
+          "description": "Turns the grid into tree data. Grouping is ignored while this is set."
+        },
+        {
+          "name": "aggregations",
+          "type": "Partial<Record<string, 'sum' | 'avg' | 'min' | 'max' | 'count'>>",
+          "description": "Footer totals for numeric columns."
+        },
+        {
+          "name": "defaultExpandedIds",
+          "type": "string[]",
+          "description": "Tree rows expanded on first render."
         },
         {
           "name": "onRowsChange",
@@ -2178,16 +2200,19 @@
       "id": "charts",
       "title": "Charts",
       "group": "Data display",
-      "summary": "Bar, line, area, scatter, and pie charts with axes, legend, and wheel zoom.",
+      "summary": "Bar, line, area, scatter, pie, radar, heatmap, and gauge charts with axes, legend, and wheel zoom.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "BarChart",
         "LineChart",
         "AreaChart",
         "ScatterChart",
-        "PieChart"
+        "PieChart",
+        "RadarChart",
+        "HeatmapChart",
+        "GaugeChart"
       ],
-      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n\n<BarChart data={chart} />\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>\n<AreaChart data={chart} />\n<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />\n<PieChart data={chart.slice(0, 3)} />",
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n\n<BarChart data={chart} />\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>\n<AreaChart data={chart} />\n<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />\n<PieChart data={chart.slice(0, 3)} />\n<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support']}\n  series={[{ label: 'TSUI', values: [8, 9, 7, 6] }]}\n/>\n<HeatmapChart data={[{ x: 'Mon', y: 'Open', value: 4 }, { x: 'Tue', y: 'Open', value: 7 }]} />\n<GaugeChart value={72} label=\"Coverage\" />",
       "props": [
         {
           "name": "data",
@@ -2925,6 +2950,66 @@
       "usage": "<Calendar value={date} onChange={setDate} />"
     },
     {
+      "id": "date-field",
+      "title": "Date field",
+      "group": "Inputs",
+      "summary": "Keyboard date field with day, month, and year sections. There is no calendar popover.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DateField"
+      ],
+      "usage": "<DateField value={date} onChange={setDate} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "ISO date, or empty while the sections are incomplete."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called when the date is complete or cleared."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "description": "Earliest accepted ISO date."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "description": "Latest accepted ISO date."
+        }
+      ],
+      "notes": [
+        "Arrow keys move between sections and change the active value.",
+        "Type digits to fill a section."
+      ]
+    },
+    {
+      "id": "time-field",
+      "title": "Time field",
+      "group": "Inputs",
+      "summary": "Keyboard time field with hour and minute sections. There is no clock popover.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TimeField"
+      ],
+      "usage": "<TimeField value={time} onChange={setTime} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "HH:MM, or empty while the sections are incomplete."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called when the time is complete or cleared."
+        }
+      ]
+    },
+    {
       "id": "time-picker",
       "title": "Time picker",
       "group": "Inputs",
@@ -3290,6 +3375,39 @@
         "PieChart"
       ],
       "usage": "<PieChart data={chart.slice(0, 3)} />"
+    },
+    {
+      "id": "radar-chart",
+      "title": "Radar chart",
+      "group": "Data display",
+      "summary": "Radar chart for comparing several metrics.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "RadarChart"
+      ],
+      "usage": "<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support']}\n  series={[{ label: 'TSUI', values: [8, 9, 7, 6] }]}\n/>"
+    },
+    {
+      "id": "heatmap-chart",
+      "title": "Heatmap",
+      "group": "Data display",
+      "summary": "Heatmap of values across two categorical axes.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "HeatmapChart"
+      ],
+      "usage": "<HeatmapChart data={[{ x: 'Mon', y: 'Open', value: 4 }, { x: 'Tue', y: 'Open', value: 7 }]} />"
+    },
+    {
+      "id": "gauge-chart",
+      "title": "Gauge",
+      "group": "Data display",
+      "summary": "Semicircle gauge for a single value.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "GaugeChart"
+      ],
+      "usage": "<GaugeChart value={72} min={0} max={100} label=\"Coverage\" />"
     }
   ]
 }

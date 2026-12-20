@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode, type UIEvent } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode, type UIEvent } from 'react';
 import { cx } from '../lib/cx';
+import { parseColumnWidth } from '../lib/grid';
 import { visibleWindow } from '../lib/virtual';
 import { Checkbox } from './Checkbox';
 import { TextBox } from './TextBox';
@@ -13,7 +14,40 @@ export type TableColumn<T> = {
   width?: string;
   editable?: boolean;
   editValue?: (row: T) => string;
+  pin?: 'left' | 'right';
 };
+
+export type TableRowMeta = {
+  depth?: number;
+  expandable?: boolean;
+  expanded?: boolean;
+  onToggle?: () => void;
+};
+
+function pinStyle(
+  column: TableColumn<unknown> | undefined,
+  columns: Array<TableColumn<unknown>>,
+  selectable: boolean,
+  kind: 'th' | 'td',
+): CSSProperties | undefined {
+  if (!column?.pin) return undefined;
+  const width = parseColumnWidth(column.width);
+  if (column.pin === 'left') {
+    let left = selectable ? 36 : 0;
+    for (const item of columns) {
+      if (item.id === column.id) break;
+      if (item.pin === 'left') left += parseColumnWidth(item.width);
+    }
+    return { position: 'sticky', left, minWidth: width, zIndex: kind === 'th' ? 3 : 1 };
+  }
+  let right = 0;
+  for (let index = columns.length - 1; index >= 0; index -= 1) {
+    const item = columns[index]!;
+    if (item.id === column.id) break;
+    if (item.pin === 'right') right += parseColumnWidth(item.width);
+  }
+  return { position: 'sticky', right, minWidth: width, zIndex: kind === 'th' ? 3 : 1 };
+}
 
 export function Table<T extends { id: string }>({
   columns,
@@ -29,6 +63,9 @@ export function Table<T extends { id: string }>({
   virtualize = false,
   height = 360,
   rowHeight = 42,
+  getRowMeta,
+  footer,
+  isRowSelectable,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -43,6 +80,9 @@ export function Table<T extends { id: string }>({
   virtualize?: boolean;
   height?: number;
   rowHeight?: number;
+  getRowMeta?: (row: T) => TableRowMeta | undefined;
+  footer?: Partial<Record<string, ReactNode>>;
+  isRowSelectable?: (row: T) => boolean;
 }) {
   const [sort, setSort] = useState<{ id: string; dir: 'asc' | 'desc' } | null>(null);
   const [internalSelected, setInternalSelected] = useState<string[]>([]);
@@ -51,6 +91,8 @@ export function Table<T extends { id: string }>({
   const [editing, setEditing] = useState<{ id: string; columnId: string; value: string } | null>(null);
   const selected = selectedIds ?? internalSelected;
   const setSelected = onSelectedIdsChange ?? setInternalSelected;
+  const typedColumns = columns as Array<TableColumn<unknown>>;
+  const hasLeftPin = columns.some((column) => column.pin === 'left');
 
   const sorted = useMemo(() => {
     if (!sort) return rows;
@@ -82,7 +124,8 @@ export function Table<T extends { id: string }>({
     setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
   };
 
-  const allSelected = limited.length > 0 && limited.every((row) => selected.includes(row.id));
+  const selectableRows = limited.filter((row) => isRowSelectable?.(row) ?? true);
+  const allSelected = selectableRows.length > 0 && selectableRows.every((row) => selected.includes(row.id));
   const colSpan = columns.length + (selectable ? 1 : 0);
 
   const onScroll = (event: UIEvent<HTMLDivElement>) => {
@@ -106,17 +149,21 @@ export function Table<T extends { id: string }>({
           <thead>
             <tr>
               {selectable ? (
-                <th className="tsui-table-check">
+                <th className={cx('tsui-table-check', hasLeftPin && 'is-pinned')} style={hasLeftPin ? { position: 'sticky', left: 0, zIndex: 3 } : undefined}>
                   <Checkbox
                     checked={allSelected}
                     indeterminate={selected.length > 0 && !allSelected}
                     aria-label="Select all"
-                    onChange={() => setSelected(allSelected ? [] : limited.map((row) => row.id))}
+                    onChange={() => setSelected(allSelected ? [] : selectableRows.map((row) => row.id))}
                   />
                 </th>
               ) : null}
               {columns.map((column) => (
-                <th key={column.id} style={{ width: column.width, textAlign: column.align ?? 'left' }}>
+                <th
+                  key={column.id}
+                  className={cx(column.pin && 'is-pinned', column.pin === 'left' && 'is-pin-left', column.pin === 'right' && 'is-pin-right')}
+                  style={{ width: column.width, textAlign: column.align ?? 'left', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'th') }}
+                >
                   {column.sortValue ? (
                     <button type="button" className="tsui-table-sort" onClick={() => toggleSort(column)}>
                       {column.header}
@@ -143,58 +190,88 @@ export function Table<T extends { id: string }>({
                     <td colSpan={colSpan} style={{ height: windowed.top, padding: 0, border: 0 }} />
                   </tr>
                 ) : null}
-                {visible.map((row) => (
-                  <tr
-                    key={row.id}
-                    className={cx(selected.includes(row.id) && 'is-selected', onRowClick && 'is-clickable')}
-                    style={virtualize ? { height: rowHeight } : undefined}
-                    onClick={() => onRowClick?.(row)}
-                  >
-                    {selectable ? (
-                      <td className="tsui-table-check" onClick={(event) => event.stopPropagation()}>
-                        <Checkbox
-                          checked={selected.includes(row.id)}
-                          aria-label={`Select ${row.id}`}
-                          onChange={() => toggleRow(row.id)}
-                        />
-                      </td>
-                    ) : null}
-                    {columns.map((column) => {
-                      const isEditing = editing?.id === row.id && editing.columnId === column.id;
-                      return (
+                {visible.map((row) => {
+                  const meta = getRowMeta?.(row);
+                  return (
+                    <tr
+                      key={row.id}
+                      className={cx(selected.includes(row.id) && 'is-selected', onRowClick && 'is-clickable', meta?.depth ? 'is-tree-child' : undefined)}
+                      style={virtualize ? { height: rowHeight } : undefined}
+                      onClick={() => onRowClick?.(row)}
+                    >
+                      {selectable ? (
                         <td
-                          key={column.id}
-                          style={{ textAlign: column.align ?? 'left' }}
-                          onDoubleClick={(event) => {
-                            if (!column.editable || !onCellChange) return;
-                            event.stopPropagation();
-                            setEditing({
-                              id: row.id,
-                              columnId: column.id,
-                              value: column.editValue?.(row) ?? String(column.sortValue?.(row) ?? ''),
-                            });
-                          }}
+                          className={cx('tsui-table-check', hasLeftPin && 'is-pinned')}
+                          style={hasLeftPin ? { position: 'sticky', left: 0, zIndex: 1 } : undefined}
+                          onClick={(event) => event.stopPropagation()}
                         >
-                          {isEditing ? (
-                            <TextBox
-                              value={editing.value}
-                              autoFocus
-                              onClick={(event) => event.stopPropagation()}
-                              onChange={(event) => setEditing({ ...editing, value: event.target.value })}
-                              onBlur={commitEdit}
-                              onKeyDown={(event) => {
-                                if (event.key === 'Enter') commitEdit();
-                                if (event.key === 'Escape') setEditing(null);
-                              }}
+                          {(isRowSelectable?.(row) ?? true) ? (
+                            <Checkbox
+                              checked={selected.includes(row.id)}
+                              aria-label={`Select ${row.id}`}
+                              onChange={() => toggleRow(row.id)}
                             />
-                          ) : (
-                            column.accessor(row)
-                          )}
+                          ) : null}
                         </td>
-                      );
-                    })}
-                  </tr>
-                ))}
+                      ) : null}
+                      {columns.map((column, columnIndex) => {
+                        const isEditing = editing?.id === row.id && editing.columnId === column.id;
+                        const showTree = Boolean(meta) && columnIndex === 0;
+                        return (
+                          <td
+                            key={column.id}
+                            className={cx(column.pin && 'is-pinned', column.pin === 'left' && 'is-pin-left', column.pin === 'right' && 'is-pin-right')}
+                            style={{ textAlign: column.align ?? 'left', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'td') }}
+                            onDoubleClick={(event) => {
+                              if (!column.editable || !onCellChange) return;
+                              event.stopPropagation();
+                              setEditing({
+                                id: row.id,
+                                columnId: column.id,
+                                value: column.editValue?.(row) ?? String(column.sortValue?.(row) ?? ''),
+                              });
+                            }}
+                          >
+                            {isEditing ? (
+                              <TextBox
+                                value={editing.value}
+                                autoFocus
+                                onClick={(event) => event.stopPropagation()}
+                                onChange={(event) => setEditing({ ...editing, value: event.target.value })}
+                                onBlur={commitEdit}
+                                onKeyDown={(event) => {
+                                  if (event.key === 'Enter') commitEdit();
+                                  if (event.key === 'Escape') setEditing(null);
+                                }}
+                              />
+                            ) : showTree ? (
+                              <span className="tsui-table-tree" style={{ paddingLeft: `${(meta?.depth ?? 0) * 1.1}rem` }}>
+                                {meta?.expandable ? (
+                                  <button
+                                    type="button"
+                                    className="tsui-table-tree-toggle"
+                                    aria-label={meta.expanded ? 'Collapse' : 'Expand'}
+                                    onClick={(event) => {
+                                      event.stopPropagation();
+                                      meta.onToggle?.();
+                                    }}
+                                  >
+                                    {meta.expanded ? '▾' : '▸'}
+                                  </button>
+                                ) : (
+                                  <span className="tsui-table-tree-toggle" />
+                                )}
+                                {column.accessor(row)}
+                              </span>
+                            ) : (
+                              column.accessor(row)
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
                 {windowed.bottom ? (
                   <tr aria-hidden="true">
                     <td colSpan={colSpan} style={{ height: windowed.bottom, padding: 0, border: 0 }} />
@@ -203,6 +280,22 @@ export function Table<T extends { id: string }>({
               </>
             )}
           </tbody>
+          {footer ? (
+            <tfoot>
+              <tr>
+                {selectable ? <td className={cx('tsui-table-check', hasLeftPin && 'is-pinned')} /> : null}
+                {columns.map((column) => (
+                  <td
+                    key={column.id}
+                    className={cx(column.pin && 'is-pinned')}
+                    style={{ textAlign: column.align ?? 'left', ...pinStyle(column as TableColumn<unknown>, typedColumns, selectable, 'td') }}
+                  >
+                    {footer[column.id] ?? ''}
+                  </td>
+                ))}
+              </tr>
+            </tfoot>
+          ) : null}
         </table>
       </div>
       {growing && grown < sorted.length ? (

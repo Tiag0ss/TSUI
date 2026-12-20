@@ -773,6 +773,88 @@ button.tsui-step-head:focus-visible {
 .tsui-datagrid { display: grid; gap: 0.6rem; }
 .tsui-datagrid-toolbar { display: flex; gap: 0.6rem; align-items: center; }
 .tsui-datagrid-toolbar .tsui-input { max-width: 18rem; }
+.tsui-datagrid-column { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.tsui-datagrid-pin {
+  border: 0;
+  background: transparent;
+  color: var(--tsui-accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+  padding: 0;
+}
+
+.tsui-date-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  min-height: var(--tsui-control-h);
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: var(--tsui-radius-sm);
+  background: var(--tsui-surface);
+  color: var(--tsui-text);
+  font-size: 0.875rem;
+  outline: none;
+}
+.tsui-date-field:focus,
+.tsui-date-field:focus-within {
+  border-color: color-mix(in srgb, var(--tsui-accent) 60%, var(--tsui-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tsui-accent) 18%, transparent);
+}
+.tsui-date-field.is-invalid { border-color: var(--tsui-danger); }
+.tsui-date-field.is-disabled { opacity: 0.55; cursor: not-allowed; }
+.tsui-date-field-part { display: inline-flex; align-items: center; gap: 0.15rem; }
+.tsui-date-field-sep { color: var(--tsui-muted); }
+.tsui-date-field-section {
+  min-width: 1.6rem;
+  padding: 0.1rem 0.2rem;
+  border-radius: 0.3rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+.tsui-date-field-section.is-empty { color: var(--tsui-muted); }
+.tsui-date-field-section.is-active,
+.tsui-date-field-section:focus {
+  background: color-mix(in srgb, var(--tsui-accent) 18%, transparent);
+  outline: none;
+}
+
+.tsui-table th.is-pinned,
+.tsui-table td.is-pinned {
+  background: var(--tsui-surface);
+}
+.tsui-table tr.is-selected td.is-pinned {
+  background: color-mix(in srgb, var(--tsui-accent) 10%, var(--tsui-surface));
+}
+.tsui-table td.is-pin-left,
+.tsui-table th.is-pin-left { box-shadow: 1px 0 0 var(--tsui-border); }
+.tsui-table td.is-pin-right,
+.tsui-table th.is-pin-right { box-shadow: -1px 0 0 var(--tsui-border); }
+.tsui-table tfoot td {
+  font-weight: 650;
+  background: var(--tsui-surface);
+  border-top: 1px solid var(--tsui-border);
+}
+.tsui-table-tree { display: inline-flex; align-items: center; gap: 0.25rem; }
+.tsui-table-tree-toggle {
+  width: 1.1rem;
+  border: 0;
+  background: transparent;
+  color: var(--tsui-muted);
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+}
+
+.tsui-chart-gauge { display: grid; justify-items: center; gap: 0.2rem; font-size: 0.8rem; color: var(--tsui-muted); }
+.tsui-chart-gauge-track,
+.tsui-chart-gauge-value { fill: none; stroke-width: 10; stroke-linecap: round; }
+.tsui-chart-gauge-track { stroke: var(--tsui-border); }
+.tsui-chart-gauge-value { stroke: var(--tsui-accent); }
+.tsui-chart-gauge-label { fill: var(--tsui-text); font-size: 1.4rem; font-weight: 700; }
+.tsui-chart-heat-value { fill: var(--tsui-text); font-size: 11px; font-weight: 650; }
 
 @media (max-width: 800px) {
   .tsui-transfer { grid-template-columns: 1fr; }

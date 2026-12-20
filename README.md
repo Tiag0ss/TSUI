@@ -145,14 +145,14 @@ import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
       Text box, Text area, Password, Number field, Field, Label<br />
       Checkbox, Radio, Switch, Select, Multi select, Autocomplete<br />
       Slider, Range slider, Rating, Toggle button, Chip, Transfer list<br />
-      Calendar, Date / time / range pickers, clocks, Dynamic date range<br />
+      Calendar, Date / time / range pickers, Date field, Time field, clocks<br />
       Color picker, File uploader, Multi input, Search, Variant management
     </td>
     <td>
       Typography, Badge, Avatar, Avatar group, List<br />
       Table, Data grid, Tree view, Accordion<br />
       Image list, Carousel, Media gallery, Icon<br />
-      Object status, KPI headers, charts<br />
+      Object status, KPI headers, charts (bar, line, radar, heatmap, gauge)<br />
       Dates are ISO <code>YYYY-MM-DD</code>. Times are <code>HH:MM</code>.
     </td>
   </tr>

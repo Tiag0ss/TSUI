@@ -23,6 +23,7 @@ import {
   ColorPicker,
   Container,
   CountBadge,
+  DateField,
   DateRangePicker,
   DateTimePicker,
   DigitalClock,
@@ -39,8 +40,10 @@ import {
   Form,
   FormGroup,
   FormItem,
+  GaugeChart,
   Grid,
   GridItem,
+  HeatmapChart,
   HeroBanner,
   Icon,
   ICON_NAMES,
@@ -64,6 +67,7 @@ import {
   Panel,
   Paper,
   PieChart,
+  RadarChart,
   ProductSwitch,
   RangeSlider,
   ScatterChart,
@@ -77,6 +81,7 @@ import {
   SplitButton,
   SplitterLayout,
   TextBox,
+  TimeField,
   TimePicker,
   Tokenizer,
   Toolbar,
@@ -678,6 +683,24 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <TextBox id="doc-label-email" type="email" />
     </Demo>
   ),
+  'date-field': function DateFieldExample() {
+    const [date, setDate] = useState('2026-12-19');
+    return (
+      <Demo>
+        <DateField value={date} onChange={setDate} />
+        <p className="pg-muted">{date || 'Incomplete'}</p>
+      </Demo>
+    );
+  },
+  'time-field': function TimeFieldExample() {
+    const [time, setTime] = useState('09:30');
+    return (
+      <Demo>
+        <TimeField value={time} onChange={setTime} />
+        <p className="pg-muted">{time || 'Incomplete'}</p>
+      </Demo>
+    );
+  },
   calendar: function CalendarExample() {
     const [date, setDate] = useState('2026-12-19');
     return (
@@ -934,6 +957,36 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
   'pie-chart': () => (
     <Demo>
       <PieChart data={CHART.slice(0, 3)} />
+    </Demo>
+  ),
+  'radar-chart': () => (
+    <Demo>
+      <RadarChart
+        categories={['Speed', 'Quality', 'Docs', 'Support', 'Themes']}
+        series={[
+          { label: 'TSUI', values: [8, 9, 7, 6, 9] },
+          { label: 'Target', values: [7, 8, 8, 7, 8] },
+        ]}
+      />
+    </Demo>
+  ),
+  'heatmap-chart': () => (
+    <Demo>
+      <HeatmapChart
+        data={[
+          { x: 'Mon', y: 'Open', value: 4 },
+          { x: 'Tue', y: 'Open', value: 7 },
+          { x: 'Wed', y: 'Open', value: 3 },
+          { x: 'Mon', y: 'Closed', value: 2 },
+          { x: 'Tue', y: 'Closed', value: 5 },
+          { x: 'Wed', y: 'Closed', value: 6 },
+        ]}
+      />
+    </Demo>
+  ),
+  'gauge-chart': () => (
+    <Demo>
+      <GaugeChart value={72} label="Coverage" />
     </Demo>
   ),
 };

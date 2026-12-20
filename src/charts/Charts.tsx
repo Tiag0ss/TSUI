@@ -305,3 +305,164 @@ export function PieChart({ data, size = 180 }: { data: ChartPoint[]; size?: numb
     </div>
   );
 }
+
+export type HeatmapCell = { x: string; y: string; value: number };
+
+function polar(cx: number, cy: number, radius: number, index: number, count: number) {
+  const angle = (Math.PI * 2 * index) / count - Math.PI / 2;
+  return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+}
+
+export function RadarChart({
+  categories,
+  series,
+  height = 240,
+}: {
+  categories: string[];
+  series: ChartSeries[];
+  height?: number;
+}) {
+  const width = 420;
+  const cx = width / 2;
+  const cy = height / 2;
+  const radius = Math.min(width, height) / 2 - 36;
+  const max = maxValue(series.flatMap((item) => item.values));
+  const rings = [0.33, 0.66, 1];
+  return (
+    <ChartFrame title="Radar chart" height={height} legend={series}>
+      <svg className="tsui-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Radar chart">
+        {rings.map((ring) => (
+          <polygon
+            key={ring}
+            className="tsui-chart-grid"
+            fill="none"
+            points={categories.map((_, index) => {
+              const point = polar(cx, cy, radius * ring, index, categories.length);
+              return `${point.x},${point.y}`;
+            }).join(' ')}
+          />
+        ))}
+        {categories.map((label, index) => {
+          const edge = polar(cx, cy, radius, index, categories.length);
+          const text = polar(cx, cy, radius + 16, index, categories.length);
+          return (
+            <g key={label}>
+              <line x1={cx} y1={cy} x2={edge.x} y2={edge.y} className="tsui-chart-axis-line" />
+              <text x={text.x} y={text.y} textAnchor="middle" className="tsui-chart-axis">
+                {label}
+              </text>
+            </g>
+          );
+        })}
+        {series.map((item, seriesIndex) => {
+          const color = item.color ?? PALETTE[seriesIndex % PALETTE.length];
+          const points = categories.map((_, index) => {
+            const point = polar(cx, cy, radius * ((item.values[index] ?? 0) / max), index, categories.length);
+            return `${point.x},${point.y}`;
+          }).join(' ');
+          return <polygon key={item.label} points={points} fill={color} fillOpacity="0.22" stroke={color} strokeWidth="2" />;
+        })}
+      </svg>
+    </ChartFrame>
+  );
+}
+
+export function HeatmapChart({ data, height = 220 }: { data: HeatmapCell[]; height?: number }) {
+  const xs = [...new Set(data.map((item) => item.x))];
+  const ys = [...new Set(data.map((item) => item.y))];
+  const lookup = new Map(data.map((item) => [`${item.x}::${item.y}`, item.value]));
+  const max = maxValue(data.map((item) => item.value));
+  const width = 420;
+  const pad = { top: 12, right: 12, bottom: 36, left: 56 };
+  const plotW = width - pad.left - pad.right;
+  const plotH = height - pad.top - pad.bottom;
+  const cellW = plotW / Math.max(1, xs.length);
+  const cellH = plotH / Math.max(1, ys.length);
+  return (
+    <ChartFrame title="Heatmap" height={height}>
+      <svg className="tsui-chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Heatmap">
+        {ys.map((y, yIndex) =>
+          xs.map((x, xIndex) => {
+            const value = lookup.get(`${x}::${y}`) ?? 0;
+            const intensity = value / max;
+            return (
+              <g key={`${x}-${y}`}>
+                <rect
+                  x={pad.left + xIndex * cellW + 1}
+                  y={pad.top + yIndex * cellH + 1}
+                  width={Math.max(0, cellW - 2)}
+                  height={Math.max(0, cellH - 2)}
+                  rx="3"
+                  fill="var(--tsui-accent)"
+                  opacity={0.18 + intensity * 0.82}
+                >
+                  <title>{`${y} · ${x}: ${value}`}</title>
+                </rect>
+                <text
+                  x={pad.left + xIndex * cellW + cellW / 2}
+                  y={pad.top + yIndex * cellH + cellH / 2 + 3}
+                  textAnchor="middle"
+                  className="tsui-chart-heat-value"
+                >
+                  {value}
+                </text>
+              </g>
+            );
+          }),
+        )}
+        {xs.map((label, index) => (
+          <text key={label} x={pad.left + index * cellW + cellW / 2} y={height - 12} textAnchor="middle" className="tsui-chart-axis">
+            {label}
+          </text>
+        ))}
+        {ys.map((label, index) => (
+          <text key={label} x={pad.left - 8} y={pad.top + index * cellH + cellH / 2 + 3} textAnchor="end" className="tsui-chart-axis">
+            {label}
+          </text>
+        ))}
+      </svg>
+    </ChartFrame>
+  );
+}
+
+export function GaugeChart({
+  value,
+  min = 0,
+  max = 100,
+  label,
+  size = 180,
+}: {
+  value: number;
+  min?: number;
+  max?: number;
+  label?: string;
+  size?: number;
+}) {
+  const span = Math.max(1, max - min);
+  const ratio = Math.min(1, Math.max(0, (value - min) / span));
+  const radius = size / 2 - 12;
+  const cx = size / 2;
+  const cy = size / 2 + 8;
+  const start = Math.PI;
+  const end = Math.PI + Math.PI * ratio;
+  const arc = (from: number, to: number) => {
+    const x1 = cx + radius * Math.cos(from);
+    const y1 = cy + radius * Math.sin(from);
+    const x2 = cx + radius * Math.cos(to);
+    const y2 = cy + radius * Math.sin(to);
+    const large = to - from > Math.PI ? 1 : 0;
+    return `M ${x1} ${y1} A ${radius} ${radius} 0 ${large} 1 ${x2} ${y2}`;
+  };
+  return (
+    <div className="tsui-chart-gauge">
+      <svg width={size} height={size * 0.72} viewBox={`0 0 ${size} ${size * 0.72}`} role="img" aria-label={label ?? 'Gauge'}>
+        <path d={arc(Math.PI, Math.PI * 2)} className="tsui-chart-gauge-track" />
+        <path d={arc(start, end)} className="tsui-chart-gauge-value" />
+        <text x={cx} y={cy - 8} textAnchor="middle" className="tsui-chart-gauge-label">
+          {Math.round(value)}
+        </text>
+      </svg>
+      {label ? <span>{label}</span> : null}
+    </div>
+  );
+}

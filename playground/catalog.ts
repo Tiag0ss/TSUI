@@ -493,9 +493,11 @@ export function App() {
     group: 'Inputs',
     summary: 'Calendar, date, date-time, and date range pickers, plus analog and digital clocks. Dates are ISO strings and times are HH:MM.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Calendar', 'DatePicker', 'DateTimePicker', 'DateRangePicker', 'TimeClock', 'DigitalClock'],
+    importNames: ['Calendar', 'DatePicker', 'DateTimePicker', 'DateRangePicker', 'TimeClock', 'DigitalClock', 'DateField', 'TimeField'],
     usage: `<Calendar value={date} onChange={setDate} />
 <DatePicker value={date} onChange={setDate} />
+<DateField value={date} onChange={setDate} />
+<TimeField value={time} onChange={setTime} />
 <DateTimePicker date={date} time={time} onChange={setDateTime} />
 <DateRangePicker start={range.start} end={range.end} onChange={setRange} />
 <TimeClock value={time} onChange={setTime} />
@@ -628,32 +630,37 @@ export function App() {
       { name: 'onRowClick', type: '(row: T) => void', description: 'Row click handler.' },
       { name: 'growing', type: 'boolean', description: 'Shows a More button that reveals extra rows.' },
       { name: 'virtualize', type: 'boolean', description: 'Renders only the visible window of rows.' },
+      { name: 'pin', type: "'left' | 'right'", description: 'On a column, keeps it visible while scrolling horizontally.' },
     ],
   },
   {
     id: 'data-grid',
     title: 'Data grid',
     group: 'Data display',
-    summary: 'Table with search, selection, pagination, grouping, column toggle, editing, and optional virtualization.',
+    summary: 'Table with search, selection, pagination, grouping, column toggle, pinning, tree rows, aggregation, editing, and optional virtualization.',
     importPath: '@tiag0ss/tsui',
     importNames: ['DataGrid'],
     usage: `<DataGrid
   columns={[
-    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true },
+    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true, pin: 'left', width: '12rem' },
     { id: 'role', header: 'Role', accessor: (row) => row.role },
     { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true },
   ]}
   rows={people}
   getSearchText={(row) => \`\${row.name} \${row.role}\`}
   groupBy={(row) => row.role}
+  aggregations={{ score: 'avg' }}
   onRowsChange={setPeople}
 />`,
     props: [
-      { name: 'columns', type: 'TableColumn<T>[]', description: 'Table columns. Mark editable columns for double-click editing.' },
+      { name: 'columns', type: 'TableColumn<T>[]', description: 'Table columns. Mark editable columns for double-click editing. pin sticks a column left or right.' },
       { name: 'rows', type: 'T[]', description: 'Full data set.' },
       { name: 'pageSize', type: 'number', defaultValue: '8', description: 'Rows per page.' },
       { name: 'getSearchText', type: '(row: T) => string', description: 'Search haystack for a row.' },
       { name: 'groupBy', type: '(row: T) => string', description: 'Groups rows under a shared label.' },
+      { name: 'getChildren', type: '(row: T) => T[] | undefined', description: 'Turns the grid into tree data. Grouping is ignored while this is set.' },
+      { name: 'aggregations', type: "Partial<Record<string, 'sum' | 'avg' | 'min' | 'max' | 'count'>>", description: 'Footer totals for numeric columns.' },
+      { name: 'defaultExpandedIds', type: 'string[]', description: 'Tree rows expanded on first render.' },
       { name: 'onRowsChange', type: '(rows: T[]) => void', description: 'Called after an inline cell edit.' },
       { name: 'virtualize', type: 'boolean', description: 'Shows all filtered rows in a virtualized viewport.' },
     ],
@@ -1499,9 +1506,9 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'charts',
     title: 'Charts',
     group: 'Data display',
-    summary: 'Bar, line, area, scatter, and pie charts with axes, legend, and wheel zoom.',
+    summary: 'Bar, line, area, scatter, pie, radar, heatmap, and gauge charts with axes, legend, and wheel zoom.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['BarChart', 'LineChart', 'AreaChart', 'ScatterChart', 'PieChart'],
+    importNames: ['BarChart', 'LineChart', 'AreaChart', 'ScatterChart', 'PieChart', 'RadarChart', 'HeatmapChart', 'GaugeChart'],
     usage: `const chart = [
   { label: 'Mon', value: 8 },
   { label: 'Tue', value: 12 },
@@ -1520,7 +1527,13 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
 />
 <AreaChart data={chart} />
 <ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />
-<PieChart data={chart.slice(0, 3)} />`,
+<PieChart data={chart.slice(0, 3)} />
+<RadarChart
+  categories={['Speed', 'Quality', 'Docs', 'Support']}
+  series={[{ label: 'TSUI', values: [8, 9, 7, 6] }]}
+/>
+<HeatmapChart data={[{ x: 'Mon', y: 'Open', value: 4 }, { x: 'Tue', y: 'Open', value: 7 }]} />
+<GaugeChart value={72} label="Coverage" />`,
     props: [
       { name: 'data', type: 'ChartPoint[]', description: 'Points with label, value, and optional color.' },
       { name: 'series', type: 'ChartSeries[]', description: 'Named series for multi-line or grouped bars.' },
@@ -1663,6 +1676,8 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
 
   { id: 'label', title: 'Label', group: 'Inputs', summary: 'Form label with optional required marker and hint.', importPath: '@tiag0ss/tsui', importNames: ['Label'], usage: `<Label htmlFor="email" required hint="Used for sign-in.">Email</Label>\n<TextBox id="email" type="email" />`, props: [{ name: 'required', type: 'boolean', description: 'Shows a required marker.' }, { name: 'hint', type: 'ReactNode', description: 'Helper text under the label.' }] },
   { id: 'calendar', title: 'Calendar', group: 'Inputs', summary: 'Month grid for picking an ISO date.', importPath: '@tiag0ss/tsui', importNames: ['Calendar'], usage: `<Calendar value={date} onChange={setDate} />` },
+  { id: 'date-field', title: 'Date field', group: 'Inputs', summary: 'Keyboard date field with day, month, and year sections. There is no calendar popover.', importPath: '@tiag0ss/tsui', importNames: ['DateField'], usage: `<DateField value={date} onChange={setDate} />`, props: [{ name: 'value', type: 'string', description: 'ISO date, or empty while the sections are incomplete.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called when the date is complete or cleared.' }, { name: 'min', type: 'string', description: 'Earliest accepted ISO date.' }, { name: 'max', type: 'string', description: 'Latest accepted ISO date.' }], notes: ['Arrow keys move between sections and change the active value.', 'Type digits to fill a section.'] },
+  { id: 'time-field', title: 'Time field', group: 'Inputs', summary: 'Keyboard time field with hour and minute sections. There is no clock popover.', importPath: '@tiag0ss/tsui', importNames: ['TimeField'], usage: `<TimeField value={time} onChange={setTime} />`, props: [{ name: 'value', type: 'string', description: 'HH:MM, or empty while the sections are incomplete.' }, { name: 'onChange', type: '(value: string) => void', description: 'Called when the time is complete or cleared.' }] },
   { id: 'time-picker', title: 'Time picker', group: 'Inputs', summary: 'Time field that stores HH:MM.', importPath: '@tiag0ss/tsui', importNames: ['TimePicker'], usage: `<TimePicker value={time} onChange={setTime} />` },
   { id: 'date-time-picker', title: 'Date time picker', group: 'Inputs', summary: 'Date and time on one control.', importPath: '@tiag0ss/tsui', importNames: ['DateTimePicker'], usage: `<DateTimePicker date={date} time={time} onChange={setDateTime} />` },
   { id: 'date-range-picker', title: 'Date range picker', group: 'Inputs', summary: 'Compact range field with presets and a dual-month calendar.', importPath: '@tiag0ss/tsui', importNames: ['DateRangePicker'], usage: `<DateRangePicker start={range.start} end={range.end} onChange={setRange} />` },
@@ -1700,6 +1715,9 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
   { id: 'area-chart', title: 'Area chart', group: 'Data display', summary: 'Filled line chart.', importPath: '@tiag0ss/tsui', importNames: ['AreaChart'], usage: `<AreaChart data={chart} />` },
   { id: 'scatter-chart', title: 'Scatter chart', group: 'Data display', summary: 'Scatter plot of x/y points.', importPath: '@tiag0ss/tsui', importNames: ['ScatterChart'], usage: `<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />` },
   { id: 'pie-chart', title: 'Pie chart', group: 'Data display', summary: 'Pie chart with a legend.', importPath: '@tiag0ss/tsui', importNames: ['PieChart'], usage: `<PieChart data={chart.slice(0, 3)} />` },
+  { id: 'radar-chart', title: 'Radar chart', group: 'Data display', summary: 'Radar chart for comparing several metrics.', importPath: '@tiag0ss/tsui', importNames: ['RadarChart'], usage: `<RadarChart\n  categories={['Speed', 'Quality', 'Docs', 'Support']}\n  series={[{ label: 'TSUI', values: [8, 9, 7, 6] }]}\n/>` },
+  { id: 'heatmap-chart', title: 'Heatmap', group: 'Data display', summary: 'Heatmap of values across two categorical axes.', importPath: '@tiag0ss/tsui', importNames: ['HeatmapChart'], usage: `<HeatmapChart data={[{ x: 'Mon', y: 'Open', value: 4 }, { x: 'Tue', y: 'Open', value: 7 }]} />` },
+  { id: 'gauge-chart', title: 'Gauge', group: 'Data display', summary: 'Semicircle gauge for a single value.', importPath: '@tiag0ss/tsui', importNames: ['GaugeChart'], usage: `<GaugeChart value={72} min={0} max={100} label="Coverage" />` },
 ];
 
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((entry) => [entry.id, entry])) as Record<string, DocEntry>;
