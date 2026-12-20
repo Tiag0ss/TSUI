@@ -3537,6 +3537,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Header content."
     },
     {
+      "name": "toolbar",
+      "type": "ReactNode",
+      "description": "Content between the header and the item list."
+    },
+    {
       "name": "footer",
       "type": "ReactNode",
       "description": "Footer."

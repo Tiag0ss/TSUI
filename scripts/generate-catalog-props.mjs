@@ -29,6 +29,7 @@ const DESCRIPTIONS = {
   title: 'Heading or title.',
   subtitle: 'Secondary line under the title.',
   header: 'Header content.',
+  toolbar: 'Content between the header and the item list.',
   actions: 'Action controls.',
   navigation: 'Navigation slot content.',
   main: 'Primary content.',

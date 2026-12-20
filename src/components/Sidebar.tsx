@@ -16,6 +16,7 @@ export type SidebarProps = {
   brand?: ReactNode;
   logo?: ReactNode;
   header?: ReactNode;
+  toolbar?: ReactNode;
   footer?: ReactNode;
   pinned?: boolean;
   defaultPinned?: boolean;
@@ -73,6 +74,7 @@ export function Sidebar({
   brand = 'TSUI',
   logo,
   header,
+  toolbar,
   footer,
   pinned: pinnedProp,
   defaultPinned = false,
@@ -185,6 +187,7 @@ export function Sidebar({
             <PinIcon off={pinned} />
           </button>
         </div>
+        {toolbar && expanded ? <div className="tsui-sidebar-toolbar">{toolbar}</div> : null}
         <nav className="tsui-sidebar-nav">
           {groups.map((group, index) => (
             <div key={`${group.section ?? 'root'}-${index}`} className="tsui-sidebar-group">

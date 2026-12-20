@@ -946,7 +946,7 @@ const [due, setDue] = useState('2026-12-22');
     group: 'Navigation',
     summary: 'App rail with pin, hover expand, nested items, and section labels.',
     importPath: '@tiag0ss/tsui',
-    importNames: ['Sidebar', 'UserAvatar'],
+    importNames: ['Sidebar', 'TextBox', 'UserAvatar'],
     usage: `<Sidebar
   brand="TSUI"
   persistKey="tsui.sidebar.pinned"
@@ -958,6 +958,14 @@ const [due, setDue] = useState('2026-12-22');
       <span>Docs</span>
     </>
   }
+  toolbar={
+    <TextBox
+      type="search"
+      placeholder="Search components"
+      value={query}
+      onChange={(event) => setQuery(event.target.value)}
+    />
+  }
   footer={
     <>
       <UserAvatar userId="tiago" name="Tiago" size="sm" />
@@ -967,6 +975,7 @@ const [due, setDue] = useState('2026-12-22');
 />`,
     props: [
       { name: 'items', type: 'SidebarItem[]', description: 'Items with id, label, icon, section, children, and onClick.' },
+      { name: 'toolbar', type: 'ReactNode', description: 'Content between the header and the item list, such as a search field. Hidden while the rail is collapsed.' },
       { name: 'persistKey', type: 'string | false', description: 'localStorage key for the pin state.' },
       { name: 'pinned', type: 'boolean', description: 'Controlled pin state.' },
       { name: 'defaultGroupsOpen', type: 'boolean', defaultValue: 'true', description: 'Whether nested groups start expanded. Active groups stay open.' },

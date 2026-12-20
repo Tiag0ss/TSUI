@@ -1693,14 +1693,20 @@
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "Sidebar",
+        "TextBox",
         "UserAvatar"
       ],
-      "usage": "<Sidebar\n  brand=\"TSUI\"\n  persistKey=\"tsui.sidebar.pinned\"\n  defaultGroupsOpen={Boolean(query)}\n  items={menu}\n  header={\n    <>\n      <strong>TSUI</strong>\n      <span>Docs</span>\n    </>\n  }\n  footer={\n    <>\n      <UserAvatar userId=\"tiago\" name=\"Tiago\" size=\"sm\" />\n      <span>Playground user</span>\n    </>\n  }\n/>",
+      "usage": "<Sidebar\n  brand=\"TSUI\"\n  persistKey=\"tsui.sidebar.pinned\"\n  defaultGroupsOpen={Boolean(query)}\n  items={menu}\n  header={\n    <>\n      <strong>TSUI</strong>\n      <span>Docs</span>\n    </>\n  }\n  toolbar={\n    <TextBox\n      type=\"search\"\n      placeholder=\"Search components\"\n      value={query}\n      onChange={(event) => setQuery(event.target.value)}\n    />\n  }\n  footer={\n    <>\n      <UserAvatar userId=\"tiago\" name=\"Tiago\" size=\"sm\" />\n      <span>Playground user</span>\n    </>\n  }\n/>",
       "props": [
         {
           "name": "items",
           "type": "SidebarItem[]",
           "description": "Items with id, label, icon, section, children, and onClick."
+        },
+        {
+          "name": "toolbar",
+          "type": "ReactNode",
+          "description": "Content between the header and the item list, such as a search field. Hidden while the rail is collapsed."
         },
         {
           "name": "persistKey",

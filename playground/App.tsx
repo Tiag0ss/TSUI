@@ -120,6 +120,15 @@ function PlaygroundInner() {
             <span>Docs</span>
           </div>
         }
+        toolbar={
+          <TextBox
+            type="search"
+            placeholder="Search components"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label="Search components"
+          />
+        }
         footer={
           <div className="pg-row">
             <UserAvatar userId="tiago" name="Tiago" size="sm" />
@@ -132,15 +141,6 @@ function PlaygroundInner() {
           <h1>{current.title}</h1>
           <span className="pg-muted">{current.group}</span>
           <div className="pg-grow" />
-          <div className="pg-search">
-            <TextBox
-              type="search"
-              placeholder="Search components"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Search components"
-            />
-          </div>
           <Button size="sm" variant="ghost" onClick={() => setSettingsOpen(true)}>
             Appearance
           </Button>

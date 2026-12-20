@@ -71,8 +71,7 @@
   font-weight: 600;
 }
 
-.pg-search { width: min(16rem, 32vw); }
-.pg-search .tsui-input { height: 2rem; }
+.tsui-sidebar-toolbar .tsui-input { height: 2rem; }
 
 .pg-doc {
   width: 100%;
@@ -297,6 +296,5 @@ html.dark .pg-code .tok-builtin { color: #ffa657; }
   .pg-grid-2,
   .pg-grid-3,
   .pg-grid-4 { grid-template-columns: 1fr; }
-  .pg-search { width: 10rem; }
   .pg-content { padding: 1rem 1rem 2rem; }
 }
