@@ -1,0 +1,22 @@
+---
+description: TSUI component implementation conventions
+globs: src/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Components
+
+- Export public APIs from `src/index.ts` or the matching subpath (`markdown`, `kanban`, `gantt`, `timeline`).
+- Class names use `tsui-*`. Colours, radius, and control height use `--tsui-*` tokens. Support `html.light` and `html.dark`.
+- Use `cx` from `src/lib/cx.ts`. Icons go through `Icon` with Lucide names from `ICON_NAMES`.
+- Prefer controlled `value` / `onChange` APIs. Dates are ISO `YYYY-MM-DD`. Times are `HH:MM`.
+- If a new control is the same job as an existing one, add a variant or prop instead of a second public name.
+- Keep internal helpers unexported when the docs expose only the unified component (`DateField`, `TimeClock`, `DataGrid`, `Autocomplete`, `Listbox`, `Calendar`).
+
+```tsx
+// Good: one public picker with variants
+<DatePicker variant="field" value={date} onChange={setDate} />
+
+// Avoid: a second public component for the same date job
+<DateField value={date} onChange={setDate} />
+```

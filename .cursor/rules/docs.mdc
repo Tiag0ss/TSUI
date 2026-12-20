@@ -1,0 +1,13 @@
+---
+description: Playground docs, usage snippets, and MCP catalogue
+globs: playground/**/*.{ts,tsx,css}
+alwaysApply: false
+---
+
+# Docs
+
+- Catalogue pages live in `playground/catalog.ts`. Live demos live in `playground/examples.tsx` or `playground/examplesGap.tsx`.
+- Usage must match the live Example: same components, props, variants, and sample data. Update both in the same change.
+- After prop changes, run `node scripts/generate-catalog-props.mjs`. After catalogue changes, run `pnpm mcp:test` so `mcp/data/catalog.json` stays current.
+- Removed pages keep a hash alias in `playground/App.tsx` (`PAGE_ALIASES`) and search `keywords` on the surviving page.
+- Sidebar groups come from `DOC_GROUPS`. Keep Import names equal to the public exports used by Usage.

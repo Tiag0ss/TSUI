@@ -1,0 +1,12 @@
+---
+description: Core TSUI project constraints for every session
+alwaysApply: true
+---
+
+# TSUI project
+
+- Package: `@tiag0ss/tsui`. React 19 + TypeScript. Library, docs, playground, and MCP copy stay in English.
+- Do not `npm publish`, commit, or push unless the user asks.
+- Do not migrate Synapse or Myelin. Do not edit `/home/tiago/.cursor/plans/biblioteca_tsui_c1962ca1.plan.md`.
+- Default component labels stay English. Translation happens through `labels` props, not by changing library strings.
+- Verify UI changes in the playground at `http://127.0.0.1:5177/` (`pnpm dev`). Typecheck with `pnpm typecheck` and run `pnpm test`.
