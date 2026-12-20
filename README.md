@@ -264,6 +264,28 @@ pnpm dev
 
 Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) for the component catalogue.
 
+## MCP
+
+`@tiag0ss/tsui-mcp` is a local stdio MCP server for TSUI documentation. Install it from npm. The client starts the process and talks over stdin/stdout. There is no hosted endpoint.
+
+```bash
+npx -y @tiag0ss/tsui-mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "tsui": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@tiag0ss/tsui-mcp"]
+    }
+  }
+}
+```
+
+Tools: `list_components`, `search_docs`, `get_component_docs`, `get_guidelines`.
+
 ## Development
 
 | Script | Purpose |
@@ -273,6 +295,8 @@ Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) for the component catalogu
 | `pnpm typecheck` | TypeScript |
 | `pnpm build` | ESM, CJS, types, compiled CSS |
 | `pnpm pack:check` | Dry-run npm pack |
+| `pnpm mcp:build` | Build the local MCP server |
+| `pnpm mcp:test` | MCP unit tests |
 
 Published files: `dist`, `assets`, `README.md`, `LICENSE`.
 

@@ -37,7 +37,7 @@ export const CATALOG: DocEntry[] = [
     id: 'overview',
     title: 'Overview',
     group: 'Getting started',
-    summary: 'TSUI is a React component library with themes, forms, overlays, Markdown, and boards. Start from installation, then browse components by type.',
+    summary: 'TSUI is a React component library with themes, forms, overlays, Markdown, boards, and a local MCP server. Start from installation, then browse components by type.',
   },
   {
     id: 'installation',
@@ -60,6 +60,30 @@ export function App() {
       'react and react-dom ^19 are peer dependencies.',
       'Optional early theme script: THEME_EARLY_APPLY_SCRIPT, injected in <head> before paint.',
       'Subpath exports: @tiag0ss/tsui/markdown, /kanban, /gantt, /timeline, /styles.css.',
+      'Optional docs server: npx -y @tiag0ss/tsui-mcp. See the MCP page.',
+    ],
+  },
+  {
+    id: 'mcp',
+    title: 'MCP',
+    group: 'Getting started',
+    summary: 'Local stdio MCP server for TSUI documentation. Install it from npm. The editor starts the process. There is no hosted endpoint.',
+    usage: `npx -y @tiag0ss/tsui-mcp
+
+{
+  "mcpServers": {
+    "tsui": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@tiag0ss/tsui-mcp"]
+    }
+  }
+}`,
+    notes: [
+      'Install @tiag0ss/tsui-mcp from npm. It is a separate package from @tiag0ss/tsui.',
+      'The server speaks MCP over stdin and stdout. It is not a network service.',
+      'No API key is required.',
+      'Tools: list_components, search_docs, get_component_docs, get_guidelines.',
     ],
   },
   {
@@ -810,7 +834,7 @@ showToast({ message: 'Could not reach the server.', tone: 'error' });`,
     id: 'sidebar',
     title: 'Sidebar',
     group: 'Navigation',
-    summary: 'App rail with pin, hover expand, nested items, and section labels. This playground uses it as the docs menu.',
+    summary: 'App rail with pin, hover expand, nested items, and section labels.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Sidebar'],
     usage: `<Sidebar brand="TSUI" persistKey="app.sidebar" items={items} />`,

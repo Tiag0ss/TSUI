@@ -1,2 +1,6 @@
+packages:
+  - .
+  - mcp
+
 allowBuilds:
   esbuild: true

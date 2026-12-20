@@ -1,0 +1,43 @@
+{
+  "name": "@tiag0ss/tsui-mcp",
+  "version": "0.1.0",
+  "description": "Local stdio MCP server for TSUI component documentation.",
+  "license": "MIT",
+  "author": "Tiag0ss",
+  "type": "module",
+  "bin": {
+    "tsui-mcp": "./dist/index.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "export-catalog": "tsx scripts/export-catalog.ts",
+    "build": "pnpm export-catalog && tsup",
+    "start": "node dist/index.js",
+    "test": "pnpm export-catalog && vitest run",
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs",
+    "prepack": "pnpm build",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  }
+}

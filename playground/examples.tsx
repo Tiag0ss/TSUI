@@ -203,6 +203,7 @@ const OVERVIEW_FEATURES = [
   { id: 'kanban', title: 'Kanban', text: 'Move cards across columns with filters and a column picker.' },
   { id: 'gantt', title: 'Gantt', text: 'Plan grouped work on a day, week, or month scale.' },
   { id: 'charts', title: 'Charts', text: 'Bar, line, area, scatter, and pie charts with optional zoom.' },
+  { id: 'mcp', title: 'MCP', text: 'Local stdio server that exposes TSUI docs to an AI client.' },
 ];
 
 function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
@@ -213,7 +214,7 @@ function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
     <div className="pg-overview">
       <HeroBanner
         title="TSUI"
-        subtitle="A React component library with themes, forms, overlays, Markdown, and boards. Every public surface has usage, props, and a live example."
+        subtitle="A React component library with themes, forms, overlays, Markdown, boards, and a local MCP server. Every public surface has usage, props, and a live example."
         actions={
           <>
             <Button onClick={() => navigate('installation')}>Get started</Button>
@@ -289,7 +290,7 @@ function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
             <ObjectStatus state="warning">Review</ObjectStatus>
           </div>
           <LinearProgress value={68} />
-          <Banner>Browse the menu by type, or search for a component name such as FilterBar.</Banner>
+          <Banner>Browse the menu by type, search for a component name such as FilterBar, or open the MCP page for the local docs server.</Banner>
         </div>
       </section>
 
@@ -348,6 +349,33 @@ function InstallationExample() {
   return (
     <Demo>
       <Button>Save</Button>
+    </Demo>
+  );
+}
+
+const MCP_TOOLS = [
+  { id: 'list_components', tool: 'list_components', purpose: 'List documentation pages, optionally by group.' },
+  { id: 'search_docs', tool: 'search_docs', purpose: 'Search by name, id, group, summary, or import.' },
+  { id: 'get_component_docs', tool: 'get_component_docs', purpose: 'Return usage, props, notes, and the import path.' },
+  { id: 'get_guidelines', tool: 'get_guidelines', purpose: 'Return installation, theme, styles, labels, exports, Markdown, boards, or MCP guidance.' },
+];
+
+function McpExample() {
+  return (
+    <Demo>
+      <Stack gap={3}>
+        <Banner>Add @tiag0ss/tsui-mcp to the editor MCP config. The client starts the process with npx. No hosted endpoint is required.</Banner>
+        <Table
+          columns={[
+            { id: 'tool', header: 'Tool', accessor: (row) => <code>{row.tool}</code> },
+            { id: 'purpose', header: 'Purpose', accessor: (row) => row.purpose },
+          ]}
+          rows={MCP_TOOLS}
+        />
+        <pre className="pg-code">
+          <code>{`npx -y @tiag0ss/tsui-mcp`}</code>
+        </pre>
+      </Stack>
     </Demo>
   );
 }
@@ -1661,6 +1689,7 @@ function ChartsExample() {
 const EXAMPLES: Record<string, (props: { navigate: (id: string) => void }) => ReactNode> = {
   overview: OverviewExample,
   installation: InstallationExample,
+  mcp: McpExample,
   theme: ThemeExample,
   inputs: (props) => <GroupIndex group="Inputs" {...props} />,
   button: ButtonExample,

@@ -1,0 +1,3295 @@
+{
+  "name": "@tiag0ss/tsui",
+  "version": "0.1.0",
+  "groups": [
+    "Getting started",
+    "Theme",
+    "Inputs",
+    "Data display",
+    "Feedback",
+    "Navigation",
+    "Layout",
+    "Overlays",
+    "Utilities",
+    "Content",
+    "Boards"
+  ],
+  "entries": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "group": "Getting started",
+      "summary": "TSUI is a React component library with themes, forms, overlays, Markdown, boards, and a local MCP server. Start from installation, then browse components by type."
+    },
+    {
+      "id": "installation",
+      "title": "Installation",
+      "group": "Getting started",
+      "summary": "Install the package, import styles, and wrap the tree in ThemeProvider.",
+      "usage": "npm install @tiag0ss/tsui\n\nimport { Button, ThemeProvider } from '@tiag0ss/tsui';\nimport '@tiag0ss/tsui/styles.css';\n\nexport function App() {\n  return (\n    <ThemeProvider>\n      <Button>Save</Button>\n    </ThemeProvider>\n  );\n}",
+      "notes": [
+        "react and react-dom ^19 are peer dependencies.",
+        "Optional early theme script: THEME_EARLY_APPLY_SCRIPT, injected in <head> before paint.",
+        "Subpath exports: @tiag0ss/tsui/markdown, /kanban, /gantt, /timeline, /styles.css.",
+        "Optional docs server: npx -y @tiag0ss/tsui-mcp. See the MCP page."
+      ]
+    },
+    {
+      "id": "mcp",
+      "title": "MCP",
+      "group": "Getting started",
+      "summary": "Local stdio MCP server for TSUI documentation. Install it from npm. The editor starts the process. There is no hosted endpoint.",
+      "usage": "npx -y @tiag0ss/tsui-mcp\n\n{\n  \"mcpServers\": {\n    \"tsui\": {\n      \"type\": \"stdio\",\n      \"command\": \"npx\",\n      \"args\": [\"-y\", \"@tiag0ss/tsui-mcp\"]\n    }\n  }\n}",
+      "notes": [
+        "Install @tiag0ss/tsui-mcp from npm. It is a separate package from @tiag0ss/tsui.",
+        "The server speaks MCP over stdin and stdout. It is not a network service.",
+        "No API key is required.",
+        "Tools: list_components, search_docs, get_component_docs, get_guidelines."
+      ]
+    },
+    {
+      "id": "theme",
+      "title": "Theme",
+      "group": "Theme",
+      "summary": "ThemeProvider stores mode, palette, and color-vision preferences. Mode is system, light, or dark. Palettes are synapse, catppuccin, ocean, forest, ledger, and ember.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ThemeProvider",
+        "useTheme",
+        "ThemeModePicker",
+        "ThemePalettePicker",
+        "ColorVisionPicker"
+      ],
+      "usage": "<ThemeModePicker mode={mode} onChange={setMode} />\n<ThemePalettePicker palette={palette} onChange={setPalette} />\n<ColorVisionPicker mode={colorVision} onChange={setColorVision} />",
+      "props": [
+        {
+          "name": "mode",
+          "type": "'system' | 'light' | 'dark'",
+          "description": "Current theme mode."
+        },
+        {
+          "name": "palette",
+          "type": "'synapse' | 'catppuccin' | 'ocean' | 'forest' | 'ledger' | 'ember'",
+          "description": "Current color palette."
+        },
+        {
+          "name": "colorVision",
+          "type": "'default' | 'deuteranopia' | 'protanopia' | 'tritanopia'",
+          "description": "Optional color-vision filter."
+        }
+      ],
+      "notes": [
+        "Preferences persist in localStorage: themeMode, themePalette, colorVisionMode."
+      ]
+    },
+    {
+      "id": "inputs",
+      "title": "Inputs",
+      "group": "Inputs",
+      "index": true,
+      "summary": "Form controls and actions for text, choice, selection, dates, color, and files. Pair fields with Field for labels, hints, and errors."
+    },
+    {
+      "id": "button",
+      "title": "Button",
+      "group": "Inputs",
+      "summary": "Primary action control with variants, sizes, icons, and a loading state.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Button"
+      ],
+      "usage": "<Button>Primary</Button>\n<Button variant=\"secondary\">Secondary</Button>\n<Button variant=\"ghost\">Ghost</Button>\n<Button variant=\"danger\">Danger</Button>\n<Button size=\"sm\">Small</Button>\n<Button loading={loading} onClick={save}>Save</Button>",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'primary' | 'secondary' | 'ghost' | 'danger' | 'toolbar'",
+          "defaultValue": "'primary'",
+          "description": "Visual style."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md'",
+          "defaultValue": "'md'",
+          "description": "Control height. Toolbar ignores size."
+        },
+        {
+          "name": "loading",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Shows a spinner and disables the button."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Optional leading icon."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Disables interaction."
+        }
+      ]
+    },
+    {
+      "id": "icon-button",
+      "title": "Icon button",
+      "group": "Inputs",
+      "summary": "Square icon-only button. The label is required for accessibility.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "IconButton"
+      ],
+      "usage": "<IconButton label=\"Search\" icon=\"⌕\" />\n<IconButton label=\"Close\" icon=\"×\" />",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Accessible name, also used as title."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Icon content."
+        }
+      ]
+    },
+    {
+      "id": "button-group",
+      "title": "Button group",
+      "group": "Inputs",
+      "summary": "Joins related buttons into one segmented control.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ButtonGroup",
+        "Button"
+      ],
+      "usage": "<ButtonGroup>\n  <Button variant=\"secondary\">Day</Button>\n  <Button variant=\"secondary\">Week</Button>\n  <Button variant=\"secondary\">Month</Button>\n</ButtonGroup>",
+      "props": [
+        {
+          "name": "orientation",
+          "type": "'horizontal' | 'vertical'",
+          "defaultValue": "'horizontal'",
+          "description": "Layout direction."
+        }
+      ]
+    },
+    {
+      "id": "fab",
+      "title": "FAB",
+      "group": "Inputs",
+      "summary": "Floating action button for a primary create action.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Fab"
+      ],
+      "usage": "<Fab label=\"Create\" icon=\"+\" onClick={create} />",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Accessible name."
+        },
+        {
+          "name": "icon",
+          "type": "ReactNode",
+          "description": "Icon content."
+        }
+      ]
+    },
+    {
+      "id": "speed-dial",
+      "title": "Speed dial",
+      "group": "Inputs",
+      "summary": "Expandable floating menu of related actions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SpeedDial"
+      ],
+      "usage": "<SpeedDial\n  actions={[\n    { id: 'note', label: 'Note', onClick: createNote },\n    { id: 'task', label: 'Task', onClick: createTask },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "actions",
+          "type": "SpeedDialAction[]",
+          "description": "Items with id, label, and optional onClick."
+        }
+      ]
+    },
+    {
+      "id": "text-box",
+      "title": "Text box",
+      "group": "Inputs",
+      "summary": "Single-line text field. Accepts native input attributes plus invalid, prefix, and suffix.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TextBox",
+        "Field"
+      ],
+      "usage": "<Field label=\"Email\" htmlFor=\"email\" error={invalid ? 'Enter a valid email address.' : undefined}>\n  <TextBox id=\"email\" type=\"email\" value={email} invalid={invalid} onChange={(event) => setEmail(event.target.value)} />\n</Field>",
+      "props": [
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "description": "Marks the field as invalid."
+        },
+        {
+          "name": "prefix",
+          "type": "ReactNode",
+          "description": "Content before the input."
+        },
+        {
+          "name": "suffix",
+          "type": "ReactNode",
+          "description": "Content after the input."
+        }
+      ]
+    },
+    {
+      "id": "text-area",
+      "title": "Text area",
+      "group": "Inputs",
+      "summary": "Multiline text field with optional auto-resize.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TextArea"
+      ],
+      "usage": "<TextArea rows={4} autoResize value={notes} onChange={(event) => setNotes(event.target.value)} />",
+      "props": [
+        {
+          "name": "autoResize",
+          "type": "boolean",
+          "description": "Grows with content."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "description": "Marks the field as invalid."
+        }
+      ]
+    },
+    {
+      "id": "password",
+      "title": "Password input",
+      "group": "Inputs",
+      "summary": "Password field with a discreet eye icon to show or hide the value.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PasswordInput"
+      ],
+      "usage": "<PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} />",
+      "props": [
+        {
+          "name": "preventAutofill",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Keeps the field read-only until focus to reduce autofill."
+        }
+      ]
+    },
+    {
+      "id": "number-field",
+      "title": "Number field",
+      "group": "Inputs",
+      "summary": "Numeric input with increment and decrement buttons.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "NumberField"
+      ],
+      "usage": "<NumberField value={qty} onChange={setQty} min={0} max={12} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Current value."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "description": "Called with the next value."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "description": "Lower bound."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "description": "Upper bound."
+        },
+        {
+          "name": "step",
+          "type": "number",
+          "defaultValue": "1",
+          "description": "Increment step."
+        }
+      ]
+    },
+    {
+      "id": "field",
+      "title": "Field",
+      "group": "Inputs",
+      "summary": "Label, control, hint, and error wrapper for form fields.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Field",
+        "Label"
+      ],
+      "usage": "<Field label=\"Full name\" htmlFor=\"name\" required hint=\"Shown on comments and assignments.\">\n  <TextBox id=\"name\" defaultValue=\"Ada Lovelace\" />\n</Field>",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Field label."
+        },
+        {
+          "name": "htmlFor",
+          "type": "string",
+          "description": "Associates the label with a control id."
+        },
+        {
+          "name": "required",
+          "type": "boolean",
+          "description": "Shows a required marker."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "description": "Helper text, hidden when error is set."
+        },
+        {
+          "name": "error",
+          "type": "ReactNode",
+          "description": "Validation message."
+        }
+      ]
+    },
+    {
+      "id": "checkbox",
+      "title": "Checkbox",
+      "group": "Inputs",
+      "summary": "Themed checkbox with an optional label. CheckboxGroup stacks related options.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Checkbox",
+        "CheckboxGroup"
+      ],
+      "usage": "<CheckboxGroup>\n  <Checkbox label=\"Comments\" defaultChecked />\n  <Checkbox label=\"Mentions\" defaultChecked />\n  <Checkbox label=\"Digest\" />\n</CheckboxGroup>",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Visible label."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "description": "Controlled checked state."
+        },
+        {
+          "name": "indeterminate",
+          "type": "boolean",
+          "description": "Shows a mixed selection mark."
+        },
+        {
+          "name": "direction",
+          "type": "'row' | 'column'",
+          "defaultValue": "'column'",
+          "description": "CheckboxGroup layout."
+        }
+      ]
+    },
+    {
+      "id": "radio",
+      "title": "Radio",
+      "group": "Inputs",
+      "summary": "Themed radio button. RadioGroup renders a named set of options.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Radio",
+        "RadioGroup"
+      ],
+      "usage": "<RadioGroup\n  name=\"plan\"\n  value={plan}\n  onChange={setPlan}\n  direction=\"row\"\n  options={[\n    { value: 'personal', label: 'Personal' },\n    { value: 'team', label: 'Team' },\n    { value: 'enterprise', label: 'Enterprise' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Shared radio group name."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Selected option value."
+        },
+        {
+          "name": "options",
+          "type": "RadioOption[]",
+          "description": "Options with value, label, and optional disabled."
+        },
+        {
+          "name": "direction",
+          "type": "'row' | 'column'",
+          "defaultValue": "'column'",
+          "description": "RadioGroup layout."
+        }
+      ]
+    },
+    {
+      "id": "switch",
+      "title": "Switch",
+      "group": "Inputs",
+      "summary": "On/off control with an optional label.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Switch"
+      ],
+      "usage": "<Switch label=\"Weekly digest\" checked={digest} onChange={(event) => setDigest(event.target.checked)} />",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Visible label."
+        },
+        {
+          "name": "checked",
+          "type": "boolean",
+          "description": "Controlled state."
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "title": "Select",
+      "group": "Inputs",
+      "summary": "Searchable single select with optional groups and subtitles.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SearchableSelect"
+      ],
+      "usage": "<SearchableSelect\n  value={role}\n  onChange={setRole}\n  options={[\n    { value: 'admin', label: 'Admin', subtitle: 'Full access' },\n    { value: 'editor', label: 'Editor', subtitle: 'Can publish' },\n    { value: 'viewer', label: 'Viewer', subtitle: 'Read only' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | number",
+          "description": "Selected value."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the selected value as a string."
+        },
+        {
+          "name": "options",
+          "type": "SelectOption[]",
+          "description": "Options with value, label, group, and subtitle."
+        },
+        {
+          "name": "placeholder",
+          "type": "string",
+          "defaultValue": "'Select'",
+          "description": "Empty trigger text."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Disables the control."
+        }
+      ]
+    },
+    {
+      "id": "multi-select",
+      "title": "Multi select",
+      "group": "Inputs",
+      "summary": "Searchable multi select that shows selected values as chips. Can create new options.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SearchableMultiSelect"
+      ],
+      "usage": "<SearchableMultiSelect\n  values={tags}\n  onChange={setTags}\n  allowCreate\n  onCreateOption={createLabel}\n  options={[\n    { value: 'ui', label: 'UI' },\n    { value: 'docs', label: 'Docs' },\n    { value: 'infra', label: 'Infra' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "values",
+          "type": "Array<string | number>",
+          "description": "Selected values."
+        },
+        {
+          "name": "onChange",
+          "type": "(values) => void",
+          "description": "Called with the next selection."
+        },
+        {
+          "name": "options",
+          "type": "SelectOption[]",
+          "description": "Available options."
+        },
+        {
+          "name": "allowCreate",
+          "type": "boolean",
+          "description": "Lets the user add a missing option."
+        },
+        {
+          "name": "onCreateOption",
+          "type": "(label: string) => void",
+          "description": "Called when a new option is created."
+        }
+      ]
+    },
+    {
+      "id": "autocomplete",
+      "title": "Autocomplete",
+      "group": "Inputs",
+      "summary": "Text field with a suggestion list. freeSolo allows values outside the option list.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Autocomplete"
+      ],
+      "usage": "<Autocomplete\n  value={query}\n  onChange={setQuery}\n  freeSolo\n  options={[\n    { value: 'table', label: 'Table' },\n    { value: 'chip', label: 'Chip' },\n    { value: 'stepper', label: 'Stepper' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Current text."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called as the user types or picks an option."
+        },
+        {
+          "name": "options",
+          "type": "AutocompleteOption[]",
+          "description": "Suggestions."
+        },
+        {
+          "name": "freeSolo",
+          "type": "boolean",
+          "description": "Allows arbitrary text."
+        }
+      ]
+    },
+    {
+      "id": "slider",
+      "title": "Slider",
+      "group": "Inputs",
+      "summary": "Range input with an optional label and live value.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Slider"
+      ],
+      "usage": "<Slider label=\"Volume\" value={volume} onChange={setVolume} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Current value."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "description": "Called with the next value."
+        },
+        {
+          "name": "min",
+          "type": "number",
+          "defaultValue": "0",
+          "description": "Lower bound."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "defaultValue": "100",
+          "description": "Upper bound."
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Visible label."
+        }
+      ]
+    },
+    {
+      "id": "rating",
+      "title": "Rating",
+      "group": "Inputs",
+      "summary": "Star rating control.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Rating"
+      ],
+      "usage": "<Rating value={score} onChange={setScore} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Current score."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: number) => void",
+          "description": "Called when a star is chosen."
+        },
+        {
+          "name": "max",
+          "type": "number",
+          "defaultValue": "5",
+          "description": "Number of stars."
+        },
+        {
+          "name": "readOnly",
+          "type": "boolean",
+          "description": "Disables interaction."
+        }
+      ]
+    },
+    {
+      "id": "toggle-button",
+      "title": "Toggle button",
+      "group": "Inputs",
+      "summary": "Segmented toggle. Exclusive mode keeps one value; otherwise the value is an array.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ToggleButton",
+        "ToggleButtonGroup"
+      ],
+      "usage": "<ToggleButtonGroup value={align} onChange={setAlign}>\n  <ToggleButton value=\"left\">Left</ToggleButton>\n  <ToggleButton value=\"center\">Center</ToggleButton>\n  <ToggleButton value=\"right\">Right</ToggleButton>\n</ToggleButtonGroup>\n<ToggleButtonGroup exclusive={false} value={marks} onChange={setMarks}>\n  <ToggleButton value=\"bold\">Bold</ToggleButton>\n  <ToggleButton value=\"italic\">Italic</ToggleButton>\n</ToggleButtonGroup>",
+      "props": [
+        {
+          "name": "value",
+          "type": "string | string[]",
+          "description": "Selected value or values."
+        },
+        {
+          "name": "exclusive",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Single selection when true."
+        },
+        {
+          "name": "onChange",
+          "type": "(value) => void",
+          "description": "Called with the next selection."
+        }
+      ]
+    },
+    {
+      "id": "chip",
+      "title": "Chip",
+      "group": "Inputs",
+      "summary": "Compact label that can be selected, clicked, or deleted.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Chip"
+      ],
+      "usage": "<Chip label=\"UI\" onDelete={() => remove('UI')} />\n<Chip label=\"Docs\" onDelete={() => remove('Docs')} />\n<Chip label=\"Infra\" onDelete={() => remove('Infra')} />\n<Chip label=\"Selected\" selected />",
+      "props": [
+        {
+          "name": "label",
+          "type": "ReactNode",
+          "description": "Chip text."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "description": "Selected appearance."
+        },
+        {
+          "name": "onClick",
+          "type": "() => void",
+          "description": "Makes the chip clickable."
+        },
+        {
+          "name": "onDelete",
+          "type": "() => void",
+          "description": "Shows a remove button."
+        }
+      ]
+    },
+    {
+      "id": "transfer-list",
+      "title": "Transfer list",
+      "group": "Inputs",
+      "summary": "Moves items between available and selected lists.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TransferList"
+      ],
+      "usage": "<TransferList\n  left={[{ id: 'a', label: 'Alpha' }, { id: 'b', label: 'Beta' }]}\n  right={[{ id: 'c', label: 'Gamma' }]}\n  onChange={setTransfer}\n/>",
+      "props": [
+        {
+          "name": "left",
+          "type": "Array<{ id, label }>",
+          "description": "Available items."
+        },
+        {
+          "name": "right",
+          "type": "Array<{ id, label }>",
+          "description": "Selected items."
+        },
+        {
+          "name": "onChange",
+          "type": "(next) => void",
+          "description": "Called with the next left/right lists."
+        }
+      ]
+    },
+    {
+      "id": "date-picker",
+      "title": "Date picker",
+      "group": "Inputs",
+      "summary": "Calendar, date, date-time, and date range pickers, plus analog and digital clocks. Dates are ISO strings and times are HH:MM.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Calendar",
+        "DatePicker",
+        "DateTimePicker",
+        "DateRangePicker",
+        "TimeClock",
+        "DigitalClock"
+      ],
+      "usage": "<Calendar value={date} onChange={setDate} />\n<DatePicker value={date} onChange={setDate} />\n<DateTimePicker date={date} time={time} onChange={setDateTime} />\n<DateRangePicker start={range.start} end={range.end} onChange={setRange} />\n<TimeClock value={time} onChange={setTime} />\n<DigitalClock value={time} onChange={setTime} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "ISO date, for example 2026-12-19."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the next ISO date."
+        },
+        {
+          "name": "min",
+          "type": "string",
+          "description": "Earliest selectable date."
+        },
+        {
+          "name": "max",
+          "type": "string",
+          "description": "Latest selectable date."
+        }
+      ]
+    },
+    {
+      "id": "inline-fields",
+      "title": "Inline fields",
+      "group": "Inputs",
+      "summary": "Compact text and date fields for inline editing.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "InlineTextField",
+        "InlineDateField"
+      ],
+      "usage": "<InlineTextField value={name} onChange={(event) => setName(event.target.value)} />\n<InlineDateField value={due} onChange={(event) => setDue(event.target.value)} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Current value."
+        },
+        {
+          "name": "onChange",
+          "type": "ChangeEvent handler",
+          "description": "Native change handler."
+        }
+      ]
+    },
+    {
+      "id": "data-display",
+      "title": "Data display",
+      "group": "Data display",
+      "index": true,
+      "summary": "Components that present records, hierarchy, media, status, and charts."
+    },
+    {
+      "id": "typography",
+      "title": "Typography",
+      "group": "Data display",
+      "summary": "Type scale for headings, body, caption, and overline.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Typography"
+      ],
+      "usage": "<Typography variant=\"h2\">Heading</Typography>\n<Typography>Body copy for documentation and product screens.</Typography>\n<Typography variant=\"caption\">Caption</Typography>\n<Typography variant=\"overline\">Overline</Typography>",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body' | 'caption' | 'overline'",
+          "defaultValue": "'body'",
+          "description": "Type style."
+        }
+      ]
+    },
+    {
+      "id": "badge",
+      "title": "Badge",
+      "group": "Data display",
+      "summary": "Small status label. SegmentedTagBadge splits names such as product/ui.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Badge",
+        "SegmentedTagBadge",
+        "CountBadge"
+      ],
+      "usage": "<Badge>Default</Badge>\n<Badge color=\"#0d9488\">Accent</Badge>\n<SegmentedTagBadge name=\"product/ui\" />\n<CountBadge count={4}>\n  <Button variant=\"secondary\">Inbox</Button>\n</CountBadge>",
+      "props": [
+        {
+          "name": "color",
+          "type": "string",
+          "description": "Optional badge color."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "description": "CountBadge value."
+        }
+      ]
+    },
+    {
+      "id": "avatar",
+      "title": "Avatar",
+      "group": "Data display",
+      "summary": "Initials avatar. UserAvatar derives a stable hue from a user id. AvatarBadge adds status or a count.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Avatar",
+        "UserAvatar",
+        "AvatarBadge"
+      ],
+      "usage": "<Avatar name=\"Ada Lovelace\" />\n<UserAvatar userId=\"ada\" name=\"Ada Lovelace\" />\n<UserAvatar userId=\"grace\" name=\"Grace Hopper\" size=\"lg\" />\n<AvatarBadge status=\"online\"><Avatar name=\"Ada Lovelace\" /></AvatarBadge>\n<AvatarBadge count={3}><Avatar name=\"Alan Turing\" /></AvatarBadge>",
+      "props": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Display name used for initials."
+        },
+        {
+          "name": "src",
+          "type": "string",
+          "description": "Optional image URL."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg'",
+          "description": "Avatar size."
+        },
+        {
+          "name": "userId",
+          "type": "string",
+          "description": "UserAvatar seed for the background hue."
+        }
+      ]
+    },
+    {
+      "id": "list",
+      "title": "List",
+      "group": "Data display",
+      "summary": "Vertical list with static items and selectable buttons.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "List",
+        "ListItem",
+        "ListItemButton"
+      ],
+      "usage": "<List>\n  <ListItem secondary=\"Owner\" leading={<Avatar name=\"Ada Lovelace\" size=\"sm\" />}>\n    Ada Lovelace\n  </ListItem>\n  <ListItemButton selected>Assigned to me</ListItemButton>\n  <ListItemButton>Unassigned</ListItemButton>\n</List>",
+      "props": [
+        {
+          "name": "secondary",
+          "type": "ReactNode",
+          "description": "Supporting text on ListItem."
+        },
+        {
+          "name": "leading",
+          "type": "ReactNode",
+          "description": "Leading content such as an avatar."
+        },
+        {
+          "name": "selected",
+          "type": "boolean",
+          "description": "Selected ListItemButton state."
+        }
+      ]
+    },
+    {
+      "id": "table",
+      "title": "Table",
+      "group": "Data display",
+      "summary": "Sortable table with selection, growing, virtualization, and optional cell editing.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Table"
+      ],
+      "usage": "<Table\n  selectable\n  growing\n  growStep={4}\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right' },\n  ]}\n  rows={people}\n/>",
+      "props": [
+        {
+          "name": "columns",
+          "type": "TableColumn<T>[]",
+          "description": "Column id, header, accessor, optional sortValue and editable."
+        },
+        {
+          "name": "rows",
+          "type": "T[]",
+          "description": "Row data. Each row needs id."
+        },
+        {
+          "name": "selectable",
+          "type": "boolean",
+          "description": "Shows selection checkboxes."
+        },
+        {
+          "name": "selectedIds",
+          "type": "string[]",
+          "description": "Controlled selection. Omit for internal state."
+        },
+        {
+          "name": "onSelectedIdsChange",
+          "type": "(ids: string[]) => void",
+          "description": "Selection change callback."
+        },
+        {
+          "name": "onRowClick",
+          "type": "(row: T) => void",
+          "description": "Row click handler."
+        },
+        {
+          "name": "growing",
+          "type": "boolean",
+          "description": "Shows a More button that reveals extra rows."
+        },
+        {
+          "name": "virtualize",
+          "type": "boolean",
+          "description": "Renders only the visible window of rows."
+        }
+      ]
+    },
+    {
+      "id": "data-grid",
+      "title": "Data grid",
+      "group": "Data display",
+      "summary": "Table with search, selection, pagination, grouping, column toggle, editing, and optional virtualization.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DataGrid"
+      ],
+      "usage": "<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true },\n  ]}\n  rows={people}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  onRowsChange={setPeople}\n/>",
+      "props": [
+        {
+          "name": "columns",
+          "type": "TableColumn<T>[]",
+          "description": "Table columns. Mark editable columns for double-click editing."
+        },
+        {
+          "name": "rows",
+          "type": "T[]",
+          "description": "Full data set."
+        },
+        {
+          "name": "pageSize",
+          "type": "number",
+          "defaultValue": "8",
+          "description": "Rows per page."
+        },
+        {
+          "name": "getSearchText",
+          "type": "(row: T) => string",
+          "description": "Search haystack for a row."
+        },
+        {
+          "name": "groupBy",
+          "type": "(row: T) => string",
+          "description": "Groups rows under a shared label."
+        },
+        {
+          "name": "onRowsChange",
+          "type": "(rows: T[]) => void",
+          "description": "Called after an inline cell edit."
+        },
+        {
+          "name": "virtualize",
+          "type": "boolean",
+          "description": "Shows all filtered rows in a virtualized viewport."
+        }
+      ]
+    },
+    {
+      "id": "tree-view",
+      "title": "Tree view",
+      "group": "Data display",
+      "summary": "Expandable hierarchy of nodes.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TreeView"
+      ],
+      "usage": "<TreeView\n  defaultExpandedIds={['docs']}\n  nodes={[\n    { id: 'docs', label: 'Docs', children: [{ id: 'readme', label: 'README' }, { id: 'api', label: 'API', children: [{ id: 'table', label: 'Table' }] }] },\n    { id: 'src', label: 'src', children: [{ id: 'index', label: 'index.ts' }] },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "nodes",
+          "type": "TreeNode[]",
+          "description": "Nodes with id, label, and optional children."
+        },
+        {
+          "name": "defaultExpandedIds",
+          "type": "string[]",
+          "description": "Initially expanded nodes."
+        }
+      ]
+    },
+    {
+      "id": "accordion",
+      "title": "Accordion",
+      "group": "Data display",
+      "summary": "Stacked disclosure panels.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Accordion"
+      ],
+      "usage": "<Accordion\n  items={[\n    { id: '1', title: 'Tokens', content: 'Palettes, radii, and control height.' },\n    { id: '2', title: 'Overlays', content: 'Modal, drawer, popover, and menus.' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "items",
+          "type": "AccordionItem[]",
+          "description": "Panels with id, title, and content."
+        }
+      ]
+    },
+    {
+      "id": "image-list",
+      "title": "Image list",
+      "group": "Data display",
+      "summary": "Responsive image grid with optional titles.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ImageList"
+      ],
+      "usage": "<ImageList\n  items={[\n    { id: '1', src: river, alt: 'River', title: 'River' },\n    { id: '2', src: canyon, alt: 'Canyon', title: 'Canyon' },\n    { id: '3', src: dog, alt: 'Dog', title: 'Dog' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "items",
+          "type": "ImageListItem[]",
+          "description": "Images with id, src, alt, and optional title."
+        }
+      ]
+    },
+    {
+      "id": "feedback",
+      "title": "Feedback",
+      "group": "Feedback",
+      "index": true,
+      "summary": "Status, loading, empty, and notification surfaces."
+    },
+    {
+      "id": "banner",
+      "title": "Banner",
+      "group": "Feedback",
+      "summary": "Inline status message.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Banner"
+      ],
+      "usage": "<Banner tone=\"info\">Informational banner</Banner>\n<Banner tone=\"success\">Build succeeded.</Banner>\n<Banner tone=\"warn\">Dark palette still needs a visual pass.</Banner>\n<Banner tone=\"error\">Upload callback is missing in this host.</Banner>",
+      "props": [
+        {
+          "name": "tone",
+          "type": "'info' | 'success' | 'warn' | 'error'",
+          "defaultValue": "'info'",
+          "description": "Status tone."
+        }
+      ]
+    },
+    {
+      "id": "toast",
+      "title": "Toast",
+      "group": "Feedback",
+      "summary": "Transient notification. Wrap the app in ToastProvider and call useToast().",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ToastProvider",
+        "useToast"
+      ],
+      "usage": "const { showToast } = useToast();\nshowToast({ title: 'Saved', message: 'Profile updated.', tone: 'success' });\nshowToast({ message: 'Could not reach the server.', tone: 'error' });",
+      "props": [
+        {
+          "name": "message",
+          "type": "string",
+          "description": "Toast body."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Optional heading."
+        },
+        {
+          "name": "tone",
+          "type": "'info' | 'success' | 'error'",
+          "defaultValue": "'info'",
+          "description": "Toast tone. Errors stay longer."
+        }
+      ]
+    },
+    {
+      "id": "tooltip",
+      "title": "Tooltip",
+      "group": "Feedback",
+      "summary": "Hint rendered in a portal, with placement and delay.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Tooltip"
+      ],
+      "usage": "<Tooltip label=\"Copy public URL\"><Button variant=\"secondary\">Hover me</Button></Tooltip>\n<Tooltip label=\"Opens below\" placement=\"bottom\"><Button variant=\"ghost\">Bottom</Button></Tooltip>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Hint text."
+        },
+        {
+          "name": "placement",
+          "type": "'top' | 'bottom' | 'left' | 'right'",
+          "defaultValue": "'top'",
+          "description": "Preferred side of the anchor."
+        },
+        {
+          "name": "delay",
+          "type": "number",
+          "defaultValue": "200",
+          "description": "Milliseconds before the hint appears."
+        }
+      ]
+    },
+    {
+      "id": "spinner",
+      "title": "Spinner",
+      "group": "Feedback",
+      "summary": "Indeterminate loading indicator.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Spinner"
+      ],
+      "usage": "<Spinner />",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "defaultValue": "'Loading'",
+          "description": "Accessible label."
+        }
+      ]
+    },
+    {
+      "id": "progress",
+      "title": "Progress",
+      "group": "Feedback",
+      "summary": "Linear progress. Omit value for an indeterminate bar.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "LinearProgress"
+      ],
+      "usage": "<LinearProgress />\n<LinearProgress value={64} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "number",
+          "description": "Percentage from 0 to 100. Omit for indeterminate."
+        }
+      ]
+    },
+    {
+      "id": "skeleton",
+      "title": "Skeleton",
+      "group": "Feedback",
+      "summary": "Placeholder shapes while content loads.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Skeleton",
+        "PageLoadingSkeleton"
+      ],
+      "usage": "<Skeleton variant=\"circular\" width={40} height={40} />\n<Skeleton variant=\"text\" width=\"40%\" />\n<Skeleton variant=\"rect\" width={120} height={48} />\n<PageLoadingSkeleton />",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'text' | 'circular' | 'rect'",
+          "description": "Placeholder shape."
+        },
+        {
+          "name": "width",
+          "type": "number | string",
+          "description": "Width."
+        },
+        {
+          "name": "height",
+          "type": "number | string",
+          "description": "Height."
+        }
+      ]
+    },
+    {
+      "id": "empty-state",
+      "title": "Empty state",
+      "group": "Feedback",
+      "summary": "Placeholder for empty collections, with optional primary action.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "EmptyState"
+      ],
+      "usage": "<EmptyState\n  title=\"No archived boards\"\n  message=\"Archived Kanban boards will show up here.\"\n  primaryAction={{ label: 'Create board', onClick: createBoard }}\n/>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Heading."
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "Supporting copy."
+        },
+        {
+          "name": "primaryAction",
+          "type": "{ label, onClick }",
+          "description": "Optional call to action."
+        }
+      ]
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation",
+      "group": "Navigation",
+      "index": true,
+      "summary": "Wayfinding components for pages, steps, and menus."
+    },
+    {
+      "id": "sidebar",
+      "title": "Sidebar",
+      "group": "Navigation",
+      "summary": "App rail with pin, hover expand, nested items, and section labels.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Sidebar"
+      ],
+      "usage": "<Sidebar brand=\"TSUI\" persistKey=\"app.sidebar\" items={items} />",
+      "props": [
+        {
+          "name": "items",
+          "type": "SidebarItem[]",
+          "description": "Items with id, label, icon, section, children, and onClick."
+        },
+        {
+          "name": "persistKey",
+          "type": "string | false",
+          "description": "localStorage key for the pin state."
+        },
+        {
+          "name": "pinned",
+          "type": "boolean",
+          "description": "Controlled pin state."
+        },
+        {
+          "name": "defaultGroupsOpen",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Whether nested groups start expanded. Active groups stay open."
+        }
+      ],
+      "notes": [
+        "Collapsed width is a rail. Hover expands as an overlay. Pin reserves layout width.",
+        "The docs menu starts groups collapsed and opens the active type automatically."
+      ]
+    },
+    {
+      "id": "app-bar",
+      "title": "App bar",
+      "group": "Navigation",
+      "summary": "Top bar with title and trailing actions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "AppBar"
+      ],
+      "usage": "<AppBar title=\"Workspace\" trailing={<Button size=\"sm\">Share</Button>} position=\"static\" />",
+      "props": [
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "Bar title."
+        },
+        {
+          "name": "trailing",
+          "type": "ReactNode",
+          "description": "Right-side actions."
+        },
+        {
+          "name": "position",
+          "type": "'static' | 'sticky' | 'fixed'",
+          "defaultValue": "'sticky'",
+          "description": "Positioning."
+        }
+      ]
+    },
+    {
+      "id": "breadcrumbs",
+      "title": "Breadcrumbs",
+      "group": "Navigation",
+      "summary": "Path trail for hierarchical pages.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Breadcrumbs"
+      ],
+      "usage": "<Breadcrumbs\n  items={[\n    { id: 'lib', label: 'Library', onClick: openLibrary },\n    { id: 'docs', label: 'Docs' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "items",
+          "type": "BreadcrumbItem[]",
+          "description": "Trail items with id, label, and optional onClick."
+        }
+      ]
+    },
+    {
+      "id": "pagination",
+      "title": "Pagination",
+      "group": "Navigation",
+      "summary": "Page controls for paged collections.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Pagination"
+      ],
+      "usage": "<Pagination page={page} count={4} onChange={setPage} />",
+      "props": [
+        {
+          "name": "page",
+          "type": "number",
+          "description": "Current page, 1-based."
+        },
+        {
+          "name": "count",
+          "type": "number",
+          "description": "Total pages."
+        },
+        {
+          "name": "onChange",
+          "type": "(page: number) => void",
+          "description": "Called with the next page."
+        }
+      ]
+    },
+    {
+      "id": "stepper",
+      "title": "Stepper",
+      "group": "Navigation",
+      "summary": "Progress indicator for multi-step flows. Wizard uses this for the step header.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Stepper"
+      ],
+      "usage": "<Stepper\n  activeStep={step}\n  onStepClick={setStep}\n  steps={[\n    { id: 'a', label: 'Details' },\n    { id: 'b', label: 'Review' },\n    { id: 'c', label: 'Publish', optional: 'Optional' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "activeStep",
+          "type": "number",
+          "description": "Current step index."
+        },
+        {
+          "name": "steps",
+          "type": "StepperStep[]",
+          "description": "Steps with id, label, and optional caption."
+        },
+        {
+          "name": "onStepClick",
+          "type": "(index: number) => void",
+          "description": "Makes steps clickable."
+        },
+        {
+          "name": "orientation",
+          "type": "'horizontal' | 'vertical'",
+          "defaultValue": "'horizontal'",
+          "description": "Layout direction."
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "When true, upcoming steps cannot be selected."
+        }
+      ]
+    },
+    {
+      "id": "tabs",
+      "title": "Tabs",
+      "group": "Navigation",
+      "summary": "Tab list with matching TabPanel content. PageTabs is the page-level variant.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Tabs",
+        "TabPanel",
+        "PageTabs"
+      ],
+      "usage": "<Tabs\n  value={tab}\n  onChange={setTab}\n  tabs={[\n    { id: 'one', label: 'Overview' },\n    { id: 'two', label: 'Activity' },\n  ]}\n/>\n<TabPanel value=\"one\" active={tab}>Overview panel</TabPanel>\n<TabPanel value=\"two\" active={tab}>Activity panel</TabPanel>",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Active tab id."
+        },
+        {
+          "name": "tabs",
+          "type": "Array<{ id, label }>",
+          "description": "Tab definitions."
+        },
+        {
+          "name": "onChange",
+          "type": "(id: string) => void",
+          "description": "Called with the next tab id."
+        }
+      ]
+    },
+    {
+      "id": "bottom-navigation",
+      "title": "Bottom navigation",
+      "group": "Navigation",
+      "summary": "Compact destination bar, typically for narrow layouts.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "BottomNavigation"
+      ],
+      "usage": "<BottomNavigation\n  value={value}\n  onChange={setValue}\n  items={[\n    { id: 'home', label: 'Home' },\n    { id: 'search', label: 'Search' },\n    { id: 'me', label: 'Profile' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Active item id."
+        },
+        {
+          "name": "items",
+          "type": "BottomNavItem[]",
+          "description": "Destinations."
+        },
+        {
+          "name": "onChange",
+          "type": "(id: string) => void",
+          "description": "Called with the next id."
+        }
+      ]
+    },
+    {
+      "id": "menubar",
+      "title": "Menubar",
+      "group": "Navigation",
+      "summary": "Desktop-style menu bar with nested commands.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Menubar"
+      ],
+      "usage": "<Menubar\n  menus={[\n    { id: 'file', label: 'File', items: [{ id: 'new', label: 'New' }, { id: 'save', label: 'Save' }] },\n    { id: 'edit', label: 'Edit', items: [{ id: 'undo', label: 'Undo' }] },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "menus",
+          "type": "MenubarMenu[]",
+          "description": "Top-level menus and their items."
+        }
+      ]
+    },
+    {
+      "id": "dropdown",
+      "title": "Dropdown menu",
+      "group": "Navigation",
+      "summary": "Button that opens a list of actions. Items can nest, disable, or act as separators. ContextMenu opens on right click.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DropdownMenu"
+      ],
+      "usage": "<DropdownMenu\n  label=\"More actions\"\n  items={[\n    { id: 'dup', label: 'Duplicate', onClick: duplicate },\n    {\n      id: 'move',\n      label: 'Move to',\n      children: [\n        { id: 'inbox', label: 'Inbox', onClick: moveToInbox },\n        { id: 'later', label: 'Later', onClick: moveToLater },\n      ],\n    },\n    { id: 'sep', label: '', separator: true },\n    { id: 'archive', label: 'Archive', onClick: archive },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Trigger label."
+        },
+        {
+          "name": "items",
+          "type": "DropdownItem[]",
+          "description": "Menu actions, nested children, separators, and disabled items."
+        }
+      ]
+    },
+    {
+      "id": "link",
+      "title": "Link",
+      "group": "Navigation",
+      "summary": "Themed anchor.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Link"
+      ],
+      "usage": "<Link href=\"https://example.com\">Example link</Link>",
+      "props": [
+        {
+          "name": "href",
+          "type": "string",
+          "description": "Destination URL."
+        }
+      ]
+    },
+    {
+      "id": "layout",
+      "title": "Layout",
+      "group": "Layout",
+      "index": true,
+      "summary": "Primitives for stacking, grids, surfaces, and page chrome."
+    },
+    {
+      "id": "card",
+      "title": "Card",
+      "group": "Layout",
+      "summary": "Bordered surface for grouped content.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Card",
+        "Typography"
+      ],
+      "usage": "<Card>\n  <Typography variant=\"h4\">Profile</Typography>\n  <p>Cards group related content on a bordered surface.</p>\n</Card>",
+      "props": [
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names."
+        }
+      ]
+    },
+    {
+      "id": "layout-primitives",
+      "title": "Layout primitives",
+      "group": "Layout",
+      "summary": "Box, Stack, Container, Grid, GridItem, Masonry, Paper, and Divider.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Box",
+        "Stack",
+        "Container",
+        "Grid",
+        "GridItem",
+        "Masonry",
+        "Paper",
+        "Divider"
+      ],
+      "usage": "<Stack gap={3}>\n  <Grid columns={3} gap={3}>\n    <GridItem span={2}>\n      <Paper>Grid span 2</Paper>\n    </GridItem>\n    <GridItem span={1}>\n      <Paper elevation={2}>Paper</Paper>\n    </GridItem>\n  </Grid>\n  <Divider />\n  <Masonry columns={3}>\n    <Card>Short</Card>\n    <Card>Taller masonry block with extra copy so the columns stagger.</Card>\n    <Card>Another card</Card>\n  </Masonry>\n</Stack>",
+      "props": [
+        {
+          "name": "gap",
+          "type": "number | string",
+          "description": "Stack spacing. Numbers map to 0.25rem steps."
+        },
+        {
+          "name": "columns",
+          "type": "number",
+          "description": "Grid or Masonry column count."
+        },
+        {
+          "name": "span",
+          "type": "number",
+          "description": "GridItem column span."
+        },
+        {
+          "name": "elevation",
+          "type": "0 | 1 | 2 | 3",
+          "description": "Paper shadow level."
+        }
+      ]
+    },
+    {
+      "id": "page-chrome",
+      "title": "Page chrome",
+      "group": "Layout",
+      "summary": "Sticky page actions, collapsible filters, and a loading skeleton for page shells.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PageStickyChrome",
+        "PageStickyActions",
+        "CollapsibleFilterPanel",
+        "PageLoadingSkeleton"
+      ],
+      "usage": "<CollapsibleFilterPanel title=\"Saved filters\" activeCount={1} defaultOpen>\n  <Checkbox label=\"Assigned to me\" defaultChecked />\n</CollapsibleFilterPanel>\n<PageStickyChrome>\n  <PageStickyActions>\n    <Button size=\"sm\">Publish</Button>\n    <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n  </PageStickyActions>\n</PageStickyChrome>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Filter panel title."
+        },
+        {
+          "name": "activeCount",
+          "type": "number",
+          "description": "Badge count of active filters."
+        }
+      ]
+    },
+    {
+      "id": "auth-shell",
+      "title": "Auth shell",
+      "group": "Layout",
+      "summary": "Centered sign-in layout with brand, title, and form slot. The page owns the sign-in flow.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "AuthShell"
+      ],
+      "usage": "<AuthShell title=\"Sign in\" description=\"Use your workspace account.\" footer=\"Need an invite? Ask an admin.\">\n  <form onSubmit={continueWithEmail}>\n    <Field label=\"Email\" htmlFor=\"auth-email\">\n      <TextBox id=\"auth-email\" type=\"email\" value={email} onChange={(event) => setEmail(event.target.value)} />\n    </Field>\n    <Button type=\"submit\">Continue</Button>\n  </form>\n</AuthShell>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Form heading."
+        },
+        {
+          "name": "description",
+          "type": "string",
+          "description": "Supporting copy."
+        },
+        {
+          "name": "brand",
+          "type": "string",
+          "defaultValue": "'TSUI'",
+          "description": "Brand name when no logo is set."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Form or confirmation content for the current step."
+        }
+      ],
+      "notes": [
+        "AuthShell only provides the centered layout. Continue, Sign in, validation, and step changes belong to the page.",
+        "In this example: Continue asks for a password, Sign in confirms, Start over returns to email."
+      ]
+    },
+    {
+      "id": "overlays",
+      "title": "Overlays",
+      "group": "Overlays",
+      "index": true,
+      "summary": "Modal dialogs, drawers, popovers, and lightboxes. These surfaces portal to the document body."
+    },
+    {
+      "id": "modal",
+      "title": "Modal",
+      "group": "Overlays",
+      "summary": "Dialog with title, body, footer, and Escape-to-close.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Modal"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Open modal</Button>\n<Modal\n  open={open}\n  title=\"Invite teammate\"\n  onClose={close}\n  footer={\n    <>\n      <Button variant=\"ghost\" onClick={close}>Cancel</Button>\n      <Button onClick={sendInvite}>Send invite</Button>\n    </>\n  }\n>\n  <Field label=\"Email\" htmlFor=\"invite-email\">\n    <TextBox id=\"invite-email\" type=\"email\" placeholder=\"teammate@example.com\" />\n  </Field>\n</Modal>",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Visibility."
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "description": "Dialog title."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg' | 'xl'",
+          "defaultValue": "'md'",
+          "description": "Dialog width."
+        },
+        {
+          "name": "footer",
+          "type": "ReactNode",
+          "description": "Action row."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "description": "Called on close button, backdrop, or Escape."
+        }
+      ]
+    },
+    {
+      "id": "confirm-modal",
+      "title": "Confirm modal",
+      "group": "Overlays",
+      "summary": "Confirmation or alert dialog with optional danger styling.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ConfirmModal"
+      ],
+      "usage": "<Button variant=\"danger\" onClick={() => setConfirmOpen(true)}>Confirm delete</Button>\n<Button variant=\"secondary\" onClick={() => setAlertOpen(true)}>Show alert</Button>\n<ConfirmModal\n  open={confirmOpen}\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  danger\n  onCancel={close}\n  onConfirm={remove}\n/>\n<ConfirmModal open={alertOpen} mode=\"alert\" title=\"Export ready\" message=\"The CSV is available in Downloads.\" onCancel={closeAlert} />",
+      "props": [
+        {
+          "name": "mode",
+          "type": "'confirm' | 'alert'",
+          "defaultValue": "'confirm'",
+          "description": "Alert hides Cancel."
+        },
+        {
+          "name": "danger",
+          "type": "boolean",
+          "description": "Danger confirm button."
+        },
+        {
+          "name": "message",
+          "type": "ReactNode",
+          "description": "Body copy."
+        }
+      ]
+    },
+    {
+      "id": "prompt-modal",
+      "title": "Prompt modal",
+      "group": "Overlays",
+      "summary": "Dialog that asks for a single text value.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PromptModal"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Rename view</Button>\n<PromptModal\n  open={open}\n  title=\"Rename view\"\n  label=\"Name\"\n  initialValue={name}\n  onCancel={close}\n  onConfirm={save}\n/>",
+      "props": [
+        {
+          "name": "label",
+          "type": "string",
+          "description": "Field label."
+        },
+        {
+          "name": "initialValue",
+          "type": "string",
+          "description": "Starting value."
+        },
+        {
+          "name": "onConfirm",
+          "type": "(value: string) => void",
+          "description": "Called with the submitted text."
+        }
+      ]
+    },
+    {
+      "id": "whats-new",
+      "title": "What's new",
+      "group": "Overlays",
+      "summary": "Release notes dialog.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "WhatsNewModal"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>What's new</Button>\n<WhatsNewModal\n  open={open}\n  mode=\"full\"\n  currentVersion=\"0.1.0\"\n  onClose={close}\n  entries={[\n    {\n      version: '0.1.0',\n      date: '2026-12-19',\n      title: 'First release',\n      items: ['Themes and forms', 'Markdown editor', 'Kanban, Gantt, and Timeline'],\n    },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "entries",
+          "type": "WhatsNewEntry[]",
+          "description": "Version, date, title, and items."
+        },
+        {
+          "name": "currentVersion",
+          "type": "string",
+          "description": "Highlighted version."
+        }
+      ]
+    },
+    {
+      "id": "drawer",
+      "title": "Drawer",
+      "group": "Overlays",
+      "summary": "Side panel for filters, settings, or secondary flows.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Drawer"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Open drawer</Button>\n<Drawer open={open} title=\"Filters\" onClose={close}>\n  <CheckboxGroup>\n    <Checkbox label=\"Only my items\" defaultChecked />\n    <Checkbox label=\"Hide completed\" />\n  </CheckboxGroup>\n  <Button onClick={close}>Apply</Button>\n</Drawer>",
+      "props": [
+        {
+          "name": "side",
+          "type": "'left' | 'right'",
+          "defaultValue": "'right'",
+          "description": "Edge the drawer opens from."
+        },
+        {
+          "name": "size",
+          "type": "'sm' | 'md' | 'lg'",
+          "defaultValue": "'md'",
+          "description": "Drawer width."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "description": "Called on close or Escape."
+        }
+      ]
+    },
+    {
+      "id": "popover",
+      "title": "Popover",
+      "group": "Overlays",
+      "summary": "Anchored floating panel.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Popover"
+      ],
+      "usage": "<Popover anchor={<Button variant=\"secondary\">Popover</Button>}>Filter options go here.</Popover>",
+      "props": [
+        {
+          "name": "anchor",
+          "type": "ReactNode",
+          "description": "Trigger element."
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Optional controlled visibility."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "description": "Called when the popover should close."
+        }
+      ]
+    },
+    {
+      "id": "lightbox",
+      "title": "Lightbox",
+      "group": "Overlays",
+      "summary": "Full-screen image or Mermaid preview.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ImageLightbox",
+        "MermaidLightbox"
+      ],
+      "usage": "<Button onClick={() => setSrc('https://picsum.photos/id/1015/1200/800')}>Open image</Button>\n<ImageLightbox src={src} alt=\"River\" onClose={() => setSrc(null)} />",
+      "props": [
+        {
+          "name": "src",
+          "type": "string | null",
+          "description": "Image URL. Null keeps the lightbox closed."
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "description": "Called on close or Escape."
+        }
+      ]
+    },
+    {
+      "id": "utilities",
+      "title": "Utilities",
+      "group": "Utilities",
+      "index": true,
+      "summary": "Low-level helpers used by overlays and responsive layouts."
+    },
+    {
+      "id": "portal",
+      "title": "Portal",
+      "group": "Utilities",
+      "summary": "Renders children into document.body, or another container.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Portal"
+      ],
+      "usage": "<p>The paragraph below is rendered with Portal into this box.</p>\n<div ref={setHost} />\n{host ? (\n  <Portal container={host}>\n    <Banner tone=\"success\">Mounted by Portal in this container.</Banner>\n  </Portal>\n) : null}",
+      "props": [
+        {
+          "name": "container",
+          "type": "Element",
+          "description": "Optional mount node. Defaults to document.body."
+        }
+      ]
+    },
+    {
+      "id": "click-away",
+      "title": "Click away",
+      "group": "Utilities",
+      "summary": "Calls a handler when the user clicks outside the wrapped content.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ClickAwayListener"
+      ],
+      "usage": "<ClickAwayListener onClickAway={() => setOpen(false)}>\n  <Button variant=\"secondary\" onClick={() => setOpen(true)}>Open panel</Button>\n  {open ? <Card>Click outside this panel to close it.</Card> : null}\n</ClickAwayListener>",
+      "props": [
+        {
+          "name": "onClickAway",
+          "type": "() => void",
+          "description": "Outside click handler."
+        }
+      ]
+    },
+    {
+      "id": "backdrop",
+      "title": "Backdrop",
+      "group": "Utilities",
+      "summary": "Full-screen dimmed layer behind overlays.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Backdrop"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Show backdrop</Button>\n<Backdrop open={open} onClick={() => setOpen(false)} />",
+      "props": [
+        {
+          "name": "open",
+          "type": "boolean",
+          "description": "Visibility."
+        },
+        {
+          "name": "invisible",
+          "type": "boolean",
+          "description": "Keeps the hit area without dimming."
+        }
+      ]
+    },
+    {
+      "id": "media-query",
+      "title": "Media query",
+      "group": "Utilities",
+      "summary": "Hook that tracks a CSS media query.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "useMediaQuery"
+      ],
+      "usage": "const compact = useMediaQuery('(max-width: 960px)');\n<Banner>{compact ? 'Viewport is compact.' : 'Viewport is wide.'}</Banner>",
+      "props": [
+        {
+          "name": "query",
+          "type": "string",
+          "description": "Media query string."
+        }
+      ]
+    },
+    {
+      "id": "no-ssr",
+      "title": "No SSR",
+      "group": "Utilities",
+      "summary": "Renders children only after mount, with an optional fallback.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "NoSsr"
+      ],
+      "usage": "<NoSsr fallback={<Spinner />}>\n  <Banner tone=\"success\">Mounted in the browser.</Banner>\n</NoSsr>",
+      "props": [
+        {
+          "name": "fallback",
+          "type": "ReactNode",
+          "description": "Shown during SSR or before mount."
+        }
+      ]
+    },
+    {
+      "id": "scroll-top",
+      "title": "Scroll to top",
+      "group": "Utilities",
+      "summary": "Button that appears after the window scrolls past a threshold.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ScrollToTopButton"
+      ],
+      "usage": "<ScrollToTopButton threshold={320} />",
+      "props": [
+        {
+          "name": "threshold",
+          "type": "number",
+          "defaultValue": "320",
+          "description": "Scroll distance before the button appears."
+        }
+      ],
+      "notes": [
+        "This control listens to window scroll."
+      ]
+    },
+    {
+      "id": "markdown",
+      "title": "Markdown",
+      "group": "Content",
+      "summary": "Editor and preview with GFM, frontmatter, callouts, tasks, math, Mermaid with ELK layout, folds, TOC, and footnotes.",
+      "importPath": "@tiag0ss/tsui/markdown",
+      "importNames": [
+        "MarkdownEditor"
+      ],
+      "usage": "<MarkdownEditor\n  value={markdown}\n  onChange={setMarkdown}\n  onUpload={async (file) => ({ url: URL.createObjectURL(file), name: file.name })}\n/>",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Editor source."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called when the source changes."
+        },
+        {
+          "name": "onUpload",
+          "type": "(file: File) => Promise<{ url, name }>",
+          "description": "Optional image upload. The library does not call application APIs."
+        },
+        {
+          "name": "defaultMode",
+          "type": "'edit' | 'split' | 'preview'",
+          "description": "Initial editor mode."
+        }
+      ],
+      "notes": [
+        "Mermaid diagrams use ELK layout, orthogonal edges, and the active theme tokens. Click a diagram or Expand to open the lightbox."
+      ]
+    },
+    {
+      "id": "markdown-preview",
+      "title": "Markdown preview",
+      "group": "Content",
+      "summary": "Read-only Markdown render with GFM, callouts, math, Mermaid, folds, TOC, and footnotes.",
+      "importPath": "@tiag0ss/tsui/markdown",
+      "importNames": [
+        "MarkdownPreview",
+        "renderMarkdown"
+      ],
+      "usage": "<MarkdownPreview markdown={markdown} />",
+      "props": [
+        {
+          "name": "markdown",
+          "type": "string",
+          "description": "Markdown source, including optional frontmatter."
+        },
+        {
+          "name": "className",
+          "type": "string",
+          "description": "Extra class names on the preview root."
+        }
+      ]
+    },
+    {
+      "id": "boards",
+      "title": "Boards",
+      "group": "Boards",
+      "index": true,
+      "summary": "Kanban, Gantt, Timeline, and Scheduler. Pass generic models and persist through callbacks."
+    },
+    {
+      "id": "kanban",
+      "title": "Kanban",
+      "group": "Boards",
+      "summary": "Column board with drag and drop, filters, and a column picker.",
+      "importPath": "@tiag0ss/tsui/kanban",
+      "importNames": [
+        "KanbanBoard"
+      ],
+      "usage": "<KanbanBoard\n  columns={[\n    { id: 'backlog', label: 'Backlog' },\n    { id: 'ready', label: 'Ready' },\n    { id: 'doing', label: 'Doing', color: '#0d9488' },\n    { id: 'review', label: 'Review' },\n    { id: 'done', label: 'Done' },\n  ]}\n  items={items}\n  filters={[\n    { id: 'q', label: 'Search', type: 'search', placeholder: 'Search cards' },\n    { id: 'owner', label: 'Owner', type: 'select', field: 'meta.owner', options: [{ value: 'Ada', label: 'Ada' }] },\n  ]}\n  onItemMove={(payload) => setItems(payload.items)}\n  onItemClick={(item) => showToast({ message: item.title })}\n/>",
+      "props": [
+        {
+          "name": "columns",
+          "type": "KanbanColumn[]",
+          "description": "Columns with id, label, and optional color."
+        },
+        {
+          "name": "items",
+          "type": "KanbanItem[]",
+          "description": "Cards with id, columnId, and title."
+        },
+        {
+          "name": "filters",
+          "type": "KanbanFilterDef[]",
+          "description": "Search, select, multiselect, or toggle filters."
+        },
+        {
+          "name": "onItemMove",
+          "type": "(payload) => void",
+          "description": "Called after a card moves."
+        },
+        {
+          "name": "onItemClick",
+          "type": "(item) => void",
+          "description": "Card click handler."
+        },
+        {
+          "name": "labels",
+          "type": "KanbanBoardLabels",
+          "description": "Translated toolbar strings."
+        }
+      ]
+    },
+    {
+      "id": "gantt",
+      "title": "Gantt",
+      "group": "Boards",
+      "summary": "Timeline chart with groups, parent rows, scales, and optional editing.",
+      "importPath": "@tiag0ss/tsui/gantt",
+      "importNames": [
+        "GanttChart"
+      ],
+      "usage": "<GanttChart\n  editable\n  onItemsChange={setItems}\n  items={[\n    { id: 'lib', label: 'TSUI 0.1', start: '2026-12-08', end: '2026-12-22', group: 'Release' },\n    { id: 'theme', label: 'Themes', start: '2026-12-08', end: '2026-12-12', parentId: 'lib', color: '#0d9488' },\n    { id: 'md', label: 'Markdown', start: '2026-12-11', end: '2026-12-18', parentId: 'lib', color: '#0369a1' },\n    { id: 'boards', label: 'Boards', start: '2026-12-16', end: '2026-12-22', parentId: 'lib', color: '#059669' },\n    { id: 'docs', label: 'Docs', start: '2026-12-19', end: '2026-12-21', group: 'Release', color: '#7c3aed' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "items",
+          "type": "GanttItem[]",
+          "description": "Rows with id, label, start, end, optional group and parentId."
+        },
+        {
+          "name": "scale",
+          "type": "'day' | 'week' | 'month' | 'custom'",
+          "defaultValue": "'week'",
+          "description": "Initial scale."
+        },
+        {
+          "name": "editable",
+          "type": "boolean",
+          "description": "Enables move and resize."
+        },
+        {
+          "name": "onItemsChange",
+          "type": "(items) => void",
+          "description": "Called after an edit."
+        }
+      ]
+    },
+    {
+      "id": "timeline",
+      "title": "Timeline",
+      "group": "Boards",
+      "summary": "Vertical event list with time, badge, and optional click handler.",
+      "importPath": "@tiag0ss/tsui/timeline",
+      "importNames": [
+        "Timeline"
+      ],
+      "usage": "<Card>\n  <Timeline\n    items={[\n      { id: 't1', title: 'Package scaffolded', at: '19 Dec 09:10', badge: 'setup', subtitle: 'pnpm, tsup, exports' },\n      { id: 't2', title: 'Theme runtime landed', at: '19 Dec 14:40', color: '#0d9488' },\n      { id: 't3', title: 'Markdown extracted', at: '19 Dec 18:05', subtitle: 'Preview, editor, Mermaid' },\n      { id: 't4', title: 'Boards extracted', at: '19 Dec 21:20', badge: 'kanban' },\n      { id: 't5', title: 'Docs playground', at: '19 Dec 23:33', subtitle: 'Menu by type' },\n    ]}\n  />\n</Card>",
+      "props": [
+        {
+          "name": "items",
+          "type": "TimelineItem[]",
+          "description": "Events with id, title, at, and optional subtitle, badge, color."
+        },
+        {
+          "name": "onItemClick",
+          "type": "(item) => void",
+          "description": "Event click handler."
+        }
+      ]
+    },
+    {
+      "id": "scheduler",
+      "title": "Scheduler",
+      "group": "Boards",
+      "summary": "Month calendar of dated events.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Scheduler"
+      ],
+      "usage": "<Scheduler\n  events={[\n    { id: '1', title: 'Design review', date: '2026-12-19' },\n    { id: '2', title: 'Ship docs', date: '2026-12-22', color: '#0369a1' },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "events",
+          "type": "SchedulerEvent[]",
+          "description": "Events with id, title, date, and optional color."
+        }
+      ]
+    },
+    {
+      "id": "charts",
+      "title": "Charts",
+      "group": "Data display",
+      "summary": "Bar, line, area, scatter, and pie charts with axes, legend, and wheel zoom.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "BarChart",
+        "LineChart",
+        "AreaChart",
+        "ScatterChart",
+        "PieChart"
+      ],
+      "usage": "const chart = [\n  { label: 'Mon', value: 8 },\n  { label: 'Tue', value: 12 },\n  { label: 'Wed', value: 7 },\n  { label: 'Thu', value: 15 },\n  { label: 'Fri', value: 11 },\n];\n\n<BarChart data={chart} />\n<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>\n<AreaChart data={chart} />\n<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />\n<PieChart data={chart.slice(0, 3)} />",
+      "props": [
+        {
+          "name": "data",
+          "type": "ChartPoint[]",
+          "description": "Points with label, value, and optional color."
+        },
+        {
+          "name": "series",
+          "type": "ChartSeries[]",
+          "description": "Named series for multi-line or grouped bars."
+        },
+        {
+          "name": "categories",
+          "type": "string[]",
+          "description": "X-axis labels when using series."
+        },
+        {
+          "name": "zoom",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Wheel zoom on cartesian charts."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "description": "Cartesian chart height."
+        },
+        {
+          "name": "size",
+          "type": "number",
+          "description": "Pie chart size."
+        }
+      ]
+    },
+    {
+      "id": "color-picker",
+      "title": "Color picker",
+      "group": "Inputs",
+      "summary": "Saturation panel, hue slider, hex, and RGB fields.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ColorPicker"
+      ],
+      "usage": "<ColorPicker value={color} onChange={setColor} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Hex color."
+        },
+        {
+          "name": "onChange",
+          "type": "(color: string) => void",
+          "description": "Called with the next hex color."
+        }
+      ]
+    },
+    {
+      "id": "color-palette",
+      "title": "Color palette",
+      "group": "Inputs",
+      "summary": "Swatch grid with a selected check and optional popover trigger.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ColorPalette",
+        "ColorPalettePopover"
+      ],
+      "usage": "<ColorPalette value={color} onChange={setColor} />\n<ColorPalettePopover value={color} onChange={setColor} />",
+      "props": [
+        {
+          "name": "colors",
+          "type": "string[]",
+          "description": "Hex swatches. Defaults to the library palette."
+        },
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Selected hex color."
+        }
+      ]
+    },
+    {
+      "id": "file-uploader",
+      "title": "File uploader",
+      "group": "Inputs",
+      "summary": "Drag-and-drop file picker.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "FileUploader",
+        "UploadCollection"
+      ],
+      "usage": "<FileUploader\n  multiple\n  onFiles={(next) => setFiles((current) => [\n    ...current,\n    ...next.map((file) => ({ id: `${file.name}-${file.size}`, name: file.name, size: file.size, status: 'done' })),\n  ])}\n/>\n<UploadCollection items={files} onRemove={(id) => setFiles((current) => current.filter((item) => item.id !== id))} />",
+      "props": [
+        {
+          "name": "onFiles",
+          "type": "(files: File[]) => void",
+          "description": "Called with the chosen files."
+        },
+        {
+          "name": "accept",
+          "type": "string",
+          "description": "Native accept filter."
+        }
+      ]
+    },
+    {
+      "id": "multi-input",
+      "title": "Multi input",
+      "group": "Inputs",
+      "summary": "Token input with optional suggestions. Tokenizer is the same control without suggestions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "MultiInput",
+        "Tokenizer"
+      ],
+      "usage": "<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n// initial tokens: Ada"
+    },
+    {
+      "id": "search",
+      "title": "Search",
+      "group": "Inputs",
+      "summary": "Search field with scopes, suggestions, and show more.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Search"
+      ],
+      "usage": "<Search\n  value={query}\n  onChange={setQuery}\n  scope={scope}\n  onScopeChange={setScope}\n  scopes={[{ id: 'all', label: 'All' }, { id: 'people', label: 'People' }]}\n  suggestions={[\n    { id: '1', title: 'Ada Lovelace', description: 'Owner' },\n    { id: '2', title: 'Alan Turing', description: 'Editor' },\n    { id: '3', title: 'Grace Hopper', description: 'Reviewer' },\n    { id: '4', title: 'Linus Torvalds', description: 'Viewer' },\n    { id: '5', title: 'Margaret Hamilton', description: 'Owner' },\n    { id: '6', title: 'Katherine Johnson', description: 'Editor' },\n  ]}\n/>"
+    },
+    {
+      "id": "range-slider",
+      "title": "Range slider",
+      "group": "Inputs",
+      "summary": "Two-thumb slider for a numeric interval.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "RangeSlider"
+      ],
+      "usage": "<RangeSlider label=\"Score\" value={range} onChange={setRange} />"
+    },
+    {
+      "id": "dynamic-date-range",
+      "title": "Dynamic date range",
+      "group": "Inputs",
+      "summary": "Relative ranges such as Today or Last 7 days, plus a custom interval.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DynamicDateRange"
+      ],
+      "usage": "<DynamicDateRange value={range} onChange={setRange} />"
+    },
+    {
+      "id": "form-layout",
+      "title": "Form",
+      "group": "Layout",
+      "summary": "Form grid with groups and labelled items.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Form",
+        "FormGroup",
+        "FormItem"
+      ],
+      "usage": "<Form columns={2}>\n  <FormGroup title=\"Identity\">\n    <FormItem label=\"Name\" required>\n      <TextBox defaultValue=\"Ada\" />\n    </FormItem>\n    <FormItem label=\"Role\">\n      <TextBox defaultValue=\"Owner\" />\n    </FormItem>\n  </FormGroup>\n</Form>"
+    },
+    {
+      "id": "icon",
+      "title": "Icon",
+      "group": "Data display",
+      "summary": "Built-in stroke icon set.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Icon",
+        "ICON_NAMES"
+      ],
+      "usage": "{ICON_NAMES.map((name) => (\n  <Icon key={name} name={name} />\n))}"
+    },
+    {
+      "id": "avatar-group",
+      "title": "Avatar group",
+      "group": "Data display",
+      "summary": "Overlapping avatars with an overflow count.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "AvatarGroup"
+      ],
+      "usage": "<AvatarGroup items={[{ name: 'Ada' }, { name: 'Alan' }, { name: 'Grace' }, { name: 'Linus' }, { name: 'Margaret' }]} />"
+    },
+    {
+      "id": "calendar-legend",
+      "title": "Calendar legend",
+      "group": "Inputs",
+      "summary": "Legend of date types for Calendar.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Calendar",
+        "CalendarLegend"
+      ],
+      "usage": "<Calendar value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>"
+    },
+    {
+      "id": "carousel",
+      "title": "Carousel",
+      "group": "Data display",
+      "summary": "Paged slides with previous, next, and dots.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Carousel"
+      ],
+      "usage": "<Carousel>\n  <div>First slide</div>\n  <div>Second slide</div>\n  <div>Third slide</div>\n</Carousel>"
+    },
+    {
+      "id": "expandable-text",
+      "title": "Expandable text",
+      "group": "Data display",
+      "summary": "Long copy with show more and show less.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ExpandableText"
+      ],
+      "usage": "<ExpandableText>\n  TSUI now includes the remaining UI5 React surfaces: color, upload, search, layouts, and dialogs. This paragraph is long enough to collapse until the reader asks for the rest of the copy.\n</ExpandableText>"
+    },
+    {
+      "id": "media-gallery",
+      "title": "Media gallery",
+      "group": "Data display",
+      "summary": "Main image with a thumbnail strip.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "MediaGallery"
+      ],
+      "usage": "<MediaGallery\n  items={[\n    { id: '1', src: river, alt: 'River', title: 'River' },\n    { id: '2', src: canyon, alt: 'Canyon', title: 'Canyon' },\n    { id: '3', src: pug, alt: 'Pug', title: 'Pug' },\n  ]}\n/>"
+    },
+    {
+      "id": "notification-list",
+      "title": "Notification list",
+      "group": "Feedback",
+      "summary": "Persistent notification items with read state.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "NotificationList"
+      ],
+      "usage": "<NotificationList\n  items={[\n    { id: '1', title: 'Build ready', text: 'Playground compiled.', time: '2m' },\n    { id: '2', title: 'Theme saved', text: 'Synapse palette.', time: '1h', read: true },\n  ]}\n/>"
+    },
+    {
+      "id": "object-status",
+      "title": "Object status",
+      "group": "Data display",
+      "summary": "Status pill with a colour dot. inverted fills the pill with the semantic colour.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ObjectStatus"
+      ],
+      "usage": "<ObjectStatus state=\"success\">Active</ObjectStatus>\n<ObjectStatus state=\"warning\">Pending</ObjectStatus>\n<ObjectStatus state=\"error\">Blocked</ObjectStatus>\n<ObjectStatus state=\"info\">In review</ObjectStatus>\n<ObjectStatus>Draft</ObjectStatus>\n<ObjectStatus state=\"success\" inverted>Active</ObjectStatus>\n<ObjectStatus state=\"warning\" inverted>Pending</ObjectStatus>\n<ObjectStatus state=\"error\" inverted>Blocked</ObjectStatus>"
+    },
+    {
+      "id": "analytical-card-header",
+      "title": "Analytical card header",
+      "group": "Data display",
+      "summary": "KPI header with value, scale, and trend.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "AnalyticalCardHeader"
+      ],
+      "usage": "<AnalyticalCardHeader title=\"Revenue\" subtitle=\"This month\" value=\"12.4\" scale=\"k EUR\" trend=\"up\" state=\"success\" />"
+    },
+    {
+      "id": "numeric-side-indicator",
+      "title": "Numeric side indicator",
+      "group": "Data display",
+      "summary": "Compact numeric KPI.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "NumericSideIndicator"
+      ],
+      "usage": "<NumericSideIndicator title=\"Open tasks\" number={18} unit=\"items\" state=\"warning\" />"
+    },
+    {
+      "id": "hero-banner",
+      "title": "Hero banner",
+      "group": "Layout",
+      "summary": "Page hero with title, subtitle, and actions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "HeroBanner"
+      ],
+      "usage": "<HeroBanner title=\"TSUI\" subtitle=\"Reusable React components.\" actions={<Button>Open docs</Button>} />"
+    },
+    {
+      "id": "card-header",
+      "title": "Card header",
+      "group": "Layout",
+      "summary": "Card heading with avatar, subtitle, and action.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Card",
+        "CardHeader",
+        "Avatar",
+        "Button"
+      ],
+      "usage": "<Card>\n  <CardHeader title=\"Ada Lovelace\" subtitle=\"Owner\" avatar={<Avatar name=\"Ada\" size=\"sm\" />} action={<Button size=\"sm\">Edit</Button>} />\n  Card body\n</Card>"
+    },
+    {
+      "id": "message-view",
+      "title": "Message view",
+      "group": "Feedback",
+      "summary": "Grouped validation messages with a details dialog.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "MessageView",
+        "MessageViewButton"
+      ],
+      "usage": "<MessageViewButton count={items.length} onClick={openMessages} />\n<MessageView\n  items={[\n    { id: '1', title: 'Name is required', type: 'error', group: 'Form', details: 'Enter a name before saving.' },\n    { id: '2', title: 'Draft is unsaved', type: 'warning', group: 'Form' },\n  ]}\n/>"
+    },
+    {
+      "id": "message-box",
+      "title": "Message box",
+      "group": "Overlays",
+      "summary": "Typed confirm or alert dialog, including the imperative showMessageBox helper.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "MessageBox",
+        "showMessageBox"
+      ],
+      "usage": "<MessageBox\n  open={open}\n  type=\"confirm\"\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  confirmLabel=\"Delete\"\n  onAction={onAction}\n/>\nconst action = await showMessageBox({\n  type: 'warning',\n  title: 'Unsaved changes',\n  message: 'Leave this page without saving?',\n});",
+      "props": [
+        {
+          "name": "type",
+          "type": "'confirm' | 'information' | 'warning' | 'error' | 'success'",
+          "description": "Dialog tone and button set."
+        },
+        {
+          "name": "title",
+          "type": "string",
+          "description": "Dialog title."
+        },
+        {
+          "name": "message",
+          "type": "ReactNode",
+          "description": "Dialog body."
+        }
+      ]
+    },
+    {
+      "id": "time-clock",
+      "title": "Time clock",
+      "group": "Inputs",
+      "summary": "Analog time clock and digital hour/minute columns.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TimeClock",
+        "DigitalClock"
+      ],
+      "usage": "<TimeClock value={time} onChange={setTime} />\n<DigitalClock value={time} onChange={setTime} />",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "description": "Time as HH:MM."
+        },
+        {
+          "name": "onChange",
+          "type": "(value: string) => void",
+          "description": "Called with the next time."
+        }
+      ]
+    },
+    {
+      "id": "time-range",
+      "title": "Time range",
+      "group": "Inputs",
+      "summary": "Start and end time with optional clock pickers.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TimeRangePicker"
+      ],
+      "usage": "<TimeRangePicker start={start} end={end} onChange={setRange} />"
+    },
+    {
+      "id": "date-time-range",
+      "title": "Date time range",
+      "group": "Inputs",
+      "summary": "Compact range field with a dual-month calendar, presets, and start/end times.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DateTimeRangePicker"
+      ],
+      "usage": "<DateTimeRangePicker startDate={startDate} startTime={startTime} endDate={endDate} endTime={endTime} onChange={setRange} />"
+    },
+    {
+      "id": "context-menu",
+      "title": "Context menu",
+      "group": "Navigation",
+      "summary": "Right-click menu with nested items.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ContextMenu"
+      ],
+      "usage": "<ContextMenu\n  items={[\n    { id: 'copy', label: 'Copy', onClick: copy },\n    { id: 'share', label: 'Share', children: [{ id: 'link', label: 'Copy link', onClick: copyLink }] },\n  ]}\n>\n  <div>Right click this area</div>\n</ContextMenu>"
+    },
+    {
+      "id": "shell-bar",
+      "title": "Shell bar",
+      "group": "Navigation",
+      "summary": "Application header with search, notifications, products, and user menu.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ShellBar",
+        "Search",
+        "NotificationList",
+        "ProductSwitch",
+        "UserMenu"
+      ],
+      "usage": "<ShellBar\n  title=\"TSUI\"\n  search={<Search value={query} onChange={setQuery} />}\n  notificationCount={2}\n  notifications={<NotificationList items={[{ id: '1', title: 'New comment', time: 'now' }]} />}\n  productSwitch={<ProductSwitch items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }]} />}\n  userMenu={<UserMenu name=\"Ada\" subtitle=\"Owner\" items={[{ id: 'out', label: 'Sign out' }]} />}\n/>"
+    },
+    {
+      "id": "wizard",
+      "title": "Wizard",
+      "group": "Navigation",
+      "summary": "Multi-step flow that uses Stepper for progress, plus content, validation, and finish.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Wizard"
+      ],
+      "usage": "<Wizard\n  activeStep={step}\n  onStepChange={setStep}\n  onFinish={() => setStep(0)}\n  steps={[\n    { id: 'one', title: 'Account', content: <TextBox placeholder=\"Email\" /> },\n    { id: 'two', title: 'Profile', content: <TextBox placeholder=\"Name\" /> },\n    { id: 'three', title: 'Review', content: <p>Ready to finish.</p> },\n  ]}\n/>",
+      "props": [
+        {
+          "name": "steps",
+          "type": "WizardStep[]",
+          "description": "Steps with title, content, and optional invalid/optional fields."
+        },
+        {
+          "name": "activeStep",
+          "type": "number",
+          "description": "Current step index."
+        },
+        {
+          "name": "onStepChange",
+          "type": "(step: number) => void",
+          "description": "Called when the user changes step."
+        },
+        {
+          "name": "onFinish",
+          "type": "() => void",
+          "description": "Called from the last step."
+        },
+        {
+          "name": "linear",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Blocks jumping ahead to upcoming steps."
+        },
+        {
+          "name": "nextLabel / backLabel / finishLabel",
+          "type": "string",
+          "description": "Action labels."
+        }
+      ]
+    },
+    {
+      "id": "navigation-layout",
+      "title": "Navigation layout",
+      "group": "Layout",
+      "summary": "Collapsible side navigation beside page content.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "NavigationLayout"
+      ],
+      "usage": "<NavigationLayout navigation={<p>Inbox · Archive</p>}>Main content</NavigationLayout>"
+    },
+    {
+      "id": "toolbar",
+      "title": "Toolbar",
+      "group": "Layout",
+      "summary": "Action bar with spacer, separator, select, and overflow.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Toolbar",
+        "ToolbarSpacer",
+        "ToolbarSeparator",
+        "ToolbarSelect"
+      ],
+      "usage": "<Toolbar overflow={<Button variant=\"toolbar\" onClick={archive}>Archive</Button>}>\n  <Button variant=\"toolbar\" onClick={createItem}>New</Button>\n  <ToolbarSeparator />\n  <ToolbarSelect value={filter} onChange={(event) => setFilter(event.target.value)} aria-label=\"Filter\">\n    <option value=\"all\">All</option>\n    <option value=\"open\">Open</option>\n  </ToolbarSelect>\n  <ToolbarSpacer />\n  <Button variant=\"toolbar\" onClick={save}>Save</Button>\n</Toolbar>"
+    },
+    {
+      "id": "split-button",
+      "title": "Split button",
+      "group": "Inputs",
+      "summary": "Primary action with a secondary menu.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SplitButton"
+      ],
+      "usage": "<SplitButton\n  label=\"Save\"\n  onClick={save}\n  items={[\n    { id: 'draft', label: 'Save draft', onClick: saveDraft },\n    { id: 'copy', label: 'Save copy', onClick: saveCopy },\n  ]}\n/>"
+    },
+    {
+      "id": "splitter",
+      "title": "Splitter layout",
+      "group": "Layout",
+      "summary": "Two resizable panes.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SplitterLayout"
+      ],
+      "usage": "<SplitterLayout start={<p>Left pane</p>} end={<p>Right pane</p>} />"
+    },
+    {
+      "id": "panel",
+      "title": "Panel",
+      "group": "Layout",
+      "summary": "Collapsible section with a header.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Panel"
+      ],
+      "usage": "<Panel header=\"Details\">Panel body</Panel>"
+    },
+    {
+      "id": "page-layout",
+      "title": "Page",
+      "group": "Layout",
+      "summary": "Page shell with header, body, and footer. Bar is the compact header/footer strip.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Page",
+        "Bar"
+      ],
+      "usage": "<Page header={<Bar start=\"Inbox\" middle=\"12 items\" end={<Button size=\"sm\">New</Button>} />} footer={<Bar middle=\"Footer\" />}>\n  Page body\n</Page>"
+    },
+    {
+      "id": "dynamic-page",
+      "title": "Dynamic page",
+      "group": "Layout",
+      "summary": "Page title with a pinnable header.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DynamicPage",
+        "FilterBar",
+        "FilterBarField",
+        "TextBox"
+      ],
+      "usage": "<DynamicPage\n  title=\"Orders\"\n  subtitle=\"This week\"\n  header={\n    <FilterBar>\n      <FilterBarField label=\"Customer\">\n        <TextBox placeholder=\"Customer\" />\n      </FilterBarField>\n    </FilterBar>\n  }\n>\n  Order list\n</DynamicPage>"
+    },
+    {
+      "id": "dynamic-side-content",
+      "title": "Dynamic side content",
+      "group": "Layout",
+      "summary": "Main content with a responsive side pane.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DynamicSideContent"
+      ],
+      "usage": "<DynamicSideContent main={<p>Main content</p>} side={<p>Side details</p>} />"
+    },
+    {
+      "id": "flexible-column-layout",
+      "title": "Flexible column layout",
+      "group": "Layout",
+      "summary": "One to three column master-detail layout.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "FlexibleColumnLayout"
+      ],
+      "usage": "<FlexibleColumnLayout start={<p>List</p>} mid={<p>Detail</p>} />"
+    },
+    {
+      "id": "object-page",
+      "title": "Object page",
+      "group": "Layout",
+      "summary": "Object header with anchored sections.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ObjectPage"
+      ],
+      "usage": "<ObjectPage\n  title=\"Ada Lovelace\"\n  subtitle=\"Owner\"\n  sections={[\n    { id: 'about', title: 'About', content: 'Profile details.' },\n    { id: 'activity', title: 'Activity', content: 'Recent changes.' },\n  ]}\n/>"
+    },
+    {
+      "id": "filter-bar",
+      "title": "Filter bar",
+      "group": "Layout",
+      "summary": "Labeled filter fields, applied chips, and actions for narrowing a list.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "FilterBar",
+        "FilterBarField",
+        "TextBox",
+        "SearchableSelect",
+        "Button",
+        "Chip",
+        "Table"
+      ],
+      "usage": "<FilterBar\n  collapsible\n  activeCount={appliedCount}\n  onClear={clear}\n  applied={appliedChips}\n  actions={<Button onClick={apply}>Apply</Button>}\n>\n  <FilterBarField label=\"Name\">\n    <TextBox value={name} onChange={(event) => setName(event.target.value)} placeholder=\"Search people\" />\n  </FilterBarField>\n  <FilterBarField label=\"Role\">\n    <SearchableSelect\n      value={role}\n      onChange={setRole}\n      placeholder=\"All roles\"\n      options={[\n        { value: '', label: 'All roles' },\n        { value: 'Admin', label: 'Admin' },\n        { value: 'Editor', label: 'Editor' },\n        { value: 'Viewer', label: 'Viewer' },\n      ]}\n    />\n  </FilterBarField>\n  <FilterBarField label=\"Status\">\n    <SearchableSelect\n      value={status}\n      onChange={setStatus}\n      placeholder=\"All statuses\"\n      options={[\n        { value: '', label: 'All statuses' },\n        { value: 'Active', label: 'Active' },\n        { value: 'Invited', label: 'Invited' },\n        { value: 'Disabled', label: 'Disabled' },\n      ]}\n    />\n  </FilterBarField>\n</FilterBar>\n<Table columns={columns} rows={filteredPeople} emptyMessage=\"No people match these filters.\" />",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "description": "Filter fields. Prefer FilterBarField for labels."
+        },
+        {
+          "name": "actions",
+          "type": "ReactNode",
+          "description": "Apply, reset, or other actions."
+        },
+        {
+          "name": "applied",
+          "type": "ReactNode",
+          "description": "Chips or summary of the filters currently in use."
+        },
+        {
+          "name": "activeCount",
+          "type": "number",
+          "defaultValue": "0",
+          "description": "Badge shown next to the title."
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "description": "Shows Clear when activeCount is greater than zero."
+        },
+        {
+          "name": "collapsible",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Lets the user hide the fields."
+        }
+      ]
+    },
+    {
+      "id": "action-sheet",
+      "title": "Action sheet",
+      "group": "Overlays",
+      "summary": "Bottom sheet of actions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ActionSheet"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Open actions</Button>\n<ActionSheet\n  open={open}\n  actions={[{ id: 'edit', label: 'Edit' }, { id: 'delete', label: 'Delete', danger: true }]}\n  onClose={() => setOpen(false)}\n/>"
+    },
+    {
+      "id": "select-dialog",
+      "title": "Select dialog",
+      "group": "Overlays",
+      "summary": "Searchable single or multi selection dialog.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SelectDialog"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Select people</Button>\n<SelectDialog\n  open={open}\n  multiple\n  items={[{ id: 'ada', title: 'Ada Lovelace' }, { id: 'alan', title: 'Alan Turing' }]}\n  selectedIds={ids}\n  onConfirm={setIds}\n  onClose={() => setOpen(false)}\n/>"
+    },
+    {
+      "id": "view-settings",
+      "title": "View settings",
+      "group": "Overlays",
+      "summary": "Dialog for sort, filter, and group.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ViewSettingsDialog"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>View settings</Button>\n<ViewSettingsDialog\n  open={open}\n  sortFields={[{ id: 'name', label: 'Name' }, { id: 'role', label: 'Role' }]}\n  filterFields={[{ id: 'role', label: 'Role', options: ['Owner', 'Editor'] }]}\n  groupFields={[{ id: 'role', label: 'Role' }]}\n  onConfirm={apply}\n  onClose={() => setOpen(false)}\n/>"
+    },
+    {
+      "id": "variant-management",
+      "title": "Variant management",
+      "group": "Inputs",
+      "summary": "Saved view selector.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "VariantManagement"
+      ],
+      "usage": "<VariantManagement\n  value={view}\n  onChange={setView}\n  onSave={saveView}\n  variants={[\n    { id: 'default', label: 'Standard' },\n    { id: 'compact', label: 'Compact' },\n  ]}\n/>"
+    },
+    {
+      "id": "user-settings",
+      "title": "User settings",
+      "group": "Overlays",
+      "summary": "Settings dialog with appearance pickers.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "UserSettingsDialog"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Open settings</Button>\n<UserSettingsDialog open={open} onClose={() => setOpen(false)} />"
+    },
+    {
+      "id": "upload-collection",
+      "title": "Upload collection",
+      "group": "Inputs",
+      "summary": "List of uploaded files with progress and remove.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "UploadCollection"
+      ],
+      "usage": "<UploadCollection\n  items={[\n    { id: '1', name: 'notes.md', size: 2400, status: 'done' },\n    { id: '2', name: 'diagram.png', size: 88000, status: 'uploading', progress: 45 },\n  ]}\n/>"
+    },
+    {
+      "id": "barcode-scanner",
+      "title": "Barcode scanner",
+      "group": "Overlays",
+      "summary": "Camera dialog that uses BarcodeDetector when the browser supports it.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "BarcodeScannerDialog"
+      ],
+      "usage": "<Button onClick={() => setOpen(true)}>Scan</Button>\n<BarcodeScannerDialog open={open} onScan={setCode} onClose={() => setOpen(false)} />\n{code ? <p>{code}</p> : null}"
+    },
+    {
+      "id": "label",
+      "title": "Label",
+      "group": "Inputs",
+      "summary": "Form label with optional required marker and hint.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Label"
+      ],
+      "usage": "<Label htmlFor=\"email\" required hint=\"Used for sign-in.\">Email</Label>\n<TextBox id=\"email\" type=\"email\" />",
+      "props": [
+        {
+          "name": "required",
+          "type": "boolean",
+          "description": "Shows a required marker."
+        },
+        {
+          "name": "hint",
+          "type": "ReactNode",
+          "description": "Helper text under the label."
+        }
+      ]
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar",
+      "group": "Inputs",
+      "summary": "Month grid for picking an ISO date.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Calendar"
+      ],
+      "usage": "<Calendar value={date} onChange={setDate} />"
+    },
+    {
+      "id": "time-picker",
+      "title": "Time picker",
+      "group": "Inputs",
+      "summary": "Time field that stores HH:MM.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "TimePicker"
+      ],
+      "usage": "<TimePicker value={time} onChange={setTime} />"
+    },
+    {
+      "id": "date-time-picker",
+      "title": "Date time picker",
+      "group": "Inputs",
+      "summary": "Date and time on one control.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DateTimePicker"
+      ],
+      "usage": "<DateTimePicker date={date} time={time} onChange={setDateTime} />"
+    },
+    {
+      "id": "date-range-picker",
+      "title": "Date range picker",
+      "group": "Inputs",
+      "summary": "Compact range field with presets and a dual-month calendar.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DateRangePicker"
+      ],
+      "usage": "<DateRangePicker start={range.start} end={range.end} onChange={setRange} />"
+    },
+    {
+      "id": "tokenizer",
+      "title": "Tokenizer",
+      "group": "Inputs",
+      "summary": "Token input without suggestions. Multi input is the same control with suggestions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Tokenizer"
+      ],
+      "usage": "<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder=\"Add a name\" />"
+    },
+    {
+      "id": "digital-clock",
+      "title": "Digital clock",
+      "group": "Inputs",
+      "summary": "Hour and minute columns for picking a time.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "DigitalClock"
+      ],
+      "usage": "<DigitalClock value={time} onChange={setTime} />"
+    },
+    {
+      "id": "color-palette-popover",
+      "title": "Color palette popover",
+      "group": "Inputs",
+      "summary": "Trigger that opens a color palette.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ColorPalettePopover"
+      ],
+      "usage": "<ColorPalettePopover value={color} onChange={setColor} />"
+    },
+    {
+      "id": "count-badge",
+      "title": "Count badge",
+      "group": "Data display",
+      "summary": "Numeric badge overlaid on another control.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "CountBadge"
+      ],
+      "usage": "<CountBadge count={4}>\n  <Button variant=\"secondary\">Inbox</Button>\n</CountBadge>"
+    },
+    {
+      "id": "segmented-tag-badge",
+      "title": "Segmented tag badge",
+      "group": "Data display",
+      "summary": "Badge that splits names such as product/ui.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "SegmentedTagBadge"
+      ],
+      "usage": "<SegmentedTagBadge name=\"product/ui\" />"
+    },
+    {
+      "id": "user-avatar",
+      "title": "User avatar",
+      "group": "Data display",
+      "summary": "Initials avatar with a stable hue from a user id.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "UserAvatar"
+      ],
+      "usage": "<UserAvatar userId=\"ada\" name=\"Ada Lovelace\" />\n<UserAvatar userId=\"grace\" name=\"Grace Hopper\" size=\"lg\" />"
+    },
+    {
+      "id": "avatar-badge",
+      "title": "Avatar badge",
+      "group": "Data display",
+      "summary": "Status or count badge on an avatar.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "AvatarBadge"
+      ],
+      "usage": "<AvatarBadge status=\"online\"><Avatar name=\"Ada Lovelace\" /></AvatarBadge>\n<AvatarBadge count={3}><Avatar name=\"Alan Turing\" /></AvatarBadge>"
+    },
+    {
+      "id": "page-loading-skeleton",
+      "title": "Page loading skeleton",
+      "group": "Feedback",
+      "summary": "Placeholder blocks for a page shell while content loads.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PageLoadingSkeleton"
+      ],
+      "usage": "<PageLoadingSkeleton />"
+    },
+    {
+      "id": "page-tabs",
+      "title": "Page tabs",
+      "group": "Navigation",
+      "summary": "Page-level tab list. Tabs is the same control with a simpler API.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PageTabs"
+      ],
+      "usage": "<PageTabs\n  activeId={tab}\n  onChange={setTab}\n  tabs={[\n    { id: 'overview', label: 'Overview' },\n    { id: 'activity', label: 'Activity' },\n  ]}\n/>"
+    },
+    {
+      "id": "product-switch",
+      "title": "Product switch",
+      "group": "Navigation",
+      "summary": "Grid menu for switching products.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ProductSwitch"
+      ],
+      "usage": "<ProductSwitch items={[{ id: 'docs', title: 'Docs', subtitle: 'Library' }, { id: 'boards', title: 'Boards', subtitle: 'Kanban' }]} />"
+    },
+    {
+      "id": "user-menu",
+      "title": "User menu",
+      "group": "Navigation",
+      "summary": "Avatar trigger with account actions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "UserMenu"
+      ],
+      "usage": "<UserMenu name=\"Ada\" subtitle=\"Owner\" items={[{ id: 'out', label: 'Sign out' }]} />"
+    },
+    {
+      "id": "box",
+      "title": "Box",
+      "group": "Layout",
+      "summary": "Generic layout element. Defaults to a div.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Box"
+      ],
+      "usage": "<Box>Content</Box>"
+    },
+    {
+      "id": "stack",
+      "title": "Stack",
+      "group": "Layout",
+      "summary": "Flex stack with gap, alignment, and wrapping.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Stack"
+      ],
+      "usage": "<Stack gap={4}>\n  <Stack gap={3}>\n    <Paper>\n      <strong>Inbox</strong>\n      <p>12 unread messages</p>\n    </Paper>\n    <Paper>\n      <strong>Archive</strong>\n      <p>Filed conversations</p>\n    </Paper>\n  </Stack>\n  <Stack direction=\"row\" gap={2} align=\"center\" wrap>\n    <Button>Save</Button>\n    <Button variant=\"secondary\">Save draft</Button>\n    <Button variant=\"ghost\">Cancel</Button>\n  </Stack>\n</Stack>"
+    },
+    {
+      "id": "container",
+      "title": "Container",
+      "group": "Layout",
+      "summary": "Centered content column with a max width.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Container"
+      ],
+      "usage": "<Container maxWidth=\"md\">Page content</Container>"
+    },
+    {
+      "id": "grid",
+      "title": "Grid",
+      "group": "Layout",
+      "summary": "CSS grid with optional GridItem spans.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Grid",
+        "GridItem"
+      ],
+      "usage": "<Grid columns={3} gap={3}>\n  <GridItem span={2}>\n    <Paper>Grid span 2</Paper>\n  </GridItem>\n  <GridItem span={1}>\n    <Paper elevation={2}>Paper</Paper>\n  </GridItem>\n</Grid>"
+    },
+    {
+      "id": "masonry",
+      "title": "Masonry",
+      "group": "Layout",
+      "summary": "Column masonry for uneven blocks.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Masonry"
+      ],
+      "usage": "<Masonry columns={3}>\n  <Card>Short</Card>\n  <Card>Taller masonry block with extra copy so the columns stagger.</Card>\n  <Card>Another card</Card>\n</Masonry>"
+    },
+    {
+      "id": "paper",
+      "title": "Paper",
+      "group": "Layout",
+      "summary": "Elevated surface.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Paper"
+      ],
+      "usage": "<Paper elevation={2}>Paper</Paper>"
+    },
+    {
+      "id": "divider",
+      "title": "Divider",
+      "group": "Layout",
+      "summary": "Horizontal or vertical rule.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Divider"
+      ],
+      "usage": "<Divider />"
+    },
+    {
+      "id": "bar",
+      "title": "Bar",
+      "group": "Layout",
+      "summary": "Compact header or footer strip with start, middle, and end slots.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "Bar"
+      ],
+      "usage": "<Bar start=\"Inbox\" middle=\"12 items\" end={<Button size=\"sm\">New</Button>} />"
+    },
+    {
+      "id": "collapsible-filter-panel",
+      "title": "Collapsible filter panel",
+      "group": "Layout",
+      "summary": "Filter section that expands and collapses, with an optional Clear action.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "CollapsibleFilterPanel"
+      ],
+      "usage": "<CollapsibleFilterPanel title=\"Saved filters\" activeCount={assigned ? 1 : 0} defaultOpen onClear={() => setAssigned(false)}>\n  <Checkbox label=\"Assigned to me\" checked={assigned} onChange={(event) => setAssigned(event.target.checked)} />\n</CollapsibleFilterPanel>",
+      "props": [
+        {
+          "name": "title",
+          "type": "string",
+          "defaultValue": "'Filters'",
+          "description": "Header label."
+        },
+        {
+          "name": "activeCount",
+          "type": "number",
+          "defaultValue": "0",
+          "description": "Count shown next to the title."
+        },
+        {
+          "name": "defaultOpen",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Starts expanded when true."
+        },
+        {
+          "name": "onClear",
+          "type": "() => void",
+          "description": "Shows Clear when activeCount is greater than zero."
+        }
+      ]
+    },
+    {
+      "id": "page-sticky-chrome",
+      "title": "Page sticky chrome",
+      "group": "Layout",
+      "summary": "Sticky wrapper for page-level actions.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PageStickyChrome"
+      ],
+      "usage": "<PageStickyChrome>\n  <PageStickyActions>\n    <Button size=\"sm\">Publish</Button>\n    <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n  </PageStickyActions>\n</PageStickyChrome>"
+    },
+    {
+      "id": "page-sticky-actions",
+      "title": "Page sticky actions",
+      "group": "Layout",
+      "summary": "Action row used inside Page sticky chrome.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PageStickyActions"
+      ],
+      "usage": "<PageStickyActions>\n  <Button size=\"sm\">Publish</Button>\n  <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n</PageStickyActions>"
+    },
+    {
+      "id": "mermaid-lightbox",
+      "title": "Mermaid lightbox",
+      "group": "Overlays",
+      "summary": "Full-screen diagram preview with fit, pan, and zoom.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "MermaidLightbox"
+      ],
+      "usage": "<Button onClick={() => setSvg(diagram)}>Open diagram</Button>\n<MermaidLightbox svgHtml={svg} onClose={() => setSvg(null)} />"
+    },
+    {
+      "id": "bar-chart",
+      "title": "Bar chart",
+      "group": "Data display",
+      "summary": "Bar chart with axes and optional wheel zoom.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "BarChart"
+      ],
+      "usage": "<BarChart data={chart} />"
+    },
+    {
+      "id": "line-chart",
+      "title": "Line chart",
+      "group": "Data display",
+      "summary": "Line chart with one or more series.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "LineChart"
+      ],
+      "usage": "<LineChart\n  categories={chart.map((item) => item.label)}\n  series={[\n    { label: 'Open', values: chart.map((item) => item.value) },\n    { label: 'Closed', values: [3, 5, 4, 6, 8] },\n  ]}\n/>"
+    },
+    {
+      "id": "area-chart",
+      "title": "Area chart",
+      "group": "Data display",
+      "summary": "Filled line chart.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "AreaChart"
+      ],
+      "usage": "<AreaChart data={chart} />"
+    },
+    {
+      "id": "scatter-chart",
+      "title": "Scatter chart",
+      "group": "Data display",
+      "summary": "Scatter plot of x/y points.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "ScatterChart"
+      ],
+      "usage": "<ScatterChart data={chart.map((item, index) => ({ x: index + 1, y: item.value, label: item.label }))} />"
+    },
+    {
+      "id": "pie-chart",
+      "title": "Pie chart",
+      "group": "Data display",
+      "summary": "Pie chart with a legend.",
+      "importPath": "@tiag0ss/tsui",
+      "importNames": [
+        "PieChart"
+      ],
+      "usage": "<PieChart data={chart.slice(0, 3)} />"
+    }
+  ]
+}

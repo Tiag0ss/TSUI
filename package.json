@@ -67,7 +67,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
     "prepack": "pnpm build",
-    "pack:check": "npm pack --dry-run"
+    "pack:check": "npm pack --dry-run",
+    "mcp:build": "pnpm --filter @tiag0ss/tsui-mcp build",
+    "mcp:start": "pnpm --filter @tiag0ss/tsui-mcp start",
+    "mcp:test": "pnpm --filter @tiag0ss/tsui-mcp test",
+    "mcp:smoke": "pnpm --filter @tiag0ss/tsui-mcp smoke"
   },
   "peerDependencies": {
     "react": "^19.0.0",

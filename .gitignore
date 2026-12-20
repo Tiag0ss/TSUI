@@ -1,6 +1,7 @@
 node_modules
 node_modules/.pnpm-store
 dist
+mcp/dist
 playground/dist
 *.tgz
 .DS_Store
