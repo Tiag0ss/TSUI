@@ -76,6 +76,38 @@ export function formatAggregate(value: number | null, kind: GridAggregate): stri
   return String(Math.round(value * 100) / 100);
 }
 
+export function reconcileColumnOrder(order: string[], columnIds: string[]): string[] {
+  const available = new Set(columnIds);
+  const kept = order.filter((id) => available.has(id));
+  const missing = columnIds.filter((id) => !kept.includes(id));
+  return [...kept, ...missing];
+}
+
+export function sanitizeHiddenColumnIds(
+  columnIds: string[],
+  hiddenIds: string[],
+  hideable: (id: string) => boolean = () => true,
+): string[] {
+  const available = new Set(columnIds);
+  const hidden = [...new Set(hiddenIds)].filter((id) => available.has(id) && hideable(id));
+  const visible = columnIds.filter((id) => !hidden.includes(id));
+  if (visible.length > 0) return hidden;
+  const keep = columnIds.find((id) => hideable(id)) ?? columnIds[0];
+  return hidden.filter((id) => id !== keep);
+}
+
+export function toggleHiddenColumnIds(
+  columnIds: string[],
+  hiddenIds: string[],
+  columnId: string,
+  hide: boolean,
+  hideable: (id: string) => boolean = () => true,
+): string[] {
+  if (!columnIds.includes(columnId) || !hideable(columnId)) return sanitizeHiddenColumnIds(columnIds, hiddenIds, hideable);
+  const next = hide ? [...hiddenIds, columnId] : hiddenIds.filter((id) => id !== columnId);
+  return sanitizeHiddenColumnIds(columnIds, next, hideable);
+}
+
 export function parseColumnWidth(width: string | undefined, fallback = 128): number {
   if (!width) return fallback;
   const rem = width.match(/^([\d.]+)rem$/);

@@ -415,6 +415,61 @@
 .tsui-table-sort { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 650; cursor: pointer; padding: 0; }
 .tsui-table-empty { text-align: center; color: var(--tsui-muted); }
 .tsui-table-check { width: 2.2rem; }
+.tsui-table.is-compact { font-size: 0.8rem; }
+.tsui-table.is-compact th,
+.tsui-table.is-compact td { padding: 0.28rem 0.5rem; }
+.tsui-table-toolbar,
+.tsui-table-toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: flex-end;
+}
+.tsui-table-toolbar-end { margin-left: auto; }
+.tsui-table-toolbar .tsui-toggle,
+.tsui-table-toolbar-end .tsui-toggle {
+  min-height: 1.85rem;
+  padding: 0 0.7rem;
+}
+.tsui-table-columns { display: grid; gap: 0.45rem; min-width: 16.5rem; max-height: 18rem; overflow: auto; }
+.tsui-table-columns .tsui-hint { margin: 0; }
+.tsui-table-columns .tsui-check-group {
+  align-items: stretch;
+  width: 100%;
+}
+.tsui-table-column-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 1.9rem;
+}
+.tsui-table-column-option .tsui-check { min-width: 0; }
+.tsui-table-column-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+.tsui-table-column-actions .tsui-icon-btn {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--tsui-text);
+}
+.tsui-table-column-actions .tsui-icon-btn:hover:not(:disabled) {
+  background: var(--tsui-surface-2);
+  color: var(--tsui-text);
+}
+.tsui-table-column-pin.is-pinned { color: var(--tsui-accent); }
+.tsui-table-column-pin.is-pin-right .tsui-icon { transform: scaleX(-1); }
+.tsui-table-toolbar .tsui-popover-panel,
+.tsui-datagrid-toolbar .tsui-popover-panel {
+  left: auto;
+  right: 0;
+}
 
 .tsui-pagination { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .tsui-pagination button {

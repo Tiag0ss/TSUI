@@ -85,7 +85,7 @@ export { LinearProgress } from './components/Progress';
 export { Skeleton } from './components/Skeleton';
 export { Accordion, type AccordionItem } from './components/Accordion';
 export { ImageList, type ImageListItem } from './components/ImageList';
-export { Table, type TableColumn, type TableProps, type TableRowMeta } from './components/Table';
+export { Table, type TableColumn, type TableDensity, type TableLabels, type TablePreferences, type TableProps, type TableRowMeta, type TableSort } from './components/Table';
 export { type GridAggregate } from './lib/grid';
 export { AvatarBadge, type AvatarBadgeStatus } from './components/AvatarBadge';
 export { Pagination } from './components/Pagination';

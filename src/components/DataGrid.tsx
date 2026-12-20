@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   aggregateNumbers,
   ancestorTreeIds,
@@ -6,6 +6,9 @@ import {
   flattenTreeRows,
   formatAggregate,
   matchingTreeIds,
+  reconcileColumnOrder,
+  sanitizeHiddenColumnIds,
+  toggleHiddenColumnIds,
   type GridAggregate,
 } from '../lib/grid';
 import { downloadText, toCsv } from '../lib/csv';
@@ -13,12 +16,21 @@ import { pageCount, paginate } from '../lib/pagination';
 import { Button } from './Button';
 import { Pagination } from './Pagination';
 import { TableView, type TableColumn } from './Table';
+import type { TablePreferences, TableSort } from '../lib/tablePreferences';
+import { TableColumnPicker, TableDensityToggle, type TableDensity, type TableLabels } from './TableToolbar';
 import { TextBox } from './TextBox';
 
 function coerceValue<T>(row: T, columnId: string, value: string): T {
   const current = (row as Record<string, unknown>)[columnId];
   const next = typeof current === 'number' && value.trim() !== '' && !Number.isNaN(Number(value)) ? Number(value) : value;
   return { ...row, [columnId]: next };
+}
+
+function resolvedPin<T>(column: TableColumn<T>, pins: TablePreferences['pins']) {
+  const stored = pins?.[column.id];
+  if (stored === 'left' || stored === 'right') return stored;
+  if (stored === '') return undefined;
+  return column.pin;
 }
 
 function numericValue<T>(row: T, column: TableColumn<T>): number | null {
@@ -47,6 +59,22 @@ export function DataGrid<T extends { id: string }>({
   selectedIds,
   onSelectedIdsChange,
   searchable = true,
+  density = 'comfy',
+  densityControl = true,
+  onDensityChange,
+  hiddenColumnIds,
+  onHiddenColumnIdsChange,
+  labels,
+  rowHeight,
+  columnPicker = true,
+  columnOrder,
+  onColumnOrderChange,
+  pins: pinsProp,
+  onPinsChange,
+  widths: widthsProp,
+  onWidthsChange,
+  sort,
+  onSortChange,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -66,20 +94,73 @@ export function DataGrid<T extends { id: string }>({
   selectedIds?: string[];
   onSelectedIdsChange?: (ids: string[]) => void;
   searchable?: boolean;
+  density?: TableDensity;
+  densityControl?: boolean;
+  onDensityChange?: (density: TableDensity) => void;
+  hiddenColumnIds?: string[];
+  onHiddenColumnIdsChange?: (ids: string[]) => void;
+  labels?: TableLabels;
+  rowHeight?: number;
+  columnPicker?: boolean;
+  columnOrder?: string[];
+  onColumnOrderChange?: (order: string[]) => void;
+  pins?: TablePreferences['pins'];
+  onPinsChange?: (pins: NonNullable<TablePreferences['pins']>) => void;
+  widths?: Record<string, number>;
+  onWidthsChange?: (widths: Record<string, number>) => void;
+  sort?: TableSort | null;
+  onSortChange?: (sort: TableSort | null) => void;
 }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [internalSelected, setInternalSelected] = useState<string[]>([]);
   const selected = selectedIds ?? internalSelected;
   const setSelected = onSelectedIdsChange ?? setInternalSelected;
-  const [hidden, setHidden] = useState<string[]>([]);
+  const [internalHidden, setInternalHidden] = useState<string[]>([]);
+  const hideable = (id: string) => columns.find((column) => column.id === id)?.hideable !== false;
+  const hidden = sanitizeHiddenColumnIds(
+    columns.map((column) => column.id),
+    hiddenColumnIds ?? internalHidden,
+    hideable,
+  );
+  const setHidden = (ids: string[]) => {
+    const next = sanitizeHiddenColumnIds(
+      columns.map((column) => column.id),
+      ids,
+      hideable,
+    );
+    if (hiddenColumnIds == null) setInternalHidden(next);
+    onHiddenColumnIdsChange?.(next);
+  };
   const [groupDir, setGroupDir] = useState<'asc' | 'desc'>('asc');
-  const [pins, setPins] = useState<Partial<Record<string, 'left' | 'right' | ''>>>(() =>
+  const [internalPins, setInternalPins] = useState<Partial<Record<string, 'left' | 'right' | ''>>>(() =>
     Object.fromEntries(columns.filter((column) => column.pin).map((column) => [column.id, column.pin])),
   );
+  const pins = pinsProp ?? internalPins;
   const [expanded, setExpanded] = useState(() => new Set(defaultExpandedIds ?? []));
-  const [order, setOrder] = useState(() => columns.map((column) => column.id));
-  const [widths, setWidths] = useState<Record<string, number>>({});
+  const [internalOrder, setInternalOrder] = useState(() => columns.map((column) => column.id));
+  const order = columnOrder ?? internalOrder;
+  const [internalWidths, setInternalWidths] = useState<Record<string, number>>({});
+  const widths = widthsProp ?? internalWidths;
+  const columnIds = columns.map((column) => column.id);
+
+  const setOrder = (next: string[]) => {
+    if (columnOrder == null) setInternalOrder(next);
+    onColumnOrderChange?.(next);
+  };
+  const setPins = (next: Partial<Record<string, 'left' | 'right' | ''>>) => {
+    if (pinsProp == null) setInternalPins(next);
+    onPinsChange?.(next);
+  };
+  const setWidths = (next: Record<string, number>) => {
+    if (widthsProp == null) setInternalWidths(next);
+    onWidthsChange?.(next);
+  };
+
+  useEffect(() => {
+    const next = reconcileColumnOrder(order, columnIds);
+    if (next.join('\0') !== order.join('\0')) setOrder(next);
+  }, [columnIds.join('\0')]);
 
   const needle = query.trim().toLowerCase();
   const matches = (row: T) => (getSearchText?.(row) ?? JSON.stringify(row)).toLowerCase().includes(needle);
@@ -122,7 +203,7 @@ export function DataGrid<T extends { id: string }>({
     .filter((column) => !hidden.includes(column.id))
     .map((column) => ({
       ...column,
-      pin: pins[column.id] || column.pin,
+      pin: resolvedPin(column, pins),
       width: widths[column.id] ? `${widths[column.id]}px` : column.width,
     }));
   const pages = pageCount(treeRows.length, pageSize);
@@ -173,14 +254,12 @@ export function DataGrid<T extends { id: string }>({
   }, [aggregations, filteredRoots, getChildren, needle, searchIds, visibleColumns]);
 
   const moveColumn = (id: string, delta: number) => {
-    setOrder((current) => {
-      const next = [...current];
-      const index = next.indexOf(id);
-      const target = index + delta;
-      if (index < 0 || target < 0 || target >= next.length) return current;
-      [next[index], next[target]] = [next[target]!, next[index]!];
-      return next;
-    });
+    const next = [...order];
+    const index = next.indexOf(id);
+    const target = index + delta;
+    if (index < 0 || target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    setOrder(next);
   };
 
   const exportCsv = () => {
@@ -193,11 +272,10 @@ export function DataGrid<T extends { id: string }>({
   };
 
   const cyclePin = (id: string) => {
-    setPins((currentPins) => {
-      const value = currentPins[id] ?? columns.find((column) => column.id === id)?.pin ?? '';
-      const next = value === 'left' ? 'right' : value === 'right' ? '' : 'left';
-      return { ...currentPins, [id]: next };
-    });
+    const column = columns.find((item) => item.id === id);
+    const value = column ? (resolvedPin(column, pins) ?? '') : '';
+    const next = value === 'left' ? 'right' : value === 'right' ? '' : 'left';
+    setPins({ ...pins, [id]: next });
   };
 
   const replaceRow = (list: T[], rowId: string, columnId: string, value: string): T[] =>
@@ -232,39 +310,24 @@ export function DataGrid<T extends { id: string }>({
             Group {groupDir}
           </Button>
         ) : null}
-        <details className="tsui-datagrid-columns">
-          <summary>Columns</summary>
-          {columns.map((column) => {
-            const pin = pins[column.id] ?? column.pin ?? '';
-            return (
-              <div key={column.id} className="tsui-datagrid-column">
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={!hidden.includes(column.id)}
-                    onChange={() =>
-                      setHidden((currentHidden) =>
-                        currentHidden.includes(column.id)
-                          ? currentHidden.filter((id) => id !== column.id)
-                          : [...currentHidden, column.id],
-                      )
-                    }
-                  />
-                  {typeof column.header === 'string' ? column.header : column.id}
-                </label>
-                <button type="button" className="tsui-datagrid-pin" onClick={() => cyclePin(column.id)}>
-                  {pin === 'left' ? 'Pinned left' : pin === 'right' ? 'Pinned right' : 'Pin'}
-                </button>
-                <button type="button" className="tsui-datagrid-pin" onClick={() => moveColumn(column.id, -1)}>
-                  Left
-                </button>
-                <button type="button" className="tsui-datagrid-pin" onClick={() => moveColumn(column.id, 1)}>
-                  Right
-                </button>
-              </div>
-            );
-          })}
-        </details>
+        <div className="tsui-table-toolbar-end">
+          {densityControl ? <TableDensityToggle density={density} onChange={(next) => onDensityChange?.(next)} labels={labels} /> : null}
+          {columnPicker ? (
+            <TableColumnPicker
+              columns={(orderedColumns.length ? orderedColumns : columns).map((column) => ({
+                ...column,
+                pin: resolvedPin(column, pins),
+              }))}
+              hiddenColumnIds={hidden}
+              labels={labels}
+              onToggle={(columnId, hide) =>
+                setHidden(toggleHiddenColumnIds(columns.map((column) => column.id), hidden, columnId, hide, hideable))
+              }
+              onPin={cyclePin}
+              onMove={moveColumn}
+            />
+          ) : null}
+        </div>
       </div>
       <TableView
         columns={displayColumns}
@@ -274,10 +337,15 @@ export function DataGrid<T extends { id: string }>({
         onSelectedIdsChange={(ids) => setSelected(ids.filter((id) => !id.startsWith('__group_')))}
         isRowSelectable={(row) => !row.id.startsWith('__group_')}
         virtualize={virtualize}
+        density={density}
+        rowHeight={rowHeight}
+        sort={sort}
+        onSortChange={onSortChange}
         emptyMessage={emptyMessage}
         onRowClick={onRowClick}
         footer={footer}
-        onColumnResize={(columnId, width) => setWidths((current) => ({ ...current, [columnId]: width }))}
+        onColumnResize={(columnId, width) => setWidths({ ...widths, [columnId]: width })}
+        onColumnResizeEnd={(columnId, width) => setWidths({ ...widths, [columnId]: width })}
         getRowMeta={
           getChildren
             ? (row) => {

@@ -1211,7 +1211,7 @@
       "id": "table",
       "title": "Table",
       "group": "Data display",
-      "summary": "Sortable table. Add searchable, pageSize, groupBy, or tree props to turn on the grid tools.",
+      "summary": "Sortable table. Add searchable, pageSize, groupBy, or tree props to turn on the grid tools. Density and column visibility are optional.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "Table"
@@ -1220,7 +1220,7 @@
         "data grid",
         "datagrid"
       ],
-      "usage": "const people = [\n  { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n  { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n  { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n  { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n  { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n  { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n  { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n  { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n];\nconst columns = [\n  { id: 'name', header: 'Name', accessor: (row) => row.name, sortValue: (row) => row.name, editable: true, editValue: (row) => row.name },\n  { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n  { id: 'score', header: 'Score', accessor: (row) => row.score, sortValue: (row) => row.score, align: 'right', editable: true, editValue: (row) => String(row.score) },\n];\nconst [rows, setRows] = useState(people);\nconst [teams, setTeams] = useState([\n  {\n    id: 'eng',\n    name: 'Engineering',\n    role: 'Team',\n    score: 92,\n    children: [\n      { id: 'ada', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n      { id: 'alan', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    ],\n  },\n  {\n    id: 'ops',\n    name: 'Operations',\n    role: 'Team',\n    score: 90,\n    children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],\n  },\n]);\n<Table columns={columns} rows={people} selectable growing growStep={4} />\n<Table\n  columns={[\n    { ...columns[0], pin: 'left', width: '12rem', sortValue: (row) => row.name },\n    { ...columns[1], sortValue: (row) => row.role },\n    { ...columns[2], sortValue: (row) => row.score },\n  ]}\n  rows={rows}\n  searchable\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setRows}\n/>\n<Table\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true, editValue: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },\n  ]}\n  rows={teams}\n  searchable\n  getChildren={(row) => row.children}\n  defaultExpandedIds={['eng']}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  aggregations={{ score: 'sum' }}\n  onRowsChange={setTeams}\n/>",
+      "usage": "const people = [\n  { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n  { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n  { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n  { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n  { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n  { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n  { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n  { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n];\nconst columns = [\n  { id: 'name', header: 'Name', accessor: (row) => row.name, sortValue: (row) => row.name, editable: true, editValue: (row) => row.name },\n  { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n  { id: 'score', header: 'Score', accessor: (row) => row.score, sortValue: (row) => row.score, align: 'right', editable: true, editValue: (row) => String(row.score) },\n];\nconst [rows, setRows] = useState(people);\nconst [teams, setTeams] = useState([\n  {\n    id: 'eng',\n    name: 'Engineering',\n    role: 'Team',\n    score: 92,\n    children: [\n      { id: 'ada', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n      { id: 'alan', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    ],\n  },\n  {\n    id: 'ops',\n    name: 'Operations',\n    role: 'Team',\n    score: 90,\n    children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],\n  },\n]);\n<Table columns={columns} rows={people} selectable growing growStep={4} densityControl columnPicker persistKey=\"docs-table\" />\n<Table\n  columns={[\n    { ...columns[0], pin: 'left', width: '12rem', sortValue: (row) => row.name },\n    { ...columns[1], sortValue: (row) => row.role },\n    { ...columns[2], sortValue: (row) => row.score },\n  ]}\n  rows={rows}\n  searchable\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setRows}\n  persistKey=\"docs-table-grid\"\n/>\n<Table\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true, editValue: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },\n  ]}\n  rows={teams}\n  searchable\n  getChildren={(row) => row.children}\n  defaultExpandedIds={['eng']}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  aggregations={{ score: 'sum' }}\n  onRowsChange={setTeams}\n  persistKey=\"docs-table-tree\"\n/>",
       "props": [
         {
           "name": "columns",
@@ -1315,6 +1315,47 @@
           "description": "In grid mode, shows Export and downloads the filtered rows as CSV."
         },
         {
+          "name": "density",
+          "type": "'compact' | 'comfy'",
+          "defaultValue": "'comfy'",
+          "description": "Row density. compact tightens padding; comfy is the default."
+        },
+        {
+          "name": "densityControl",
+          "type": "boolean",
+          "description": "Shows the Comfy and Compact toggle. Grid mode turns this on by default."
+        },
+        {
+          "name": "columnPicker",
+          "type": "boolean",
+          "description": "Shows the column visibility menu. Optional on a simple table; grid mode turns this on by default."
+        },
+        {
+          "name": "hiddenColumnIds",
+          "type": "string[]",
+          "description": "Controlled hidden column ids. At least one column stays visible."
+        },
+        {
+          "name": "hideable",
+          "type": "boolean",
+          "description": "On a column, set false to keep it visible in the picker."
+        },
+        {
+          "name": "persistKey",
+          "type": "string",
+          "description": "Restores hidden columns, order, pins, widths, density, and sort from localStorage."
+        },
+        {
+          "name": "preferences",
+          "type": "TablePreferences",
+          "description": "Controlled table preferences. Pair with onPreferencesChange."
+        },
+        {
+          "name": "onPreferencesChange",
+          "type": "(preferences: TablePreferences) => void",
+          "description": "Called when hidden columns, order, pins, widths, density, or sort change."
+        },
+        {
           "name": "emptyMessage",
           "type": "ReactNode",
           "description": "Empty Message."
@@ -1360,14 +1401,47 @@
           "description": "Called on column resize."
         },
         {
+          "name": "defaultDensity",
+          "type": "TableDensity",
+          "description": "Default Density."
+        },
+        {
+          "name": "onDensityChange",
+          "type": "((density: TableDensity) => void)",
+          "description": "Called on density change."
+        },
+        {
+          "name": "defaultHiddenColumnIds",
+          "type": "string[]",
+          "description": "Initially hidden column ids."
+        },
+        {
+          "name": "onHiddenColumnIdsChange",
+          "type": "((ids: string[]) => void)",
+          "description": "Called on hidden column ids change."
+        },
+        {
+          "name": "labels",
+          "type": "TableLabels",
+          "description": "Labels."
+        },
+        {
           "name": "searchPlaceholder",
           "type": "string",
           "description": "Search Placeholder."
+        },
+        {
+          "name": "defaultPreferences",
+          "type": "TablePreferences",
+          "description": "Initial uncontrolled table preferences."
         }
       ],
       "notes": [
         "Grid mode starts when searchable, pageSize, groupBy, getChildren, aggregations, exportable, onRowsChange, defaultExpandedIds, or getSearchText is set.",
-        "Drag a column edge to resize. Use Left and Right in the Columns menu to reorder."
+        "Comfy and Compact change row padding. On a simple table, pass densityControl to show the toggle.",
+        "columnPicker hides and shows columns by id. The last visible column stays on. Grid mode already includes Columns, with pin and reorder.",
+        "Drag a column edge to resize. Use the arrow buttons in the Columns menu to reorder, and the pin button to freeze a column.",
+        "persistKey restores those view preferences after reload. Search, page, and row selection stay in the current session."
       ]
     },
     {

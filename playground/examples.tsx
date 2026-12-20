@@ -855,7 +855,7 @@ function TableExample() {
   return (
     <Demo>
       <Stack gap={4}>
-        <Table columns={COLUMNS} rows={PEOPLE} selectable growing growStep={4} />
+        <Table columns={COLUMNS} rows={PEOPLE} selectable growing growStep={4} densityControl columnPicker persistKey="docs-table" />
         <Table
           columns={[
             { ...COLUMNS[0]!, pin: 'left', width: '12rem', sortValue: (row) => row.name },
@@ -868,6 +868,7 @@ function TableExample() {
           groupBy={(row) => row.role}
           aggregations={{ score: 'avg' }}
           onRowsChange={setRows}
+          persistKey="docs-table-grid"
         />
         <Table
           columns={[
@@ -882,6 +883,7 @@ function TableExample() {
           getSearchText={(row) => `${row.name} ${row.role}`}
           aggregations={{ score: 'sum' }}
           onRowsChange={setTeams}
+          persistKey="docs-table-tree"
         />
       </Stack>
     </Demo>

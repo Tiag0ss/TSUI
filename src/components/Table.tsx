@@ -1,10 +1,27 @@
-import { useMemo, useState, type CSSProperties, type ReactNode, type UIEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type UIEvent } from 'react';
 import { cx } from '../lib/cx';
-import { parseColumnWidth } from '../lib/grid';
+import { parseColumnWidth, sanitizeHiddenColumnIds, toggleHiddenColumnIds } from '../lib/grid';
+import {
+  defaultTablePreferences,
+  readTablePreferences,
+  sanitizeTablePreferences,
+  writeTablePreferences,
+  type TablePreferences,
+  type TableSort,
+} from '../lib/tablePreferences';
 import { visibleWindow } from '../lib/virtual';
 import { Checkbox } from './Checkbox';
 import { DataGrid } from './DataGrid';
+import {
+  TableColumnPicker,
+  TableDensityToggle,
+  type TableDensity,
+  type TableLabels,
+} from './TableToolbar';
 import { TextBox } from './TextBox';
+
+export type { TableDensity, TableLabels };
+export type { TablePreferences, TableSort };
 
 export type TableColumn<T> = {
   id: string;
@@ -17,6 +34,7 @@ export type TableColumn<T> = {
   editValue?: (row: T) => string;
   exportValue?: (row: T) => string;
   pin?: 'left' | 'right';
+  hideable?: boolean;
 };
 
 export type TableRowMeta = {
@@ -64,11 +82,16 @@ export function TableView<T extends { id: string }>({
   growStep = 10,
   virtualize = false,
   height = 360,
-  rowHeight = 42,
+  rowHeight,
+  density = 'comfy',
+  toolbar,
+  sort: sortProp,
+  onSortChange,
   getRowMeta,
   footer,
   isRowSelectable,
   onColumnResize,
+  onColumnResizeEnd,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -83,12 +106,24 @@ export function TableView<T extends { id: string }>({
   virtualize?: boolean;
   height?: number;
   rowHeight?: number;
+  density?: TableDensity;
+  toolbar?: ReactNode;
+  sort?: TableSort | null;
+  onSortChange?: (sort: TableSort | null) => void;
   getRowMeta?: (row: T) => TableRowMeta | undefined;
   footer?: Partial<Record<string, ReactNode>>;
   isRowSelectable?: (row: T) => boolean;
   onColumnResize?: (columnId: string, width: number) => void;
+  onColumnResizeEnd?: (columnId: string, width: number) => void;
 }) {
-  const [sort, setSort] = useState<{ id: string; dir: 'asc' | 'desc' } | null>(null);
+  const resolvedRowHeight = rowHeight ?? (density === 'compact' ? 32 : 42);
+  const [internalSort, setInternalSort] = useState<TableSort | null>(null);
+  const sort = sortProp !== undefined ? sortProp : internalSort;
+  const setSort = (next: TableSort | null | ((current: TableSort | null) => TableSort | null)) => {
+    const value = typeof next === 'function' ? next(sort) : next;
+    if (sortProp === undefined) setInternalSort(value);
+    onSortChange?.(value);
+  };
   const [internalSelected, setInternalSelected] = useState<string[]>([]);
   const [grown, setGrown] = useState(growStep);
   const [scrollTop, setScrollTop] = useState(0);
@@ -112,7 +147,7 @@ export function TableView<T extends { id: string }>({
   }, [columns, rows, sort]);
 
   const limited = growing ? sorted.slice(0, grown) : sorted;
-  const windowed = virtualize ? visibleWindow(scrollTop, height, rowHeight, limited.length) : { start: 0, end: limited.length, top: 0, bottom: 0 };
+  const windowed = virtualize ? visibleWindow(scrollTop, height, resolvedRowHeight, limited.length) : { start: 0, end: limited.length, top: 0, bottom: 0 };
   const visible = limited.slice(windowed.start, windowed.end);
 
   const toggleSort = (column: TableColumn<T>) => {
@@ -148,8 +183,9 @@ export function TableView<T extends { id: string }>({
 
   return (
     <div className="tsui-table-block">
+      {toolbar}
       <div className={cx('tsui-table-wrap', virtualize && 'is-virtual')} style={virtualize ? { maxHeight: height } : undefined} onScroll={onScroll}>
-        <table className="tsui-table">
+        <table className={cx('tsui-table', density === 'compact' && 'is-compact')}>
           <thead>
             <tr>
               {selectable ? (
@@ -185,9 +221,10 @@ export function TableView<T extends { id: string }>({
                         const startX = event.clientX;
                         const startWidth = (event.currentTarget.parentElement as HTMLElement).getBoundingClientRect().width;
                         const onMove = (move: MouseEvent) => onColumnResize(column.id, Math.max(72, startWidth + move.clientX - startX));
-                        const onUp = () => {
+                        const onUp = (up: MouseEvent) => {
                           window.removeEventListener('mousemove', onMove);
                           window.removeEventListener('mouseup', onUp);
+                          onColumnResizeEnd?.(column.id, Math.max(72, startWidth + up.clientX - startX));
                         };
                         window.addEventListener('mousemove', onMove);
                         window.addEventListener('mouseup', onUp);
@@ -218,7 +255,7 @@ export function TableView<T extends { id: string }>({
                     <tr
                       key={row.id}
                       className={cx(selected.includes(row.id) && 'is-selected', onRowClick && 'is-clickable', meta?.depth ? 'is-tree-child' : undefined)}
-                      style={virtualize ? { height: rowHeight } : undefined}
+                      style={virtualize ? { height: resolvedRowHeight } : undefined}
                       onClick={() => onRowClick?.(row)}
                     >
                       {selectable ? (
@@ -347,6 +384,15 @@ export type TableProps<T extends { id: string }> = {
   footer?: Partial<Record<string, ReactNode>>;
   isRowSelectable?: (row: T) => boolean;
   onColumnResize?: (columnId: string, width: number) => void;
+  density?: TableDensity;
+  defaultDensity?: TableDensity;
+  onDensityChange?: (density: TableDensity) => void;
+  densityControl?: boolean;
+  columnPicker?: boolean;
+  hiddenColumnIds?: string[];
+  defaultHiddenColumnIds?: string[];
+  onHiddenColumnIdsChange?: (ids: string[]) => void;
+  labels?: TableLabels;
   searchable?: boolean;
   pageSize?: number;
   searchPlaceholder?: string;
@@ -357,6 +403,10 @@ export type TableProps<T extends { id: string }> = {
   aggregations?: Partial<Record<string, import('../lib/grid').GridAggregate>>;
   defaultExpandedIds?: string[];
   exportable?: boolean;
+  persistKey?: string;
+  preferences?: TablePreferences;
+  defaultPreferences?: TablePreferences;
+  onPreferencesChange?: (preferences: TablePreferences) => void;
 };
 
 function isGridTable<T extends { id: string }>(props: TableProps<T>) {
@@ -373,8 +423,83 @@ function isGridTable<T extends { id: string }>(props: TableProps<T>) {
   );
 }
 
+function columnPins<T>(columns: Array<TableColumn<T>>) {
+  return Object.fromEntries(columns.filter((column) => column.pin).map((column) => [column.id, column.pin]));
+}
+
 export function Table<T extends { id: string }>(props: TableProps<T>) {
-  if (isGridTable(props)) {
+  const grid = isGridTable(props);
+  const densityControl = props.densityControl ?? grid;
+  const columnPicker = props.columnPicker ?? false;
+  const columnIds = props.columns.map((column) => column.id);
+  const hideable = (id: string) => props.columns.find((column) => column.id === id)?.hideable !== false;
+  const fallback = defaultTablePreferences(columnIds, {
+    hiddenColumnIds: props.defaultHiddenColumnIds,
+    density: props.defaultDensity,
+    pins: columnPins(props.columns),
+  });
+  const [internalPreferences, setInternalPreferences] = useState<TablePreferences>(() =>
+    sanitizeTablePreferences(
+      props.preferences ?? (props.persistKey ? readTablePreferences(props.persistKey) : null) ?? props.defaultPreferences,
+      columnIds,
+      hideable,
+      fallback,
+    ),
+  );
+  const persistTimer = useRef<number>(0);
+  const preferences = sanitizeTablePreferences(props.preferences ?? internalPreferences, columnIds, hideable, fallback);
+  const density = props.density ?? preferences.density ?? 'comfy';
+  const hiddenColumnIds = sanitizeHiddenColumnIds(
+    columnIds,
+    props.hiddenColumnIds ?? preferences.hiddenColumnIds ?? [],
+    hideable,
+  );
+
+  useEffect(() => {
+    return () => window.clearTimeout(persistTimer.current);
+  }, []);
+
+  const commitPreferences = (patch: TablePreferences) => {
+    const next = sanitizeTablePreferences({ ...preferences, ...patch }, columnIds, hideable, fallback);
+    if (props.preferences == null) setInternalPreferences(next);
+    props.onPreferencesChange?.(next);
+    if (props.persistKey) {
+      window.clearTimeout(persistTimer.current);
+      persistTimer.current = window.setTimeout(() => writeTablePreferences(props.persistKey!, next), 120);
+    }
+  };
+
+  const setDensity = (next: TableDensity) => {
+    commitPreferences({ density: next });
+    props.onDensityChange?.(next);
+  };
+
+  const setHiddenColumnIds = (ids: string[]) => {
+    const next = sanitizeHiddenColumnIds(columnIds, ids, hideable);
+    commitPreferences({ hiddenColumnIds: next });
+    props.onHiddenColumnIdsChange?.(next);
+  };
+
+  const toggleColumn = (columnId: string, hide: boolean) => {
+    setHiddenColumnIds(toggleHiddenColumnIds(columnIds, hiddenColumnIds, columnId, hide, hideable));
+  };
+
+  const toolbar =
+    densityControl || columnPicker ? (
+      <div className="tsui-table-toolbar">
+        {densityControl ? <TableDensityToggle density={density} onChange={setDensity} labels={props.labels} /> : null}
+        {columnPicker ? (
+          <TableColumnPicker
+            columns={props.columns}
+            hiddenColumnIds={hiddenColumnIds}
+            onToggle={toggleColumn}
+            labels={props.labels}
+          />
+        ) : null}
+      </div>
+    ) : null;
+
+  if (grid) {
     return (
       <DataGrid
         columns={props.columns}
@@ -395,8 +520,35 @@ export function Table<T extends { id: string }>(props: TableProps<T>) {
         selectedIds={props.selectedIds}
         onSelectedIdsChange={props.onSelectedIdsChange}
         searchable={props.searchable ?? true}
+        density={density}
+        densityControl={densityControl}
+        onDensityChange={setDensity}
+        hiddenColumnIds={hiddenColumnIds}
+        onHiddenColumnIdsChange={setHiddenColumnIds}
+        labels={props.labels}
+        rowHeight={props.rowHeight}
+        columnPicker={props.columnPicker ?? true}
+        columnOrder={preferences.columnOrder}
+        onColumnOrderChange={(columnOrder) => commitPreferences({ columnOrder })}
+        pins={preferences.pins}
+        onPinsChange={(pins) => commitPreferences({ pins })}
+        widths={preferences.widths}
+        onWidthsChange={(widths) => commitPreferences({ widths })}
+        sort={preferences.sort ?? null}
+        onSortChange={(sort) => commitPreferences({ sort })}
       />
     );
   }
-  return <TableView {...props} />;
+
+  const visibleColumns = props.columns.filter((column) => !hiddenColumnIds.includes(column.id));
+  return (
+    <TableView
+      {...props}
+      columns={visibleColumns}
+      density={density}
+      toolbar={toolbar}
+      sort={preferences.sort ?? null}
+      onSortChange={(sort) => commitPreferences({ sort })}
+    />
+  );
 }

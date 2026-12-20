@@ -748,6 +748,89 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "boolean",
       "defaultValue": "true",
       "description": "Searchable."
+    },
+    {
+      "name": "density",
+      "type": "TableDensity",
+      "defaultValue": "'comfy'",
+      "description": "Row density. compact tightens padding; comfy is the default."
+    },
+    {
+      "name": "densityControl",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Shows the Comfy and Compact toggle."
+    },
+    {
+      "name": "onDensityChange",
+      "type": "((density: TableDensity) => void)",
+      "description": "Called on density change."
+    },
+    {
+      "name": "hiddenColumnIds",
+      "type": "string[]",
+      "description": "Controlled list of hidden column ids."
+    },
+    {
+      "name": "onHiddenColumnIdsChange",
+      "type": "((ids: string[]) => void)",
+      "description": "Called on hidden column ids change."
+    },
+    {
+      "name": "labels",
+      "type": "TableLabels",
+      "description": "Labels."
+    },
+    {
+      "name": "rowHeight",
+      "type": "number",
+      "description": "Row Height."
+    },
+    {
+      "name": "columnPicker",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Shows the column visibility menu."
+    },
+    {
+      "name": "columnOrder",
+      "type": "string[]",
+      "description": "Column Order."
+    },
+    {
+      "name": "onColumnOrderChange",
+      "type": "((order: string[]) => void)",
+      "description": "Called on column order change."
+    },
+    {
+      "name": "pins",
+      "type": "Partial<Record<string, \"\" | \"left\" | \"right\">>",
+      "description": "Pins."
+    },
+    {
+      "name": "onPinsChange",
+      "type": "((pins: NonNullable<TablePreferences[\"pins\"]>) => void)",
+      "description": "Called on pins change."
+    },
+    {
+      "name": "widths",
+      "type": "Record<string, number>",
+      "description": "Widths."
+    },
+    {
+      "name": "onWidthsChange",
+      "type": "((widths: Record<string, number>) => void)",
+      "description": "Called on widths change."
+    },
+    {
+      "name": "sort",
+      "type": "TableSort | null",
+      "description": "Sort."
+    },
+    {
+      "name": "onSortChange",
+      "type": "((sort: TableSort | null) => void)",
+      "description": "Called on sort change."
     }
   ],
   "DataView": [
@@ -3521,7 +3604,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "persistKey",
       "type": "string | false",
       "defaultValue": "'tsui.sidebar.pinned'",
-      "description": "Persist Key."
+      "description": "localStorage key used to restore column, density, and sort preferences."
     },
     {
       "name": "onPinnedChange",
@@ -3741,8 +3824,28 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     {
       "name": "rowHeight",
       "type": "number",
-      "defaultValue": "42",
       "description": "Row Height."
+    },
+    {
+      "name": "density",
+      "type": "TableDensity",
+      "defaultValue": "'comfy'",
+      "description": "Row density. compact tightens padding; comfy is the default."
+    },
+    {
+      "name": "toolbar",
+      "type": "ReactNode",
+      "description": "Content between the header and the item list."
+    },
+    {
+      "name": "sort",
+      "type": "TableSort | null",
+      "description": "Sort."
+    },
+    {
+      "name": "onSortChange",
+      "type": "((sort: TableSort | null) => void)",
+      "description": "Called on sort change."
     },
     {
       "name": "getRowMeta",
@@ -3763,6 +3866,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onColumnResize",
       "type": "((columnId: string, width: number) => void)",
       "description": "Called on column resize."
+    },
+    {
+      "name": "onColumnResizeEnd",
+      "type": "((columnId: string, width: number) => void)",
+      "description": "Called on column resize end."
     }
   ],
   "Table": [
@@ -3852,6 +3960,51 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Called on column resize."
     },
     {
+      "name": "density",
+      "type": "TableDensity",
+      "description": "Row density. compact tightens padding; comfy is the default."
+    },
+    {
+      "name": "defaultDensity",
+      "type": "TableDensity",
+      "description": "Default Density."
+    },
+    {
+      "name": "onDensityChange",
+      "type": "((density: TableDensity) => void)",
+      "description": "Called on density change."
+    },
+    {
+      "name": "densityControl",
+      "type": "boolean",
+      "description": "Shows the Comfy and Compact toggle."
+    },
+    {
+      "name": "columnPicker",
+      "type": "boolean",
+      "description": "Shows the column visibility menu."
+    },
+    {
+      "name": "hiddenColumnIds",
+      "type": "string[]",
+      "description": "Controlled list of hidden column ids."
+    },
+    {
+      "name": "defaultHiddenColumnIds",
+      "type": "string[]",
+      "description": "Initially hidden column ids."
+    },
+    {
+      "name": "onHiddenColumnIdsChange",
+      "type": "((ids: string[]) => void)",
+      "description": "Called on hidden column ids change."
+    },
+    {
+      "name": "labels",
+      "type": "TableLabels",
+      "description": "Labels."
+    },
+    {
       "name": "searchable",
       "type": "boolean",
       "description": "Searchable."
@@ -3900,6 +4053,75 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "exportable",
       "type": "boolean",
       "description": "Exportable."
+    },
+    {
+      "name": "persistKey",
+      "type": "string",
+      "description": "localStorage key used to restore column, density, and sort preferences."
+    },
+    {
+      "name": "preferences",
+      "type": "TablePreferences",
+      "description": "Controlled table preferences."
+    },
+    {
+      "name": "defaultPreferences",
+      "type": "TablePreferences",
+      "description": "Initial uncontrolled table preferences."
+    },
+    {
+      "name": "onPreferencesChange",
+      "type": "((preferences: TablePreferences) => void)",
+      "description": "Called when table preferences change."
+    }
+  ],
+  "TableDensityToggle": [
+    {
+      "name": "density",
+      "type": "TableDensity",
+      "description": "Row density. compact tightens padding; comfy is the default."
+    },
+    {
+      "name": "onChange",
+      "type": "(density: TableDensity) => void",
+      "description": "Called when the value changes."
+    },
+    {
+      "name": "labels",
+      "type": "TableLabels",
+      "description": "Labels."
+    }
+  ],
+  "TableColumnPicker": [
+    {
+      "name": "columns",
+      "type": "TableColumnOption[]",
+      "description": "Columns."
+    },
+    {
+      "name": "hiddenColumnIds",
+      "type": "string[]",
+      "description": "Controlled list of hidden column ids."
+    },
+    {
+      "name": "onToggle",
+      "type": "(columnId: string, hide: boolean) => void",
+      "description": "Called on toggle."
+    },
+    {
+      "name": "onPin",
+      "type": "((columnId: string) => void)",
+      "description": "Called on pin."
+    },
+    {
+      "name": "onMove",
+      "type": "((columnId: string, delta: number) => void)",
+      "description": "Called on move."
+    },
+    {
+      "name": "labels",
+      "type": "TableLabels",
+      "description": "Labels."
     }
   ],
   "Tabs": [

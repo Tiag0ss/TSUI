@@ -685,7 +685,7 @@ const [due, setDue] = useState('2026-12-22');
     id: 'table',
     title: 'Table',
     group: 'Data display',
-    summary: 'Sortable table. Add searchable, pageSize, groupBy, or tree props to turn on the grid tools.',
+    summary: 'Sortable table. Add searchable, pageSize, groupBy, or tree props to turn on the grid tools. Density and column visibility are optional.',
     importPath: '@tiag0ss/tsui',
     importNames: ['Table'],
     keywords: ['data grid', 'datagrid'],
@@ -724,7 +724,7 @@ const [teams, setTeams] = useState([
     children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],
   },
 ]);
-<Table columns={columns} rows={people} selectable growing growStep={4} />
+<Table columns={columns} rows={people} selectable growing growStep={4} densityControl columnPicker persistKey="docs-table" />
 <Table
   columns={[
     { ...columns[0], pin: 'left', width: '12rem', sortValue: (row) => row.name },
@@ -737,6 +737,7 @@ const [teams, setTeams] = useState([
   groupBy={(row) => row.role}
   aggregations={{ score: 'avg' }}
   onRowsChange={setRows}
+  persistKey="docs-table-grid"
 />
 <Table
   columns={[
@@ -751,6 +752,7 @@ const [teams, setTeams] = useState([
   getSearchText={(row) => \`\${row.name} \${row.role}\`}
   aggregations={{ score: 'sum' }}
   onRowsChange={setTeams}
+  persistKey="docs-table-tree"
 />`,
     props: [
       { name: 'columns', type: 'TableColumn<T>[]', description: 'Column id, header, accessor, optional sortValue and editable.' },
@@ -771,10 +773,21 @@ const [teams, setTeams] = useState([
       { name: 'defaultExpandedIds', type: 'string[]', description: 'Tree rows expanded on first render.' },
       { name: 'onRowsChange', type: '(rows: T[]) => void', description: 'Called after an inline cell edit in grid mode.' },
       { name: 'exportable', type: 'boolean', defaultValue: 'true', description: 'In grid mode, shows Export and downloads the filtered rows as CSV.' },
+      { name: 'density', type: "'compact' | 'comfy'", defaultValue: "'comfy'", description: 'Row density. compact tightens padding; comfy is the default.' },
+      { name: 'densityControl', type: 'boolean', description: 'Shows the Comfy and Compact toggle. Grid mode turns this on by default.' },
+      { name: 'columnPicker', type: 'boolean', description: 'Shows the column visibility menu. Optional on a simple table; grid mode turns this on by default.' },
+      { name: 'hiddenColumnIds', type: 'string[]', description: 'Controlled hidden column ids. At least one column stays visible.' },
+      { name: 'hideable', type: 'boolean', description: 'On a column, set false to keep it visible in the picker.' },
+      { name: 'persistKey', type: 'string', description: 'Restores hidden columns, order, pins, widths, density, and sort from localStorage.' },
+      { name: 'preferences', type: 'TablePreferences', description: 'Controlled table preferences. Pair with onPreferencesChange.' },
+      { name: 'onPreferencesChange', type: '(preferences: TablePreferences) => void', description: 'Called when hidden columns, order, pins, widths, density, or sort change.' },
     ],
     notes: [
       'Grid mode starts when searchable, pageSize, groupBy, getChildren, aggregations, exportable, onRowsChange, defaultExpandedIds, or getSearchText is set.',
-      'Drag a column edge to resize. Use Left and Right in the Columns menu to reorder.',
+      'Comfy and Compact change row padding. On a simple table, pass densityControl to show the toggle.',
+      'columnPicker hides and shows columns by id. The last visible column stays on. Grid mode already includes Columns, with pin and reorder.',
+      'Drag a column edge to resize. Use the arrow buttons in the Columns menu to reorder, and the pin button to freeze a column.',
+      'persistKey restores those view preferences after reload. Search, page, and row selection stay in the current session.',
     ],
   },
   {
