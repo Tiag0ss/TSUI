@@ -143,15 +143,15 @@ import { THEME_EARLY_APPLY_SCRIPT } from '@tiag0ss/tsui';
     <td>
       Button, Icon button, Button group, FAB, Speed dial, Split button<br />
       Text box, Text area, Password, Number field, Field, Label<br />
-      Input mask, OTP, Knob, Float label, Key filter, Input group, Listbox<br />
-      Checkbox, Radio, Switch, Select, Multi select, Autocomplete<br />
+      Input mask, OTP, Knob, Float label, Key filter, Input group<br />
+      Checkbox, Radio, Switch, Select, Multi select<br />
       Slider, Range slider, Rating, Toggle button, Chip, Transfer list<br />
-      Calendar, Date / time / range pickers, Multi date, Date field, Time field, clocks<br />
+      Date / time / range pickers, Multi date<br />
       Color picker, File uploader, Multi input, Search, Variant management
     </td>
     <td>
       Typography, Badge, Avatar, Avatar group, List, Data view, Order list<br />
-      Table, Data grid, Tree view, Organization chart, Accordion<br />
+      Table, Tree view, Organization chart, Accordion<br />
       Image list, Carousel, Media gallery, Compare, Icon<br />
       Meter group, Inplace, Terminal, Object status, KPI headers<br />
       Charts (bar, line, radar, heatmap, gauge)<br />

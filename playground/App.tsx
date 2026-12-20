@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Avatar,
   Button,
   ColorVisionPicker,
   Drawer,
@@ -10,7 +11,6 @@ import {
   ThemePalettePicker,
   ThemeProvider,
   ToastProvider,
-  UserAvatar,
   useTheme,
   useToast,
 } from '@tiag0ss/tsui';
@@ -34,9 +34,26 @@ const GROUP_ICONS: Record<string, typeof icons.overview> = {
   Boards: icons.kanban,
 };
 
+const PAGE_ALIASES: Record<string, string> = {
+  tokenizer: 'multi-input',
+  'page-tabs': 'tabs',
+  'user-avatar': 'avatar',
+  'collapsible-filter-panel': 'filter-bar',
+  'confirm-modal': 'message-box',
+  'time-field': 'time-picker',
+  'time-clock': 'time-picker',
+  'digital-clock': 'time-picker',
+  calendar: 'date-picker',
+  'date-field': 'date-picker',
+  'data-grid': 'table',
+  autocomplete: 'select',
+  listbox: 'select',
+};
+
 function readPageId() {
   const raw = window.location.hash.replace(/^#\/?/, '').trim();
-  return raw && CATALOG_BY_ID[raw] ? raw : 'overview';
+  const id = PAGE_ALIASES[raw] ?? raw;
+  return id && CATALOG_BY_ID[id] ? id : 'overview';
 }
 
 function PlaygroundInner() {
@@ -47,14 +64,21 @@ function PlaygroundInner() {
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const navigate = (id: string) => {
-    const next = CATALOG_BY_ID[id] ? id : 'overview';
+    const resolved = PAGE_ALIASES[id] ?? id;
+    const next = CATALOG_BY_ID[resolved] ? resolved : 'overview';
     window.location.hash = `#/${next}`;
     setPage(next);
   };
 
   useEffect(() => {
-    const onHash = () => setPage(readPageId());
-    if (!window.location.hash) window.location.hash = '#/overview';
+    const onHash = () => {
+      const raw = window.location.hash.replace(/^#\/?/, '').trim();
+      const id = readPageId();
+      if (!window.location.hash) window.location.hash = '#/overview';
+      else if (raw !== id) window.location.hash = `#/${id}`;
+      setPage(id);
+    };
+    onHash();
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
@@ -131,7 +155,7 @@ function PlaygroundInner() {
         }
         footer={
           <div className="pg-row">
-            <UserAvatar userId="tiago" name="Tiago" size="sm" />
+            <Avatar userId="tiago" name="Tiago" size="sm" />
             <span className="pg-muted">Playground user</span>
           </div>
         }
@@ -151,7 +175,7 @@ function PlaygroundInner() {
               { id: 'overview', label: 'Go to overview', onClick: () => navigate('overview') },
             ]}
           />
-          <UserAvatar userId="tiago" name="Tiago Silva" />
+          <Avatar userId="tiago" name="Tiago Silva" />
         </header>
         <main className="pg-content">
           <DocPage id={page} navigate={navigate} />

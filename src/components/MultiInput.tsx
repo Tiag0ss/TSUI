@@ -68,15 +68,3 @@ export function MultiInput({
     </div>
   );
 }
-
-export function Tokenizer({
-  tokens,
-  onTokensChange,
-  placeholder,
-}: {
-  tokens: string[];
-  onTokensChange: (tokens: string[]) => void;
-  placeholder?: string;
-}) {
-  return <MultiInput tokens={tokens} onTokensChange={onTokensChange} placeholder={placeholder} />;
-}

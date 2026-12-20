@@ -572,27 +572,32 @@
       "id": "select",
       "title": "Select",
       "group": "Inputs",
-      "summary": "Searchable single select with optional groups and subtitles.",
+      "summary": "Searchable select. Use editable for typed suggestions, or inline for an always-visible list.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "SearchableSelect"
       ],
-      "usage": "<SearchableSelect\n  value={role}\n  onChange={setRole}\n  options={[\n    { value: 'admin', label: 'Admin', subtitle: 'Full access' },\n    { value: 'editor', label: 'Editor', subtitle: 'Can publish' },\n    { value: 'viewer', label: 'Viewer', subtitle: 'Read only' },\n  ]}\n/>",
+      "keywords": [
+        "autocomplete",
+        "listbox",
+        "combobox"
+      ],
+      "usage": "const [role, setRole] = useState('editor');\nconst [query, setQuery] = useState('');\nconst [city, setCity] = useState('lis');\nconst [cities, setCities] = useState(['lis']);\n<SearchableSelect\n  value={role}\n  onChange={setRole}\n  options={[\n    { value: 'admin', label: 'Admin', subtitle: 'Full access' },\n    { value: 'editor', label: 'Editor', subtitle: 'Can publish' },\n    { value: 'viewer', label: 'Viewer', subtitle: 'Read only' },\n  ]}\n/>\n<SearchableSelect\n  editable\n  freeSolo\n  value={query}\n  onChange={setQuery}\n  options={[\n    { value: 'table', label: 'Table' },\n    { value: 'chip', label: 'Chip' },\n    { value: 'stepper', label: 'Stepper' },\n  ]}\n/>\n<SearchableSelect\n  inline\n  filter\n  value={city}\n  onChange={setCity}\n  options={[\n    { value: 'lis', label: 'Lisbon' },\n    { value: 'opo', label: 'Porto' },\n    { value: 'far', label: 'Faro' },\n  ]}\n/>\n<SearchableSelect\n  inline\n  multiple\n  value={cities}\n  onChange={setCities}\n  options={[\n    { value: 'lis', label: 'Lisbon' },\n    { value: 'opo', label: 'Porto' },\n    { value: 'far', label: 'Faro' },\n  ]}\n/>",
       "props": [
         {
           "name": "value",
-          "type": "string | number",
-          "description": "Selected value."
+          "type": "string | number | string[]",
+          "description": "Selected value. Use a string array when inline and multiple."
         },
         {
           "name": "onChange",
           "type": "(value: string) => void",
-          "description": "Called with the selected value as a string."
+          "description": "Called with the selected value as a string. Multiple inline lists receive string[]."
         },
         {
           "name": "options",
           "type": "SelectOption[]",
-          "description": "Options with value, label, group, and subtitle."
+          "description": "Options with value, label, group, subtitle, and optional disabled."
         },
         {
           "name": "placeholder",
@@ -606,6 +611,31 @@
           "description": "Disables the control."
         },
         {
+          "name": "editable",
+          "type": "boolean",
+          "description": "Typed field with a suggestion list."
+        },
+        {
+          "name": "freeSolo",
+          "type": "boolean",
+          "description": "With editable, keeps arbitrary text. Picking a suggestion writes the label."
+        },
+        {
+          "name": "inline",
+          "type": "boolean",
+          "description": "Shows the option list without a trigger."
+        },
+        {
+          "name": "multiple",
+          "type": "boolean",
+          "description": "With inline, lets the user select several values."
+        },
+        {
+          "name": "filter",
+          "type": "boolean",
+          "description": "With inline, shows a filter field above the list."
+        },
+        {
           "name": "emptyText",
           "type": "string",
           "defaultValue": "'None'",
@@ -617,6 +647,9 @@
           "defaultValue": "false",
           "description": "Auto Select Single Option."
         }
+      ],
+      "notes": [
+        "editable keeps the free-text value model. inline is the always-visible list, including multiple selection."
       ]
     },
     {
@@ -672,51 +705,6 @@
           "type": "string",
           "defaultValue": "'Add'",
           "description": "Create Label."
-        }
-      ]
-    },
-    {
-      "id": "autocomplete",
-      "title": "Autocomplete",
-      "group": "Inputs",
-      "summary": "Text field with a suggestion list. freeSolo allows values outside the option list.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "Autocomplete"
-      ],
-      "usage": "<Autocomplete\n  value={query}\n  onChange={setQuery}\n  freeSolo\n  options={[\n    { value: 'table', label: 'Table' },\n    { value: 'chip', label: 'Chip' },\n    { value: 'stepper', label: 'Stepper' },\n  ]}\n/>",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "description": "Current text."
-        },
-        {
-          "name": "onChange",
-          "type": "(value: string) => void",
-          "description": "Called as the user types or picks an option."
-        },
-        {
-          "name": "options",
-          "type": "AutocompleteOption[]",
-          "description": "Suggestions."
-        },
-        {
-          "name": "freeSolo",
-          "type": "boolean",
-          "description": "Allows arbitrary text."
-        },
-        {
-          "name": "placeholder",
-          "type": "string",
-          "defaultValue": "'Search'",
-          "description": "Hint shown when the field is empty."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Disables the control."
         }
       ]
     },
@@ -961,12 +949,16 @@
       "id": "date-picker",
       "title": "Date picker",
       "group": "Inputs",
-      "summary": "Date field with a calendar popover. Dates are ISO strings.",
+      "summary": "Date control. Default is a field with a calendar popover. Dates are ISO strings.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "DatePicker"
       ],
-      "usage": "const [date, setDate] = useState('2026-12-19');\n<DatePicker value={date} onChange={setDate} />",
+      "keywords": [
+        "calendar",
+        "date field"
+      ],
+      "usage": "const [date, setDate] = useState('2026-12-19');\n<DatePicker value={date} onChange={setDate} />\n<DatePicker variant=\"field\" value={date} onChange={setDate} />\n<DatePicker variant=\"calendar\" value={date} onChange={setDate} />\n<p>{date || 'Incomplete'}</p>",
       "props": [
         {
           "name": "value",
@@ -992,11 +984,33 @@
           "name": "placeholder",
           "type": "string",
           "defaultValue": "'Select date'",
-          "description": "Empty field hint."
+          "description": "Empty field hint for the popover variant."
+        },
+        {
+          "name": "variant",
+          "type": "'popover' | 'field' | 'calendar'",
+          "defaultValue": "'popover'",
+          "description": "popover opens a calendar, field is keyboard sections, calendar is the month grid."
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Disables the field variants."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Element id."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "description": "Invalid."
         }
       ],
       "notes": [
-        "Calendar, Date field, Date time picker, Date range picker, Time clock, and Digital clock each have their own page."
+        "Arrow keys move between field sections and change the active value.",
+        "Date time picker, Date range picker, and Multi date picker stay separate."
       ]
     },
     {
@@ -1116,17 +1130,22 @@
       "id": "avatar",
       "title": "Avatar",
       "group": "Data display",
-      "summary": "Initials avatar, with an optional image.",
+      "summary": "Initials avatar, with an optional image or a stable hue from a user id.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "Avatar"
       ],
-      "usage": "<Avatar name=\"Ada Lovelace\" />\n<Avatar name=\"Grace Hopper\" size=\"lg\" />",
+      "usage": "<Avatar name=\"Ada Lovelace\" />\n<Avatar name=\"Grace Hopper\" size=\"lg\" />\n<Avatar userId=\"ada\" name=\"Ada Lovelace\" />",
       "props": [
         {
           "name": "name",
           "type": "string",
           "description": "Display name used for initials."
+        },
+        {
+          "name": "userId",
+          "type": "string | number",
+          "description": "Optional stable hue seed. Falls back to name."
         },
         {
           "name": "src",
@@ -1144,8 +1163,13 @@
           "description": "Alt."
         }
       ],
+      "keywords": [
+        "user avatar",
+        "userId"
+      ],
       "notes": [
-        "User avatar, Avatar badge, and Avatar group have their own pages."
+        "Avatar badge and Avatar group have their own pages.",
+        "Pass userId when the colour should stay stable if the display name changes."
       ]
     },
     {
@@ -1187,12 +1211,16 @@
       "id": "table",
       "title": "Table",
       "group": "Data display",
-      "summary": "Sortable table with selection, growing, virtualization, and optional cell editing.",
+      "summary": "Sortable table. Add searchable, pageSize, groupBy, or tree props to turn on the grid tools.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "Table"
       ],
-      "usage": "<Table\n  selectable\n  growing\n  growStep={4}\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, sortValue: (row) => row.name, editable: true },\n    { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, sortValue: (row) => row.score, align: 'right', editable: true },\n  ]}\n  rows={[\n    { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n    { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n    { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n    { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n    { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n    { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n    { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n  ]}\n/>",
+      "keywords": [
+        "data grid",
+        "datagrid"
+      ],
+      "usage": "const people = [\n  { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n  { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n  { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n  { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n  { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n  { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n  { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n  { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n];\nconst columns = [\n  { id: 'name', header: 'Name', accessor: (row) => row.name, sortValue: (row) => row.name, editable: true, editValue: (row) => row.name },\n  { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n  { id: 'score', header: 'Score', accessor: (row) => row.score, sortValue: (row) => row.score, align: 'right', editable: true, editValue: (row) => String(row.score) },\n];\nconst [rows, setRows] = useState(people);\nconst [teams, setTeams] = useState([\n  {\n    id: 'eng',\n    name: 'Engineering',\n    role: 'Team',\n    score: 92,\n    children: [\n      { id: 'ada', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n      { id: 'alan', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    ],\n  },\n  {\n    id: 'ops',\n    name: 'Operations',\n    role: 'Team',\n    score: 90,\n    children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],\n  },\n]);\n<Table columns={columns} rows={people} selectable growing growStep={4} />\n<Table\n  columns={[\n    { ...columns[0], pin: 'left', width: '12rem', sortValue: (row) => row.name },\n    { ...columns[1], sortValue: (row) => row.role },\n    { ...columns[2], sortValue: (row) => row.score },\n  ]}\n  rows={rows}\n  searchable\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setRows}\n/>\n<Table\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true, editValue: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },\n  ]}\n  rows={teams}\n  searchable\n  getChildren={(row) => row.children}\n  defaultExpandedIds={['eng']}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  aggregations={{ score: 'sum' }}\n  onRowsChange={setTeams}\n/>",
       "props": [
         {
           "name": "columns",
@@ -1240,82 +1268,15 @@
           "description": "On a column, keeps it visible while scrolling horizontally."
         },
         {
-          "name": "emptyMessage",
-          "type": "ReactNode",
-          "defaultValue": "'No rows'",
-          "description": "Empty Message."
-        },
-        {
-          "name": "onCellChange",
-          "type": "((row: T, columnId: string, value: string) => void)",
-          "description": "Called on cell change."
-        },
-        {
-          "name": "growStep",
-          "type": "number",
-          "defaultValue": "10",
-          "description": "Grow Step."
-        },
-        {
-          "name": "height",
-          "type": "number",
-          "defaultValue": "360",
-          "description": "Height."
-        },
-        {
-          "name": "rowHeight",
-          "type": "number",
-          "defaultValue": "42",
-          "description": "Row Height."
-        },
-        {
-          "name": "getRowMeta",
-          "type": "((row: T) => TableRowMeta)",
-          "description": "Get Row Meta."
-        },
-        {
-          "name": "footer",
-          "type": "Partial<Record<string, ReactNode>>",
-          "description": "Footer."
-        },
-        {
-          "name": "isRowSelectable",
-          "type": "((row: T) => boolean)",
-          "description": "Is Row Selectable."
-        },
-        {
-          "name": "onColumnResize",
-          "type": "((columnId: string, width: number) => void)",
-          "description": "Called on column resize."
-        }
-      ]
-    },
-    {
-      "id": "data-grid",
-      "title": "Data grid",
-      "group": "Data display",
-      "summary": "Table with search, selection, pagination, grouping, column toggle, pinning, tree rows, aggregation, editing, resize, reorder, export, and optional virtualization.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "DataGrid"
-      ],
-      "usage": "<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, editable: true, pin: 'left', width: '12rem', sortValue: (row) => row.name },\n    { id: 'role', header: 'Role', accessor: (row) => row.role, sortValue: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', editable: true, sortValue: (row) => row.score },\n  ]}\n  rows={[\n    { id: '1', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n    { id: '2', name: 'Grace Hopper', role: 'Admin', score: 91 },\n    { id: '3', name: 'Alan Turing', role: 'Viewer', score: 88 },\n    { id: '4', name: 'Katherine Johnson', role: 'Editor', score: 94 },\n    { id: '5', name: 'Margaret Hamilton', role: 'Admin', score: 97 },\n    { id: '6', name: 'Radia Perlman', role: 'Editor', score: 90 },\n    { id: '7', name: 'Barbara Liskov', role: 'Viewer', score: 86 },\n    { id: '8', name: 'Donald Knuth', role: 'Admin', score: 99 },\n  ]}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  groupBy={(row) => row.role}\n  aggregations={{ score: 'avg' }}\n  onRowsChange={setPeople}\n/>\n<DataGrid\n  columns={[\n    { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true },\n    { id: 'role', header: 'Role', accessor: (row) => row.role },\n    { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },\n  ]}\n  rows={[\n    {\n      id: 'eng',\n      name: 'Engineering',\n      role: 'Team',\n      score: 92,\n      children: [\n        { id: 'ada', name: 'Ada Lovelace', role: 'Editor', score: 96 },\n        { id: 'alan', name: 'Alan Turing', role: 'Viewer', score: 88 },\n      ],\n    },\n    {\n      id: 'ops',\n      name: 'Operations',\n      role: 'Team',\n      score: 90,\n      children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],\n    },\n  ]}\n  getChildren={(row) => row.children}\n  defaultExpandedIds={['eng']}\n  getSearchText={(row) => `${row.name} ${row.role}`}\n  aggregations={{ score: 'sum' }}\n  onRowsChange={setTeams}\n/>",
-      "props": [
-        {
-          "name": "columns",
-          "type": "TableColumn<T>[]",
-          "description": "Table columns. Mark editable columns for double-click editing. pin sticks a column left or right."
-        },
-        {
-          "name": "rows",
-          "type": "T[]",
-          "description": "Full data set."
+          "name": "searchable",
+          "type": "boolean",
+          "description": "Turns on grid tools and shows the search field."
         },
         {
           "name": "pageSize",
           "type": "number",
           "defaultValue": "8",
-          "description": "Rows per page."
+          "description": "Rows per page in grid mode."
         },
         {
           "name": "getSearchText",
@@ -1345,27 +1306,67 @@
         {
           "name": "onRowsChange",
           "type": "(rows: T[]) => void",
-          "description": "Called after an inline cell edit."
-        },
-        {
-          "name": "virtualize",
-          "type": "boolean",
-          "description": "Shows all filtered rows in a virtualized viewport."
+          "description": "Called after an inline cell edit in grid mode."
         },
         {
           "name": "exportable",
           "type": "boolean",
           "defaultValue": "true",
-          "description": "Shows Export and downloads the filtered rows as CSV."
+          "description": "In grid mode, shows Export and downloads the filtered rows as CSV."
+        },
+        {
+          "name": "emptyMessage",
+          "type": "ReactNode",
+          "description": "Empty Message."
+        },
+        {
+          "name": "onCellChange",
+          "type": "((row: T, columnId: string, value: string) => void)",
+          "description": "Called on cell change."
+        },
+        {
+          "name": "growStep",
+          "type": "number",
+          "description": "Grow Step."
+        },
+        {
+          "name": "height",
+          "type": "number",
+          "description": "Height."
+        },
+        {
+          "name": "rowHeight",
+          "type": "number",
+          "description": "Row Height."
+        },
+        {
+          "name": "getRowMeta",
+          "type": "((row: T) => TableRowMeta)",
+          "description": "Get Row Meta."
+        },
+        {
+          "name": "footer",
+          "type": "Partial<Record<string, ReactNode>>",
+          "description": "Footer."
+        },
+        {
+          "name": "isRowSelectable",
+          "type": "((row: T) => boolean)",
+          "description": "Is Row Selectable."
+        },
+        {
+          "name": "onColumnResize",
+          "type": "((columnId: string, width: number) => void)",
+          "description": "Called on column resize."
         },
         {
           "name": "searchPlaceholder",
           "type": "string",
-          "defaultValue": "'Search'",
           "description": "Search Placeholder."
         }
       ],
       "notes": [
+        "Grid mode starts when searchable, pageSize, groupBy, getChildren, aggregations, exportable, onRowsChange, defaultExpandedIds, or getSearchText is set.",
         "Drag a column edge to resize. Use Left and Right in the Columns menu to reorder."
       ]
     },
@@ -1694,9 +1695,9 @@
       "importNames": [
         "Sidebar",
         "TextBox",
-        "UserAvatar"
+        "Avatar"
       ],
-      "usage": "<Sidebar\n  brand=\"TSUI\"\n  persistKey=\"tsui.sidebar.pinned\"\n  defaultGroupsOpen={Boolean(query)}\n  items={menu}\n  header={\n    <>\n      <strong>TSUI</strong>\n      <span>Docs</span>\n    </>\n  }\n  toolbar={\n    <TextBox\n      type=\"search\"\n      placeholder=\"Search components\"\n      value={query}\n      onChange={(event) => setQuery(event.target.value)}\n    />\n  }\n  footer={\n    <>\n      <UserAvatar userId=\"tiago\" name=\"Tiago\" size=\"sm\" />\n      <span>Playground user</span>\n    </>\n  }\n/>",
+      "usage": "<Sidebar\n  brand=\"TSUI\"\n  persistKey=\"tsui.sidebar.pinned\"\n  defaultGroupsOpen={Boolean(query)}\n  items={menu}\n  header={\n    <>\n      <strong>TSUI</strong>\n      <span>Docs</span>\n    </>\n  }\n  toolbar={\n    <TextBox\n      type=\"search\"\n      placeholder=\"Search components\"\n      value={query}\n      onChange={(event) => setQuery(event.target.value)}\n    />\n  }\n  footer={\n    <>\n      <Avatar userId=\"tiago\" name=\"Tiago\" size=\"sm\" />\n      <span>Playground user</span>\n    </>\n  }\n/>",
       "props": [
         {
           "name": "items",
@@ -1898,13 +1899,13 @@
       "id": "tabs",
       "title": "Tabs",
       "group": "Navigation",
-      "summary": "Tab list with matching TabPanel content.",
+      "summary": "Tab list with matching TabPanel content. Tabs can also be links or disabled.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "Tabs",
         "TabPanel"
       ],
-      "usage": "<Tabs\n  value={tab}\n  onChange={setTab}\n  tabs={[\n    { id: 'one', label: 'Overview' },\n    { id: 'two', label: 'Activity' },\n  ]}\n/>\n<TabPanel value=\"one\" active={tab}>Overview panel</TabPanel>\n<TabPanel value=\"two\" active={tab}>Activity panel</TabPanel>",
+      "usage": "<Tabs\n  value={tab}\n  onChange={setTab}\n  tabs={[\n    { id: 'one', label: 'Overview' },\n    { id: 'two', label: 'Activity' },\n    { id: 'docs', label: 'Docs', href: '#/overview' },\n  ]}\n/>\n<TabPanel value=\"one\" active={tab}>Overview panel</TabPanel>\n<TabPanel value=\"two\" active={tab}>Activity panel</TabPanel>",
       "props": [
         {
           "name": "value",
@@ -1913,8 +1914,8 @@
         },
         {
           "name": "tabs",
-          "type": "Array<{ id, label }>",
-          "description": "Tab definitions."
+          "type": "Tab[]",
+          "description": "Tab definitions with id, label, and optional href or disabled."
         },
         {
           "name": "onChange",
@@ -1922,8 +1923,11 @@
           "description": "Called with the next tab id."
         }
       ],
+      "keywords": [
+        "page tabs"
+      ],
       "notes": [
-        "Page tabs has its own page."
+        "A tab with href renders as a link. Disabled tabs stay visible and cannot be selected."
       ]
     },
     {
@@ -2116,10 +2120,10 @@
       "importNames": [
         "PageStickyChrome",
         "PageStickyActions",
-        "CollapsibleFilterPanel",
+        "FilterBar",
         "PageLoadingSkeleton"
       ],
-      "usage": "<CollapsibleFilterPanel title=\"Saved filters\" activeCount={1} defaultOpen>\n  <Checkbox label=\"Assigned to me\" defaultChecked />\n</CollapsibleFilterPanel>\n<PageStickyChrome>\n  <strong>Order 1842</strong>\n</PageStickyChrome>\n{Array.from({ length: 8 }, (_, index) => (\n  <p key={index}>Line {index + 1}. Scroll to keep the sticky chrome and actions in view.</p>\n))}\n<PageStickyActions>\n  <Button size=\"sm\">Publish</Button>\n  <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n</PageStickyActions>",
+      "usage": "<FilterBar title=\"Saved filters\" collapsible activeCount={1} defaultOpen>\n  <Checkbox label=\"Assigned to me\" defaultChecked />\n</FilterBar>\n<PageStickyChrome>\n  <strong>Order 1842</strong>\n</PageStickyChrome>\n{Array.from({ length: 8 }, (_, index) => (\n  <p key={index}>Line {index + 1}. Scroll to keep the sticky chrome and actions in view.</p>\n))}\n<PageStickyActions>\n  <Button size=\"sm\">Publish</Button>\n  <Button size=\"sm\" variant=\"ghost\">Discard</Button>\n</PageStickyActions>",
       "props": [
         {
           "name": "title",
@@ -2245,83 +2249,6 @@
           "type": "string",
           "defaultValue": "'Close'",
           "description": "Close Label."
-        }
-      ]
-    },
-    {
-      "id": "confirm-modal",
-      "title": "Confirm modal",
-      "group": "Overlays",
-      "summary": "Confirmation or alert dialog with optional danger styling.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "ConfirmModal"
-      ],
-      "usage": "<Button variant=\"danger\" onClick={() => setConfirmOpen(true)}>Confirm delete</Button>\n<Button variant=\"secondary\" onClick={() => setAlertOpen(true)}>Show alert</Button>\n<ConfirmModal\n  open={confirmOpen}\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  danger\n  onCancel={close}\n  onConfirm={remove}\n/>\n<ConfirmModal open={alertOpen} mode=\"alert\" title=\"Export ready\" message=\"The CSV is available in Downloads.\" onCancel={closeAlert} />",
-      "props": [
-        {
-          "name": "mode",
-          "type": "'confirm' | 'alert'",
-          "defaultValue": "'confirm'",
-          "description": "Alert hides Cancel."
-        },
-        {
-          "name": "danger",
-          "type": "boolean",
-          "description": "Danger confirm button."
-        },
-        {
-          "name": "message",
-          "type": "ReactNode",
-          "description": "Body copy."
-        },
-        {
-          "name": "open",
-          "type": "boolean",
-          "description": "Whether the control is open."
-        },
-        {
-          "name": "title",
-          "type": "string",
-          "description": "Heading or title."
-        },
-        {
-          "name": "confirmLabel",
-          "type": "string",
-          "defaultValue": "'Confirm'",
-          "description": "Confirm Label."
-        },
-        {
-          "name": "cancelLabel",
-          "type": "string",
-          "defaultValue": "'Cancel'",
-          "description": "Cancel Label."
-        },
-        {
-          "name": "alertLabel",
-          "type": "string",
-          "defaultValue": "'OK'",
-          "description": "Alert Label."
-        },
-        {
-          "name": "altConfirmLabel",
-          "type": "string",
-          "description": "Alt Confirm Label."
-        },
-        {
-          "name": "onConfirm",
-          "type": "(() => void)",
-          "description": "Called on confirm."
-        },
-        {
-          "name": "onAltConfirm",
-          "type": "(() => void)",
-          "description": "Called on alt confirm."
-        },
-        {
-          "name": "onCancel",
-          "type": "() => void",
-          "description": "Called on cancel."
         }
       ]
     },
@@ -3191,7 +3118,12 @@
       "importNames": [
         "MultiInput"
       ],
-      "usage": "const [tokens, setTokens] = useState(['Ada']);\n<MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />",
+      "keywords": [
+        "tokenizer",
+        "tokens",
+        "tags"
+      ],
+      "usage": "const [people, setPeople] = useState(['Ada']);\nconst [tags, setTags] = useState(['ui']);\n<MultiInput tokens={people} onTokensChange={setPeople} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />\n<MultiInput tokens={tags} onTokensChange={setTags} placeholder=\"Add a tag\" />",
       "props": [
         {
           "name": "tokens",
@@ -3220,7 +3152,8 @@
         }
       ],
       "notes": [
-        "Tokenizer is the same control without suggestions and has its own page."
+        "Press Enter or comma to add a token. Backspace on an empty field removes the last token.",
+        "Suggestions are optional. Without them, the field still accepts free-typed tokens."
       ]
     },
     {
@@ -3471,13 +3404,13 @@
       "id": "calendar-legend",
       "title": "Calendar legend",
       "group": "Inputs",
-      "summary": "Legend of date types for Calendar.",
+      "summary": "Legend of date types for Date picker.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Calendar",
+        "DatePicker",
         "CalendarLegend"
       ],
-      "usage": "const [value, setValue] = useState('2026-12-19');\n<Calendar value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>",
+      "usage": "const [value, setValue] = useState('2026-12-19');\n<DatePicker variant=\"calendar\" value={value} onChange={setValue} />\n<CalendarLegend\n  items={[\n    { id: 'today', label: 'Today', color: '#0d9488' },\n    { id: 'busy', label: 'Busy', color: '#d97706' },\n  ]}\n/>",
       "props": [
         {
           "name": "value",
@@ -3485,13 +3418,8 @@
           "description": "Current value."
         },
         {
-          "name": "values",
-          "type": "string[]",
-          "description": "Values."
-        },
-        {
           "name": "onChange",
-          "type": "(iso: string) => void",
+          "type": "(value: string) => void",
           "description": "Called when the value changes."
         },
         {
@@ -3505,19 +3433,31 @@
           "description": "Highest allowed value."
         },
         {
-          "name": "rangeStart",
+          "name": "placeholder",
           "type": "string",
-          "description": "Range Start."
+          "defaultValue": "'Select date'",
+          "description": "Hint shown when the field is empty."
         },
         {
-          "name": "rangeEnd",
-          "type": "string",
-          "description": "Range End."
+          "name": "variant",
+          "type": "DatePickerVariant",
+          "defaultValue": "'popover'",
+          "description": "Visual variant."
         },
         {
-          "name": "legend",
-          "type": "CalendarLegendItem[]",
-          "description": "Legend."
+          "name": "disabled",
+          "type": "boolean",
+          "description": "Disables the control."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Element id."
+        },
+        {
+          "name": "invalid",
+          "type": "boolean",
+          "description": "Invalid."
         }
       ]
     },
@@ -3842,12 +3782,12 @@
         "MessageBox",
         "showMessageBox"
       ],
-      "usage": "<Button variant=\"danger\" onClick={() => setOpen(true)}>Confirm with MessageBox</Button>\n<Button variant=\"secondary\" onClick={async () => {\n  const action = await showMessageBox({\n    type: 'warning',\n    title: 'Unsaved changes',\n    message: 'Leave this page without saving?',\n  });\n  showToast({ message: `Action: ${action}` });\n}}>Imperative warning</Button>\n<MessageBox\n  open={open}\n  type=\"confirm\"\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  confirmLabel=\"Delete\"\n  onAction={onAction}\n/>",
+      "usage": "<Button variant=\"danger\" onClick={() => setOpen(true)}>Confirm delete</Button>\n<Button variant=\"secondary\" onClick={() => setAlertOpen(true)}>Show alert</Button>\n<Button variant=\"secondary\" onClick={async () => {\n  const action = await showMessageBox({\n    type: 'warning',\n    title: 'Unsaved changes',\n    message: 'Leave this page without saving?',\n  });\n  showToast({ message: `Action: ${action}` });\n}}>Imperative warning</Button>\n<MessageBox\n  open={open}\n  type=\"confirm\"\n  title=\"Delete board?\"\n  message=\"Cards stay in the archive for 30 days.\"\n  confirmLabel=\"Delete\"\n  danger\n  onAction={onAction}\n/>\n<MessageBox open={alertOpen} type=\"information\" title=\"Export ready\" message=\"The CSV is available in Downloads.\" onAction={closeAlert} />",
       "props": [
         {
           "name": "type",
           "type": "'confirm' | 'information' | 'warning' | 'error' | 'success'",
-          "description": "Dialog tone and button set."
+          "description": "Dialog tone and button set. Confirm shows Cancel; the other types are alerts."
         },
         {
           "name": "title",
@@ -3858,6 +3798,16 @@
           "name": "message",
           "type": "ReactNode",
           "description": "Dialog body."
+        },
+        {
+          "name": "danger",
+          "type": "boolean",
+          "description": "Danger confirm button."
+        },
+        {
+          "name": "altConfirmLabel",
+          "type": "string",
+          "description": "Optional extra confirm action. Calls onAction with alt."
         },
         {
           "name": "open",
@@ -3881,48 +3831,13 @@
           "type": "(action: MessageBoxAction) => void",
           "description": "Called on action."
         }
-      ]
-    },
-    {
-      "id": "time-clock",
-      "title": "Time clock",
-      "group": "Inputs",
-      "summary": "Analog time clock. Defaults to 12-hour with AM/PM; set hour12={false} for 24-hour.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "TimeClock"
       ],
-      "usage": "const [time, setTime] = useState('09:30');\nconst [hour12, setHour12] = useState(false);\n<Button size=\"sm\" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>24H</Button>\n<Button size=\"sm\" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>12H</Button>\n<TimeClock value={time} onChange={setTime} hour12={hour12} />",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "description": "Time as HH:MM."
-        },
-        {
-          "name": "onChange",
-          "type": "(value: string) => void",
-          "description": "Called with the next time."
-        },
-        {
-          "name": "hour12",
-          "type": "boolean",
-          "defaultValue": "true",
-          "description": "Shows AM/PM. Set false for a 24-hour face."
-        },
-        {
-          "name": "min",
-          "type": "string",
-          "description": "Earliest allowed HH:MM."
-        },
-        {
-          "name": "max",
-          "type": "string",
-          "description": "Latest allowed HH:MM."
-        }
+      "keywords": [
+        "confirm modal",
+        "alert"
       ],
       "notes": [
-        "Digital clock has its own page and uses 00–23. Time field also uses 24-hour HH:MM."
+        "onAction receives yes or cancel for confirm, ok for alerts, and alt when altConfirmLabel is used."
       ]
     },
     {
@@ -4611,6 +4526,13 @@
           "defaultValue": "true",
           "description": "Initial expanded state."
         }
+      ],
+      "keywords": [
+        "collapsible filter panel",
+        "filters"
+      ],
+      "notes": [
+        "Set collapsible to hide and show the fields. Clear appears when activeCount is greater than zero and onClear is set."
       ]
     },
     {
@@ -4881,88 +4803,59 @@
       ]
     },
     {
-      "id": "calendar",
-      "title": "Calendar",
+      "id": "time-picker",
+      "title": "Time picker",
       "group": "Inputs",
-      "summary": "Month grid for picking an ISO date.",
+      "summary": "Time control that stores HH:MM. Default is the keyboard field. Use native, clock, or digital for the other faces.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
-        "Calendar"
+        "TimePicker",
+        "Button"
       ],
-      "usage": "const [date, setDate] = useState('2026-12-19');\n<Calendar value={date} onChange={setDate} />",
+      "keywords": [
+        "time field",
+        "time clock",
+        "digital clock"
+      ],
+      "usage": "const [time, setTime] = useState('09:30');\nconst [hour12, setHour12] = useState(false);\n<TimePicker value={time} onChange={setTime} />\n<TimePicker variant=\"native\" value={time} onChange={setTime} />\n<div>\n  <Button size=\"sm\" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>24H</Button>\n  <Button size=\"sm\" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>12H</Button>\n</div>\n<TimePicker variant=\"clock\" value={time} onChange={setTime} hour12={hour12} />\n<TimePicker variant=\"digital\" value={time} onChange={setTime} />\n<p>{time || 'Incomplete'}</p>",
       "props": [
         {
           "name": "value",
           "type": "string",
-          "description": "Current value."
-        },
-        {
-          "name": "values",
-          "type": "string[]",
-          "description": "Values."
-        },
-        {
-          "name": "onChange",
-          "type": "(iso: string) => void",
-          "description": "Called when the value changes."
-        },
-        {
-          "name": "min",
-          "type": "string",
-          "description": "Lowest allowed value."
-        },
-        {
-          "name": "max",
-          "type": "string",
-          "description": "Highest allowed value."
-        },
-        {
-          "name": "rangeStart",
-          "type": "string",
-          "description": "Range Start."
-        },
-        {
-          "name": "rangeEnd",
-          "type": "string",
-          "description": "Range End."
-        },
-        {
-          "name": "legend",
-          "type": "CalendarLegendItem[]",
-          "description": "Legend."
-        }
-      ]
-    },
-    {
-      "id": "date-field",
-      "title": "Date field",
-      "group": "Inputs",
-      "summary": "Keyboard date field with day, month, and year sections. There is no calendar popover.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "DateField"
-      ],
-      "usage": "const [date, setDate] = useState('2026-12-19');\n<DateField value={date} onChange={setDate} />",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "description": "ISO date, or empty while the sections are incomplete."
+          "description": "HH:MM, or empty while the field sections are incomplete."
         },
         {
           "name": "onChange",
           "type": "(value: string) => void",
-          "description": "Called when the date is complete or cleared."
+          "description": "Called with the next time."
+        },
+        {
+          "name": "variant",
+          "type": "'field' | 'native' | 'clock' | 'digital'",
+          "defaultValue": "'field'",
+          "description": "field is keyboard sections, native is input type=time, clock is analog, digital is hour and minute columns."
+        },
+        {
+          "name": "hour12",
+          "type": "boolean",
+          "defaultValue": "true",
+          "description": "Clock face AM/PM. Set false for 24-hour."
+        },
+        {
+          "name": "minuteStep",
+          "type": "number",
+          "defaultValue": "5",
+          "description": "Minute increment for the digital variant."
         },
         {
           "name": "min",
           "type": "string",
-          "description": "Earliest accepted ISO date."
+          "description": "Earliest allowed HH:MM."
         },
         {
           "name": "max",
           "type": "string",
-          "description": "Latest accepted ISO date."
+          "description": "Latest allowed HH:MM."
         },
         {
           "name": "disabled",
@@ -4981,69 +4874,7 @@
         }
       ],
       "notes": [
-        "Arrow keys move between sections and change the active value.",
-        "Type digits to fill a section. A completed day or month moves to the next section."
-      ]
-    },
-    {
-      "id": "time-field",
-      "title": "Time field",
-      "group": "Inputs",
-      "summary": "Keyboard time field with hour and minute sections. There is no clock popover.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "TimeField"
-      ],
-      "usage": "const [time, setTime] = useState('09:30');\n<TimeField value={time} onChange={setTime} />",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "description": "HH:MM, or empty while the sections are incomplete."
-        },
-        {
-          "name": "onChange",
-          "type": "(value: string) => void",
-          "description": "Called when the time is complete or cleared."
-        },
-        {
-          "name": "disabled",
-          "type": "boolean",
-          "description": "Disables the control."
-        },
-        {
-          "name": "id",
-          "type": "string",
-          "description": "Element id."
-        },
-        {
-          "name": "invalid",
-          "type": "boolean",
-          "description": "Invalid."
-        }
-      ]
-    },
-    {
-      "id": "time-picker",
-      "title": "Time picker",
-      "group": "Inputs",
-      "summary": "Time field that stores HH:MM.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "TimePicker"
-      ],
-      "usage": "const [time, setTime] = useState('09:30');\n<TimePicker value={time} onChange={setTime} />",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "description": "Current value."
-        },
-        {
-          "name": "onChange",
-          "type": "(value: string) => void",
-          "description": "Called when the value changes."
-        }
+        "The clock face defaults to 12-hour. Digital hours are 00–23."
       ]
     },
     {
@@ -5109,76 +4940,6 @@
           "name": "max",
           "type": "string",
           "description": "Highest allowed value."
-        }
-      ]
-    },
-    {
-      "id": "tokenizer",
-      "title": "Tokenizer",
-      "group": "Inputs",
-      "summary": "Token input without suggestions. Multi input is the same control with suggestions.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "Tokenizer"
-      ],
-      "usage": "const [tokens, setTokens] = useState(['Ada']);\n<Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder=\"Add a name\" />",
-      "props": [
-        {
-          "name": "tokens",
-          "type": "string[]",
-          "description": "Current tokens."
-        },
-        {
-          "name": "onTokensChange",
-          "type": "(tokens: string[]) => void",
-          "description": "Called with the next token list."
-        },
-        {
-          "name": "placeholder",
-          "type": "string",
-          "description": "Empty-field hint."
-        }
-      ],
-      "notes": [
-        "Tokenizer is Multi input without the suggestions list. Press Enter to add a token."
-      ]
-    },
-    {
-      "id": "digital-clock",
-      "title": "Digital clock",
-      "group": "Inputs",
-      "summary": "Hour and minute columns for picking a time. Hours are 00–23.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "DigitalClock"
-      ],
-      "usage": "const [time, setTime] = useState('09:30');\n<DigitalClock value={time} onChange={setTime} />",
-      "props": [
-        {
-          "name": "value",
-          "type": "string",
-          "description": "Time as HH:MM."
-        },
-        {
-          "name": "onChange",
-          "type": "(value: string) => void",
-          "description": "Called with the next time."
-        },
-        {
-          "name": "minuteStep",
-          "type": "number",
-          "defaultValue": "5",
-          "description": "Minute increment."
-        },
-        {
-          "name": "min",
-          "type": "string",
-          "description": "Earliest allowed HH:MM."
-        },
-        {
-          "name": "max",
-          "type": "string",
-          "description": "Latest allowed HH:MM."
         }
       ]
     },
@@ -5275,40 +5036,6 @@
       ]
     },
     {
-      "id": "user-avatar",
-      "title": "User avatar",
-      "group": "Data display",
-      "summary": "Initials avatar with a stable hue from a user id.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "UserAvatar"
-      ],
-      "usage": "<UserAvatar userId=\"ada\" name=\"Ada Lovelace\" />\n<UserAvatar userId=\"grace\" name=\"Grace Hopper\" size=\"lg\" />",
-      "props": [
-        {
-          "name": "userId",
-          "type": "string | number",
-          "description": "User Id."
-        },
-        {
-          "name": "name",
-          "type": "string",
-          "description": "Field or icon name."
-        },
-        {
-          "name": "size",
-          "type": "\"sm\" | \"md\" | \"lg\"",
-          "defaultValue": "'md'",
-          "description": "Control size."
-        },
-        {
-          "name": "src",
-          "type": "string",
-          "description": "Src."
-        }
-      ]
-    },
-    {
       "id": "avatar-badge",
       "title": "Avatar badge",
       "group": "Data display",
@@ -5361,34 +5088,6 @@
       ],
       "notes": [
         "Use this while a page shell is loading."
-      ]
-    },
-    {
-      "id": "page-tabs",
-      "title": "Page tabs",
-      "group": "Navigation",
-      "summary": "Page-level tab list. Tabs is the same control with a simpler API.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "PageTabs"
-      ],
-      "usage": "<PageTabs\n  activeId={tab}\n  onChange={setTab}\n  tabs={[\n    { id: 'overview', label: 'Overview' },\n    { id: 'activity', label: 'Activity' },\n  ]}\n/>",
-      "props": [
-        {
-          "name": "tabs",
-          "type": "PageTab[]",
-          "description": "Tabs."
-        },
-        {
-          "name": "activeId",
-          "type": "string",
-          "description": "Active Id."
-        },
-        {
-          "name": "onChange",
-          "type": "((id: string) => void)",
-          "description": "Called when the value changes."
-        }
       ]
     },
     {
@@ -5667,53 +5366,6 @@
           "name": "end",
           "type": "ReactNode",
           "description": "End."
-        }
-      ]
-    },
-    {
-      "id": "collapsible-filter-panel",
-      "title": "Collapsible filter panel",
-      "group": "Layout",
-      "summary": "Filter section that expands and collapses, with an optional Clear action.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "CollapsibleFilterPanel"
-      ],
-      "usage": "<CollapsibleFilterPanel title=\"Saved filters\" activeCount={assigned ? 1 : 0} defaultOpen onClear={() => setAssigned(false)}>\n  <Checkbox label=\"Assigned to me\" checked={assigned} onChange={(event) => setAssigned(event.target.checked)} />\n</CollapsibleFilterPanel>",
-      "props": [
-        {
-          "name": "title",
-          "type": "string",
-          "defaultValue": "'Filters'",
-          "description": "Header label."
-        },
-        {
-          "name": "activeCount",
-          "type": "number",
-          "defaultValue": "0",
-          "description": "Count shown next to the title."
-        },
-        {
-          "name": "defaultOpen",
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Starts expanded when true."
-        },
-        {
-          "name": "onClear",
-          "type": "() => void",
-          "description": "Shows Clear when activeCount is greater than zero."
-        },
-        {
-          "name": "children",
-          "type": "ReactNode",
-          "description": "Nested content."
-        },
-        {
-          "name": "clearLabel",
-          "type": "string",
-          "defaultValue": "'Clear'",
-          "description": "Clear Label."
         }
       ]
     },
@@ -6272,52 +5924,6 @@
           "name": "children",
           "type": "ReactNode",
           "description": "Nested content."
-        }
-      ]
-    },
-    {
-      "id": "listbox",
-      "title": "Listbox",
-      "group": "Inputs",
-      "summary": "Always-visible single or multiple selection list.",
-      "importPath": "@tiag0ss/tsui",
-      "importNames": [
-        "Listbox"
-      ],
-      "usage": "const [city, setCity] = useState('lis');\n<Listbox\n  filter\n  options={[\n    { value: 'lis', label: 'Lisbon' },\n    { value: 'opo', label: 'Porto' },\n    { value: 'far', label: 'Faro' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>",
-      "props": [
-        {
-          "name": "options",
-          "type": "ListboxOption[]",
-          "description": "Available options."
-        },
-        {
-          "name": "value",
-          "type": "string | string[]",
-          "description": "Current value."
-        },
-        {
-          "name": "onChange",
-          "type": "(value: string | string[]) => void",
-          "description": "Called when the value changes."
-        },
-        {
-          "name": "multiple",
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Multiple."
-        },
-        {
-          "name": "filter",
-          "type": "boolean",
-          "defaultValue": "false",
-          "description": "Filter."
-        },
-        {
-          "name": "emptyLabel",
-          "type": "string",
-          "defaultValue": "'No matches'",
-          "description": "Empty Label."
         }
       ]
     },

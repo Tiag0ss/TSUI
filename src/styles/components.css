@@ -733,19 +733,6 @@
   color: var(--tsui-muted);
 }
 
-.tsui-filter-panel {
-  border: 1px solid var(--tsui-border);
-  border-radius: var(--tsui-radius-sm);
-  background: var(--tsui-panel);
-}
-.tsui-filter-header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.55rem 0.75rem;
-}
-.tsui-filter-body { padding: 0.75rem; border-top: 1px solid var(--tsui-border); }
-
 .tsui-avatar {
   display: inline-flex;
   align-items: center;

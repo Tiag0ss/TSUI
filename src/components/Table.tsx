@@ -3,6 +3,7 @@ import { cx } from '../lib/cx';
 import { parseColumnWidth } from '../lib/grid';
 import { visibleWindow } from '../lib/virtual';
 import { Checkbox } from './Checkbox';
+import { DataGrid } from './DataGrid';
 import { TextBox } from './TextBox';
 
 export type TableColumn<T> = {
@@ -50,7 +51,7 @@ function pinStyle(
   return { position: 'sticky', right, minWidth: width, zIndex: kind === 'th' ? 3 : 1 };
 }
 
-export function Table<T extends { id: string }>({
+export function TableView<T extends { id: string }>({
   columns,
   rows,
   emptyMessage = 'No rows',
@@ -326,4 +327,76 @@ export function Table<T extends { id: string }>({
       ) : null}
     </div>
   );
+}
+
+export type TableProps<T extends { id: string }> = {
+  columns: Array<TableColumn<T>>;
+  rows: T[];
+  emptyMessage?: ReactNode;
+  selectable?: boolean;
+  selectedIds?: string[];
+  onSelectedIdsChange?: (ids: string[]) => void;
+  onRowClick?: (row: T) => void;
+  onCellChange?: (row: T, columnId: string, value: string) => void;
+  growing?: boolean;
+  growStep?: number;
+  virtualize?: boolean;
+  height?: number;
+  rowHeight?: number;
+  getRowMeta?: (row: T) => TableRowMeta | undefined;
+  footer?: Partial<Record<string, ReactNode>>;
+  isRowSelectable?: (row: T) => boolean;
+  onColumnResize?: (columnId: string, width: number) => void;
+  searchable?: boolean;
+  pageSize?: number;
+  searchPlaceholder?: string;
+  getSearchText?: (row: T) => string;
+  groupBy?: (row: T) => string;
+  onRowsChange?: (rows: T[]) => void;
+  getChildren?: (row: T) => T[] | undefined;
+  aggregations?: Partial<Record<string, import('../lib/grid').GridAggregate>>;
+  defaultExpandedIds?: string[];
+  exportable?: boolean;
+};
+
+function isGridTable<T extends { id: string }>(props: TableProps<T>) {
+  return (
+    props.searchable != null ||
+    props.pageSize != null ||
+    props.groupBy != null ||
+    props.getChildren != null ||
+    props.aggregations != null ||
+    props.exportable != null ||
+    props.onRowsChange != null ||
+    props.defaultExpandedIds != null ||
+    props.getSearchText != null
+  );
+}
+
+export function Table<T extends { id: string }>(props: TableProps<T>) {
+  if (isGridTable(props)) {
+    return (
+      <DataGrid
+        columns={props.columns}
+        rows={props.rows}
+        pageSize={props.pageSize ?? 8}
+        searchPlaceholder={props.searchPlaceholder}
+        getSearchText={props.getSearchText}
+        groupBy={props.groupBy}
+        onRowsChange={props.onRowsChange}
+        virtualize={props.virtualize}
+        getChildren={props.getChildren}
+        aggregations={props.aggregations}
+        defaultExpandedIds={props.defaultExpandedIds}
+        exportable={props.exportable ?? true}
+        selectable={props.selectable ?? true}
+        emptyMessage={props.emptyMessage}
+        onRowClick={props.onRowClick}
+        selectedIds={props.selectedIds}
+        onSelectedIdsChange={props.onSelectedIdsChange}
+        searchable={props.searchable ?? true}
+      />
+    );
+  }
+  return <TableView {...props} />;
 }

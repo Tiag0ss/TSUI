@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   aggregateNumbers,
   ancestorTreeIds,
@@ -12,7 +12,7 @@ import { downloadText, toCsv } from '../lib/csv';
 import { pageCount, paginate } from '../lib/pagination';
 import { Button } from './Button';
 import { Pagination } from './Pagination';
-import { Table, type TableColumn } from './Table';
+import { TableView, type TableColumn } from './Table';
 import { TextBox } from './TextBox';
 
 function coerceValue<T>(row: T, columnId: string, value: string): T {
@@ -41,6 +41,12 @@ export function DataGrid<T extends { id: string }>({
   aggregations,
   defaultExpandedIds,
   exportable = true,
+  selectable = true,
+  emptyMessage,
+  onRowClick,
+  selectedIds,
+  onSelectedIdsChange,
+  searchable = true,
 }: {
   columns: Array<TableColumn<T>>;
   rows: T[];
@@ -54,10 +60,18 @@ export function DataGrid<T extends { id: string }>({
   aggregations?: Partial<Record<string, GridAggregate>>;
   defaultExpandedIds?: string[];
   exportable?: boolean;
+  selectable?: boolean;
+  emptyMessage?: ReactNode;
+  onRowClick?: (row: T) => void;
+  selectedIds?: string[];
+  onSelectedIdsChange?: (ids: string[]) => void;
+  searchable?: boolean;
 }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [internalSelected, setInternalSelected] = useState<string[]>([]);
+  const selected = selectedIds ?? internalSelected;
+  const setSelected = onSelectedIdsChange ?? setInternalSelected;
   const [hidden, setHidden] = useState<string[]>([]);
   const [groupDir, setGroupDir] = useState<'asc' | 'desc'>('asc');
   const [pins, setPins] = useState<Partial<Record<string, 'left' | 'right' | ''>>>(() =>
@@ -197,14 +211,16 @@ export function DataGrid<T extends { id: string }>({
   return (
     <div className="tsui-datagrid">
       <div className="tsui-datagrid-toolbar">
-        <TextBox
-          value={query}
-          placeholder={searchPlaceholder}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setPage(1);
-          }}
-        />
+        {searchable ? (
+          <TextBox
+            value={query}
+            placeholder={searchPlaceholder}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
+          />
+        ) : null}
         <span className="tsui-hint">{getChildren ? treeRows.length : filteredRoots.length} rows</span>
         {exportable ? (
           <Button size="sm" variant="ghost" onClick={exportCsv}>
@@ -250,14 +266,16 @@ export function DataGrid<T extends { id: string }>({
           })}
         </details>
       </div>
-      <Table
+      <TableView
         columns={displayColumns}
         rows={groupBy && !getChildren ? groupedRows : visible}
-        selectable
+        selectable={selectable}
         selectedIds={selected}
         onSelectedIdsChange={(ids) => setSelected(ids.filter((id) => !id.startsWith('__group_')))}
         isRowSelectable={(row) => !row.id.startsWith('__group_')}
         virtualize={virtualize}
+        emptyMessage={emptyMessage}
+        onRowClick={onRowClick}
         footer={footer}
         onColumnResize={(columnId, width) => setWidths((current) => ({ ...current, [columnId]: width }))}
         getRowMeta={

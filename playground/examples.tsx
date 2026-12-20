@@ -4,7 +4,6 @@ import {
   AppBar,
   AreaChart,
   AuthShell,
-  Autocomplete,
   Avatar,
   Backdrop,
   Badge,
@@ -20,9 +19,6 @@ import {
   Chip,
   ContextMenu,
   ClickAwayListener,
-  CollapsibleFilterPanel,
-  ConfirmModal,
-  DataGrid,
   DatePicker,
   DateTimeRangePicker,
   Divider,
@@ -31,6 +27,7 @@ import {
   EmptyState,
   Fab,
   Field,
+  FilterBar,
   GaugeChart,
   Grid,
   GridItem,
@@ -87,7 +84,7 @@ import {
   Tabs,
   TextArea,
   TextBox,
-  TimeClock,
+  TimePicker,
   TimeRangePicker,
   ThemeModePicker,
   ThemePalettePicker,
@@ -580,17 +577,55 @@ function SwitchExample() {
 
 function SelectExample() {
   const [role, setRole] = useState('editor');
+  const [query, setQuery] = useState('');
+  const [city, setCity] = useState('lis');
+  const [cities, setCities] = useState(['lis']);
   return (
     <Demo>
-      <SearchableSelect
-        value={role}
-        onChange={setRole}
-        options={[
-          { value: 'admin', label: 'Admin', subtitle: 'Full access' },
-          { value: 'editor', label: 'Editor', subtitle: 'Can publish' },
-          { value: 'viewer', label: 'Viewer', subtitle: 'Read only' },
-        ]}
-      />
+      <Stack gap={4}>
+        <SearchableSelect
+          value={role}
+          onChange={setRole}
+          options={[
+            { value: 'admin', label: 'Admin', subtitle: 'Full access' },
+            { value: 'editor', label: 'Editor', subtitle: 'Can publish' },
+            { value: 'viewer', label: 'Viewer', subtitle: 'Read only' },
+          ]}
+        />
+        <SearchableSelect
+          editable
+          freeSolo
+          value={query}
+          onChange={setQuery}
+          options={[
+            { value: 'table', label: 'Table' },
+            { value: 'chip', label: 'Chip' },
+            { value: 'stepper', label: 'Stepper' },
+          ]}
+        />
+        <SearchableSelect
+          inline
+          filter
+          value={city}
+          onChange={setCity}
+          options={[
+            { value: 'lis', label: 'Lisbon' },
+            { value: 'opo', label: 'Porto' },
+            { value: 'far', label: 'Faro' },
+          ]}
+        />
+        <SearchableSelect
+          inline
+          multiple
+          value={cities}
+          onChange={setCities}
+          options={[
+            { value: 'lis', label: 'Lisbon' },
+            { value: 'opo', label: 'Porto' },
+            { value: 'far', label: 'Faro' },
+          ]}
+        />
+      </Stack>
     </Demo>
   );
 }
@@ -614,24 +649,6 @@ function MultiSelectExample() {
           setTags((current) => (current.includes(value) ? current : [...current, value]));
         }}
         options={options}
-      />
-    </Demo>
-  );
-}
-
-function AutocompleteExample() {
-  const [query, setQuery] = useState('');
-  return (
-    <Demo>
-      <Autocomplete
-        value={query}
-        onChange={setQuery}
-        freeSolo
-        options={[
-          { value: 'table', label: 'Table' },
-          { value: 'chip', label: 'Chip' },
-          { value: 'stepper', label: 'Stepper' },
-        ]}
       />
     </Demo>
   );
@@ -709,25 +726,36 @@ function DatePickerExample() {
   const [date, setDate] = useState('2026-12-19');
   return (
     <Demo>
-      <DatePicker value={date} onChange={setDate} />
+      <Stack gap={4}>
+        <DatePicker value={date} onChange={setDate} />
+        <DatePicker variant="field" value={date} onChange={setDate} />
+        <DatePicker variant="calendar" value={date} onChange={setDate} />
+        <p className="pg-muted">{date || 'Incomplete'}</p>
+      </Stack>
     </Demo>
   );
 }
 
-function TimeClockExample() {
+function TimePickerExample() {
   const [time, setTime] = useState('09:30');
   const [hour12, setHour12] = useState(false);
   return (
     <Demo>
-      <div className="pg-row">
-        <Button size="sm" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>
-          24H
-        </Button>
-        <Button size="sm" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>
-          12H
-        </Button>
-      </div>
-      <TimeClock value={time} onChange={setTime} hour12={hour12} />
+      <Stack gap={4}>
+        <TimePicker value={time} onChange={setTime} />
+        <TimePicker variant="native" value={time} onChange={setTime} />
+        <div className="pg-row">
+          <Button size="sm" variant={hour12 ? 'secondary' : 'primary'} onClick={() => setHour12(false)}>
+            24H
+          </Button>
+          <Button size="sm" variant={hour12 ? 'primary' : 'secondary'} onClick={() => setHour12(true)}>
+            12H
+          </Button>
+        </div>
+        <TimePicker variant="clock" value={time} onChange={setTime} hour12={hour12} />
+        <TimePicker variant="digital" value={time} onChange={setTime} />
+        <p className="pg-muted">{time || 'Incomplete'}</p>
+      </Stack>
     </Demo>
   );
 }
@@ -801,6 +829,7 @@ function AvatarExample() {
       <div className="pg-row">
         <Avatar name="Ada Lovelace" />
         <Avatar name="Grace Hopper" size="lg" />
+        <Avatar userId="ada" name="Ada Lovelace" />
       </div>
     </Demo>
   );
@@ -821,9 +850,40 @@ function ListExample() {
 }
 
 function TableExample() {
+  const [rows, setRows] = useState(PEOPLE);
+  const [teams, setTeams] = useState(TEAMS);
   return (
     <Demo>
-      <Table columns={COLUMNS} rows={PEOPLE} selectable growing growStep={4} />
+      <Stack gap={4}>
+        <Table columns={COLUMNS} rows={PEOPLE} selectable growing growStep={4} />
+        <Table
+          columns={[
+            { ...COLUMNS[0]!, pin: 'left', width: '12rem', sortValue: (row) => row.name },
+            { ...COLUMNS[1]!, sortValue: (row) => row.role },
+            { ...COLUMNS[2]!, sortValue: (row) => row.score },
+          ]}
+          rows={rows}
+          searchable
+          getSearchText={(row) => `${row.name} ${row.role}`}
+          groupBy={(row) => row.role}
+          aggregations={{ score: 'avg' }}
+          onRowsChange={setRows}
+        />
+        <Table
+          columns={[
+            { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true, editValue: (row) => row.name },
+            { id: 'role', header: 'Role', accessor: (row) => row.role },
+            { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },
+          ]}
+          rows={teams}
+          searchable
+          getChildren={(row) => row.children}
+          defaultExpandedIds={['eng']}
+          getSearchText={(row) => `${row.name} ${row.role}`}
+          aggregations={{ score: 'sum' }}
+          onRowsChange={setTeams}
+        />
+      </Stack>
     </Demo>
   );
 }
@@ -849,42 +909,6 @@ const TEAMS: TeamRow[] = [
     children: [{ id: 'grace', name: 'Grace Hopper', role: 'Admin', score: 91 }],
   },
 ];
-
-function DataGridExample() {
-  const [rows, setRows] = useState(PEOPLE);
-  const [teams, setTeams] = useState(TEAMS);
-  return (
-    <Demo>
-      <Stack gap={4}>
-        <DataGrid
-          columns={[
-            { ...COLUMNS[0]!, pin: 'left', width: '12rem', sortValue: (row) => row.name },
-            { ...COLUMNS[1]!, sortValue: (row) => row.role },
-            { ...COLUMNS[2]!, sortValue: (row) => row.score },
-          ]}
-          rows={rows}
-          getSearchText={(row) => `${row.name} ${row.role}`}
-          groupBy={(row) => row.role}
-          aggregations={{ score: 'avg' }}
-          onRowsChange={setRows}
-        />
-        <DataGrid
-          columns={[
-            { id: 'name', header: 'Name', accessor: (row) => row.name, pin: 'left', width: '14rem', editable: true, editValue: (row) => row.name },
-            { id: 'role', header: 'Role', accessor: (row) => row.role },
-            { id: 'score', header: 'Score', accessor: (row) => row.score, align: 'right', sortValue: (row) => row.score },
-          ]}
-          rows={teams}
-          getChildren={(row) => row.children}
-          defaultExpandedIds={['eng']}
-          getSearchText={(row) => `${row.name} ${row.role}`}
-          aggregations={{ score: 'sum' }}
-          onRowsChange={setTeams}
-        />
-      </Stack>
-    </Demo>
-  );
-}
 
 function TreeViewExample() {
   const [selectedId, setSelectedId] = useState('readme');
@@ -1085,6 +1109,7 @@ function TabsExample() {
         tabs={[
           { id: 'one', label: 'Overview' },
           { id: 'two', label: 'Activity' },
+          { id: 'docs', label: 'Docs', href: '#/overview' },
         ]}
       />
       <TabPanel value="one" active={tab}>
@@ -1196,9 +1221,9 @@ function LayoutPrimitivesExample() {
 function PageChromeExample() {
   return (
     <Demo>
-      <CollapsibleFilterPanel title="Saved filters" activeCount={1} defaultOpen>
+      <FilterBar title="Saved filters" collapsible activeCount={1} defaultOpen>
         <Checkbox label="Assigned to me" defaultChecked />
-      </CollapsibleFilterPanel>
+      </FilterBar>
       <PageStickyChrome>
         <strong>Order 1842</strong>
       </PageStickyChrome>
@@ -1359,12 +1384,16 @@ function ModalExample() {
 
 function MessageBoxExample() {
   const [open, setOpen] = useState(false);
+  const [alertOpen, setAlertOpen] = useState(false);
   const { showToast } = useToast();
   return (
     <Demo>
       <div className="pg-row">
         <Button variant="danger" onClick={() => setOpen(true)}>
-          Confirm with MessageBox
+          Confirm delete
+        </Button>
+        <Button variant="secondary" onClick={() => setAlertOpen(true)}>
+          Show alert
         </Button>
         <Button
           variant="secondary"
@@ -1386,10 +1415,18 @@ function MessageBoxExample() {
         title="Delete board?"
         message="Cards stay in the archive for 30 days."
         confirmLabel="Delete"
+        danger
         onAction={(action) => {
           setOpen(false);
           if (action === 'yes') showToast({ message: 'Board deleted', tone: 'success' });
         }}
+      />
+      <MessageBox
+        open={alertOpen}
+        type="information"
+        title="Export ready"
+        message="The CSV is available in Downloads."
+        onAction={() => setAlertOpen(false)}
       />
     </Demo>
   );
@@ -1413,36 +1450,6 @@ function ContextMenuExample() {
           Right click this area
         </div>
       </ContextMenu>
-    </Demo>
-  );
-}
-
-function ConfirmModalExample() {
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [alertOpen, setAlertOpen] = useState(false);
-  const { showToast } = useToast();
-  return (
-    <Demo>
-      <div className="pg-row">
-        <Button variant="danger" onClick={() => setConfirmOpen(true)}>
-          Confirm delete
-        </Button>
-        <Button variant="secondary" onClick={() => setAlertOpen(true)}>
-          Show alert
-        </Button>
-      </div>
-      <ConfirmModal
-        open={confirmOpen}
-        title="Delete board?"
-        message="Cards stay in the archive for 30 days."
-        danger
-        onCancel={() => setConfirmOpen(false)}
-        onConfirm={() => {
-          setConfirmOpen(false);
-          showToast({ message: 'Board deleted', tone: 'success' });
-        }}
-      />
-      <ConfirmModal open={alertOpen} mode="alert" title="Export ready" message="The CSV is available in Downloads." onCancel={() => setAlertOpen(false)} />
     </Demo>
   );
 }
@@ -1764,14 +1771,13 @@ const EXAMPLES: Record<string, (props: { navigate: (id: string) => void }) => Re
   switch: SwitchExample,
   select: SelectExample,
   'multi-select': MultiSelectExample,
-  autocomplete: AutocompleteExample,
   slider: SliderExample,
   rating: RatingExample,
   'toggle-button': ToggleButtonExample,
   chip: ChipExample,
   'transfer-list': TransferListExample,
   'date-picker': DatePickerExample,
-  'time-clock': TimeClockExample,
+  'time-picker': TimePickerExample,
   'time-range': TimeRangeExample,
   'date-time-range': DateTimeRangeExample,
   'inline-fields': InlineFieldsExample,
@@ -1781,7 +1787,6 @@ const EXAMPLES: Record<string, (props: { navigate: (id: string) => void }) => Re
   avatar: AvatarExample,
   list: ListExample,
   table: TableExample,
-  'data-grid': DataGridExample,
   'tree-view': TreeViewExample,
   accordion: AccordionExample,
   'image-list': ImageListExample,
@@ -1813,7 +1818,6 @@ const EXAMPLES: Record<string, (props: { navigate: (id: string) => void }) => Re
   'auth-shell': AuthShellExample,
   overlays: (props) => <GroupIndex group="Overlays" {...props} />,
   modal: ModalExample,
-  'confirm-modal': ConfirmModalExample,
   'prompt-modal': PromptModalExample,
   'whats-new': WhatsNewExample,
   drawer: DrawerExample,

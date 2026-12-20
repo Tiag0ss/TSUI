@@ -325,6 +325,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Field or icon name."
     },
     {
+      "name": "userId",
+      "type": "string | number",
+      "description": "User Id."
+    },
+    {
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\"",
       "defaultValue": "'md'",
@@ -536,42 +541,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Called on click away."
     }
   ],
-  "CollapsibleFilterPanel": [
-    {
-      "name": "title",
-      "type": "string",
-      "defaultValue": "'Filters'",
-      "description": "Heading or title."
-    },
-    {
-      "name": "activeCount",
-      "type": "number",
-      "defaultValue": "0",
-      "description": "Active Count."
-    },
-    {
-      "name": "defaultOpen",
-      "type": "boolean",
-      "defaultValue": "false",
-      "description": "Initial expanded state."
-    },
-    {
-      "name": "children",
-      "type": "ReactNode",
-      "description": "Nested content."
-    },
-    {
-      "name": "onClear",
-      "type": "(() => void)",
-      "description": "Called on clear."
-    },
-    {
-      "name": "clearLabel",
-      "type": "string",
-      "defaultValue": "'Clear'",
-      "description": "Clear Label."
-    }
-  ],
   "ColorPalette": [
     {
       "name": "colors",
@@ -657,73 +626,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "afterStyle",
       "type": "CSSProperties",
       "description": "After Style."
-    }
-  ],
-  "ConfirmModal": [
-    {
-      "name": "open",
-      "type": "boolean",
-      "description": "Whether the control is open."
-    },
-    {
-      "name": "title",
-      "type": "string",
-      "description": "Heading or title."
-    },
-    {
-      "name": "message",
-      "type": "ReactNode",
-      "description": "Message."
-    },
-    {
-      "name": "confirmLabel",
-      "type": "string",
-      "defaultValue": "'Confirm'",
-      "description": "Confirm Label."
-    },
-    {
-      "name": "cancelLabel",
-      "type": "string",
-      "defaultValue": "'Cancel'",
-      "description": "Cancel Label."
-    },
-    {
-      "name": "alertLabel",
-      "type": "string",
-      "defaultValue": "'OK'",
-      "description": "Alert Label."
-    },
-    {
-      "name": "altConfirmLabel",
-      "type": "string",
-      "description": "Alt Confirm Label."
-    },
-    {
-      "name": "danger",
-      "type": "boolean",
-      "defaultValue": "false",
-      "description": "Danger."
-    },
-    {
-      "name": "mode",
-      "type": "\"confirm\" | \"alert\"",
-      "defaultValue": "'confirm'",
-      "description": "Mode."
-    },
-    {
-      "name": "onConfirm",
-      "type": "(() => void)",
-      "description": "Called on confirm."
-    },
-    {
-      "name": "onAltConfirm",
-      "type": "(() => void)",
-      "description": "Called on alt confirm."
-    },
-    {
-      "name": "onCancel",
-      "type": "() => void",
-      "description": "Called on cancel."
     }
   ],
   "CountBadge": [
@@ -814,6 +716,38 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "boolean",
       "defaultValue": "true",
       "description": "Exportable."
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Selectable."
+    },
+    {
+      "name": "emptyMessage",
+      "type": "ReactNode",
+      "description": "Empty Message."
+    },
+    {
+      "name": "onRowClick",
+      "type": "((row: T) => void)",
+      "description": "Called on row click."
+    },
+    {
+      "name": "selectedIds",
+      "type": "string[]",
+      "description": "Selected Ids."
+    },
+    {
+      "name": "onSelectedIdsChange",
+      "type": "((ids: string[]) => void)",
+      "description": "Called on selected ids change."
+    },
+    {
+      "name": "searchable",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Searchable."
     }
   ],
   "DataView": [
@@ -999,6 +933,27 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "string",
       "defaultValue": "'Select date'",
       "description": "Hint shown when the field is empty."
+    },
+    {
+      "name": "variant",
+      "type": "DatePickerVariant",
+      "defaultValue": "'popover'",
+      "description": "Visual variant."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Disables the control."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "description": "Invalid."
     }
   ],
   "MultiDatePicker": [
@@ -1027,18 +982,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "string",
       "defaultValue": "'Select dates'",
       "description": "Hint shown when the field is empty."
-    }
-  ],
-  "TimePicker": [
-    {
-      "name": "value",
-      "type": "string",
-      "description": "Current value."
-    },
-    {
-      "name": "onChange",
-      "type": "(value: string) => void",
-      "description": "Called when the value changes."
     }
   ],
   "DateTimePicker": [
@@ -2420,6 +2363,17 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Cancel Label."
     },
     {
+      "name": "danger",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Danger."
+    },
+    {
+      "name": "altConfirmLabel",
+      "type": "string",
+      "description": "Alt Confirm Label."
+    },
+    {
       "name": "onAction",
       "type": "(action: MessageBoxAction) => void",
       "description": "Called on action."
@@ -2450,6 +2404,16 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "cancelLabel",
       "type": "string",
       "description": "Cancel Label."
+    },
+    {
+      "name": "danger",
+      "type": "boolean",
+      "description": "Danger."
+    },
+    {
+      "name": "altConfirmLabel",
+      "type": "string",
+      "description": "Alt Confirm Label."
     }
   ],
   "MessageView": [
@@ -2563,23 +2527,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "boolean",
       "defaultValue": "false",
       "description": "Disables the control."
-    }
-  ],
-  "Tokenizer": [
-    {
-      "name": "tokens",
-      "type": "string[]",
-      "description": "Tokens."
-    },
-    {
-      "name": "onTokensChange",
-      "type": "(tokens: string[]) => void",
-      "description": "Called on tokens change."
-    },
-    {
-      "name": "placeholder",
-      "type": "string",
-      "description": "Hint shown when the field is empty."
     }
   ],
   "NoSsr": [
@@ -2960,23 +2907,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "action",
       "type": "ReactNode",
       "description": "Action."
-    }
-  ],
-  "PageTabs": [
-    {
-      "name": "tabs",
-      "type": "PageTab[]",
-      "description": "Tabs."
-    },
-    {
-      "name": "activeId",
-      "type": "string",
-      "description": "Active Id."
-    },
-    {
-      "name": "onChange",
-      "type": "((id: string) => void)",
-      "description": "Called when the value changes."
     }
   ],
   "Pagination": [
@@ -3368,16 +3298,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
   ],
   "SearchableSelect": [
     {
-      "name": "value",
-      "type": "string | number",
-      "description": "Current value."
-    },
-    {
-      "name": "onChange",
-      "type": "(value: string) => void",
-      "description": "Called when the value changes."
-    },
-    {
       "name": "options",
       "type": "SelectOption[]",
       "description": "Available options."
@@ -3405,6 +3325,46 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "boolean",
       "defaultValue": "false",
       "description": "Auto Select Single Option."
+    },
+    {
+      "name": "editable",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Editable."
+    },
+    {
+      "name": "freeSolo",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Free Solo."
+    },
+    {
+      "name": "inline",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Inline."
+    },
+    {
+      "name": "multiple",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Multiple."
+    },
+    {
+      "name": "filter",
+      "type": "boolean",
+      "defaultValue": "false",
+      "description": "Filter."
+    },
+    {
+      "name": "value",
+      "type": "string | number | string[]",
+      "description": "Current value."
+    },
+    {
+      "name": "onChange",
+      "type": "((value: string) => void) | ((value: string[]) => void)",
+      "description": "Called when the value changes."
     }
   ],
   "SegmentedTagBadge": [
@@ -3711,7 +3671,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Visible or accessible label."
     }
   ],
-  "Table": [
+  "TableView": [
     {
       "name": "columns",
       "type": "TableColumn<T>[]",
@@ -3805,10 +3765,147 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "description": "Called on column resize."
     }
   ],
+  "Table": [
+    {
+      "name": "columns",
+      "type": "TableColumn<T>[]",
+      "description": "Columns."
+    },
+    {
+      "name": "rows",
+      "type": "T[]",
+      "description": "Rows."
+    },
+    {
+      "name": "emptyMessage",
+      "type": "ReactNode",
+      "description": "Empty Message."
+    },
+    {
+      "name": "selectable",
+      "type": "boolean",
+      "description": "Selectable."
+    },
+    {
+      "name": "selectedIds",
+      "type": "string[]",
+      "description": "Selected Ids."
+    },
+    {
+      "name": "onSelectedIdsChange",
+      "type": "((ids: string[]) => void)",
+      "description": "Called on selected ids change."
+    },
+    {
+      "name": "onRowClick",
+      "type": "((row: T) => void)",
+      "description": "Called on row click."
+    },
+    {
+      "name": "onCellChange",
+      "type": "((row: T, columnId: string, value: string) => void)",
+      "description": "Called on cell change."
+    },
+    {
+      "name": "growing",
+      "type": "boolean",
+      "description": "Growing."
+    },
+    {
+      "name": "growStep",
+      "type": "number",
+      "description": "Grow Step."
+    },
+    {
+      "name": "virtualize",
+      "type": "boolean",
+      "description": "Virtualize."
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "description": "Height."
+    },
+    {
+      "name": "rowHeight",
+      "type": "number",
+      "description": "Row Height."
+    },
+    {
+      "name": "getRowMeta",
+      "type": "((row: T) => TableRowMeta)",
+      "description": "Get Row Meta."
+    },
+    {
+      "name": "footer",
+      "type": "Partial<Record<string, ReactNode>>",
+      "description": "Footer."
+    },
+    {
+      "name": "isRowSelectable",
+      "type": "((row: T) => boolean)",
+      "description": "Is Row Selectable."
+    },
+    {
+      "name": "onColumnResize",
+      "type": "((columnId: string, width: number) => void)",
+      "description": "Called on column resize."
+    },
+    {
+      "name": "searchable",
+      "type": "boolean",
+      "description": "Searchable."
+    },
+    {
+      "name": "pageSize",
+      "type": "number",
+      "description": "Page Size."
+    },
+    {
+      "name": "searchPlaceholder",
+      "type": "string",
+      "description": "Search Placeholder."
+    },
+    {
+      "name": "getSearchText",
+      "type": "((row: T) => string)",
+      "description": "Get Search Text."
+    },
+    {
+      "name": "groupBy",
+      "type": "((row: T) => string)",
+      "description": "Group By."
+    },
+    {
+      "name": "onRowsChange",
+      "type": "((rows: T[]) => void)",
+      "description": "Called on rows change."
+    },
+    {
+      "name": "getChildren",
+      "type": "((row: T) => T[])",
+      "description": "Get Children."
+    },
+    {
+      "name": "aggregations",
+      "type": "Partial<Record<string, GridAggregate>>",
+      "description": "Aggregations."
+    },
+    {
+      "name": "defaultExpandedIds",
+      "type": "string[]",
+      "description": "Default Expanded Ids."
+    },
+    {
+      "name": "exportable",
+      "type": "boolean",
+      "description": "Exportable."
+    }
+  ],
   "Tabs": [
     {
       "name": "tabs",
-      "type": "PageTab[]",
+      "type": "Tab[]",
       "description": "Tabs."
     },
     {
@@ -3818,7 +3915,7 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
     },
     {
       "name": "onChange",
-      "type": "(id: string) => void",
+      "type": "((id: string) => void)",
       "description": "Called when the value changes."
     }
   ],
@@ -3941,6 +4038,60 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "type": "number",
       "defaultValue": "5",
       "description": "Minute Step."
+    }
+  ],
+  "TimePicker": [
+    {
+      "name": "value",
+      "type": "string",
+      "description": "Current value."
+    },
+    {
+      "name": "onChange",
+      "type": "(value: string) => void",
+      "description": "Called when the value changes."
+    },
+    {
+      "name": "variant",
+      "type": "TimePickerVariant",
+      "defaultValue": "'field'",
+      "description": "Visual variant."
+    },
+    {
+      "name": "min",
+      "type": "string",
+      "description": "Lowest allowed value."
+    },
+    {
+      "name": "max",
+      "type": "string",
+      "description": "Highest allowed value."
+    },
+    {
+      "name": "hour12",
+      "type": "boolean",
+      "defaultValue": "true",
+      "description": "Hour12."
+    },
+    {
+      "name": "minuteStep",
+      "type": "number",
+      "description": "Minute Step."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "description": "Disables the control."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
+    },
+    {
+      "name": "invalid",
+      "type": "boolean",
+      "description": "Invalid."
     }
   ],
   "ToastProvider": [
@@ -4141,29 +4292,6 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "children",
       "type": "ReactNode",
       "description": "Nested content."
-    }
-  ],
-  "UserAvatar": [
-    {
-      "name": "userId",
-      "type": "string | number",
-      "description": "User Id."
-    },
-    {
-      "name": "name",
-      "type": "string",
-      "description": "Field or icon name."
-    },
-    {
-      "name": "size",
-      "type": "\"sm\" | \"md\" | \"lg\"",
-      "defaultValue": "'md'",
-      "description": "Control size."
-    },
-    {
-      "name": "src",
-      "type": "string",
-      "description": "Src."
     }
   ],
   "WhatsNewModal": [

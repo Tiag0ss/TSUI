@@ -18,9 +18,11 @@ import { Button } from './Button';
 import { CalendarLegend, type CalendarLegendItem } from './DisplayExtras';
 import { Icon } from './Icon';
 import { IconButton } from './IconButton';
+import { DateField } from './DateField';
 import { Popover } from './Popover';
 import { TextBox } from './TextBox';
 import { DigitalClock, TimeClock } from './TimeClock';
+import { TimePicker } from './TimePicker';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
@@ -156,30 +158,51 @@ export function Calendar({
   );
 }
 
+export type DatePickerVariant = 'popover' | 'field' | 'calendar';
+
 export function DatePicker({
   value,
   onChange,
   min,
   max,
   placeholder = 'Select date',
+  variant = 'popover',
+  disabled,
+  id,
+  invalid,
 }: {
   value: string;
   onChange: (value: string) => void;
   min?: string;
   max?: string;
   placeholder?: string;
+  variant?: DatePickerVariant;
+  disabled?: boolean;
+  id?: string;
+  invalid?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  if (variant === 'field') {
+    return <DateField value={value} onChange={onChange} min={min} max={max} disabled={disabled} id={id} invalid={invalid} />;
+  }
+  if (variant === 'calendar') {
+    return <Calendar value={value} onChange={onChange} min={min} max={max} />;
+  }
   return (
     <Popover
       open={open}
       onClose={() => setOpen(false)}
       anchor={
         <TextBox
+          id={id}
           readOnly
+          disabled={disabled}
+          invalid={invalid}
           value={value}
           placeholder={placeholder}
-          onClick={() => setOpen(true)}
+          onClick={() => {
+            if (!disabled) setOpen(true);
+          }}
         />
       }
     >
@@ -233,16 +256,6 @@ export function MultiDatePicker({
       />
     </Popover>
   );
-}
-
-export function TimePicker({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return <TextBox type="time" value={value} onChange={(event) => onChange(event.target.value)} />;
 }
 
 export function DateTimePicker({

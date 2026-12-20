@@ -1,14 +1,106 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
+import { Autocomplete } from './Autocomplete';
+import { Listbox } from './Listbox';
 
 export type SelectOption = {
   value: string | number;
   label: string;
   group?: string;
   subtitle?: string;
+  disabled?: boolean;
 };
 
+type SearchableSelectCommon = {
+  options: SelectOption[];
+  placeholder?: string;
+  emptyText?: string;
+  disabled?: boolean;
+  autoSelectSingleOption?: boolean;
+  editable?: boolean;
+  freeSolo?: boolean;
+  inline?: boolean;
+  multiple?: boolean;
+  filter?: boolean;
+};
+
+type SearchableSelectSingleProps = SearchableSelectCommon & {
+  multiple?: false;
+  value: string | number;
+  onChange: (value: string) => void;
+};
+
+type SearchableSelectMultipleProps = SearchableSelectCommon & {
+  inline: true;
+  multiple: true;
+  value: string[];
+  onChange: (value: string[]) => void;
+};
+
+export function SearchableSelect(props: SearchableSelectSingleProps): ReturnType<typeof SearchableSelectClosed>;
+export function SearchableSelect(props: SearchableSelectMultipleProps): ReturnType<typeof SearchableSelectClosed>;
 export function SearchableSelect({
+  value,
+  onChange,
+  options,
+  placeholder = 'Select',
+  emptyText = 'None',
+  disabled = false,
+  autoSelectSingleOption = false,
+  editable = false,
+  freeSolo = false,
+  inline = false,
+  multiple = false,
+  filter = false,
+}: SearchableSelectCommon & {
+  value: string | number | string[];
+  onChange: ((value: string) => void) | ((value: string[]) => void);
+}) {
+  if (inline) {
+    return (
+      <Listbox
+        options={options.map((option) => ({
+          value: String(option.value),
+          label: option.label,
+          disabled: option.disabled,
+        }))}
+        value={multiple ? (Array.isArray(value) ? value : []) : String(value ?? '')}
+        multiple={multiple}
+        filter={filter}
+        emptyLabel={emptyText === 'None' ? 'No matches' : emptyText}
+        onChange={(next) => {
+          if (multiple) (onChange as (value: string[]) => void)(Array.isArray(next) ? next : next ? [next] : []);
+          else (onChange as (value: string) => void)(Array.isArray(next) ? (next[0] ?? '') : next);
+        }}
+      />
+    );
+  }
+  if (editable) {
+    return (
+      <Autocomplete
+        value={Array.isArray(value) ? value.join(', ') : String(value ?? '')}
+        onChange={(next) => (onChange as (value: string) => void)(next)}
+        options={options.map((option) => ({ value: String(option.value), label: option.label }))}
+        placeholder={placeholder}
+        freeSolo={freeSolo}
+        disabled={disabled}
+      />
+    );
+  }
+  return (
+    <SearchableSelectClosed
+      value={Array.isArray(value) ? (value[0] ?? '') : value}
+      onChange={onChange as (value: string) => void}
+      options={options}
+      placeholder={placeholder}
+      emptyText={emptyText}
+      disabled={disabled}
+      autoSelectSingleOption={autoSelectSingleOption}
+    />
+  );
+}
+
+function SearchableSelectClosed({
   value,
   onChange,
   options,
@@ -119,6 +211,7 @@ export function SearchableSelect({
                     key={String(option.value)}
                     className={`tsui-select-option ${String(option.value) === String(value) ? 'is-active' : ''}`}
                     onClick={() => {
+                      if (option.disabled) return;
                       onChange(String(option.value));
                       setOpen(false);
                       setSearch('');

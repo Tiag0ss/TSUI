@@ -12,13 +12,11 @@ import {
   BarcodeScannerDialog,
   Box,
   Button,
-  Calendar,
   CalendarLegend,
   Card,
   CardHeader,
   Carousel,
   Checkbox,
-  CollapsibleFilterPanel,
   ColorPalette,
   ColorPalettePopover,
   ColorPicker,
@@ -26,10 +24,9 @@ import {
   CountBadge,
   Compare,
   DataView,
-  DateField,
+  DatePicker,
   DateRangePicker,
   DateTimePicker,
-  DigitalClock,
   Divider,
   DynamicDateRange,
   DynamicPage,
@@ -61,7 +58,6 @@ import {
   InputOtp,
   Knob,
   Label,
-  Listbox,
   LineChart,
   Masonry,
   MediaGallery,
@@ -82,7 +78,6 @@ import {
   PageLoadingSkeleton,
   PageStickyActions,
   PageStickyChrome,
-  PageTabs,
   Panel,
   Paper,
   PieChart,
@@ -102,15 +97,11 @@ import {
   SplitterLayout,
   Terminal,
   TextBox,
-  TimeField,
-  TimePicker,
-  Tokenizer,
   Toolbar,
   ToolbarSelect,
   ToolbarSeparator,
   ToolbarSpacer,
   UploadCollection,
-  UserAvatar,
   UserMenu,
   UserSettingsDialog,
   VariantManagement,
@@ -173,10 +164,14 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     );
   },
   'multi-input': function MultiInputExample() {
-    const [tokens, setTokens] = useState(['Ada']);
+    const [people, setPeople] = useState(['Ada']);
+    const [tags, setTags] = useState(['ui']);
     return (
       <Demo>
-        <MultiInput tokens={tokens} onTokensChange={setTokens} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />
+        <div className="pg-stack">
+          <MultiInput tokens={people} onTokensChange={setPeople} suggestions={['Ada', 'Alan', 'Grace', 'Linus']} />
+          <MultiInput tokens={tags} onTokensChange={setTags} placeholder="Add a tag" />
+        </div>
       </Demo>
     );
   },
@@ -301,7 +296,7 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
     const [value, setValue] = useState('2026-12-19');
     return (
       <Demo>
-        <Calendar value={value} onChange={setValue} />
+        <DatePicker variant="calendar" value={value} onChange={setValue} />
         <CalendarLegend
           items={[
             { id: 'today', label: 'Today', color: '#0d9488' },
@@ -826,40 +821,6 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <TextBox id="doc-label-email" type="email" />
     </Demo>
   ),
-  'date-field': function DateFieldExample() {
-    const [date, setDate] = useState('2026-12-19');
-    return (
-      <Demo>
-        <DateField value={date} onChange={setDate} />
-        <p className="pg-muted">{date || 'Incomplete'}</p>
-      </Demo>
-    );
-  },
-  'time-field': function TimeFieldExample() {
-    const [time, setTime] = useState('09:30');
-    return (
-      <Demo>
-        <TimeField value={time} onChange={setTime} />
-        <p className="pg-muted">{time || 'Incomplete'}</p>
-      </Demo>
-    );
-  },
-  calendar: function CalendarExample() {
-    const [date, setDate] = useState('2026-12-19');
-    return (
-      <Demo>
-        <Calendar value={date} onChange={setDate} />
-      </Demo>
-    );
-  },
-  'time-picker': function TimePickerExample() {
-    const [time, setTime] = useState('09:30');
-    return (
-      <Demo>
-        <TimePicker value={time} onChange={setTime} />
-      </Demo>
-    );
-  },
   'date-time-picker': function DateTimePickerExample() {
     const [value, setValue] = useState({ date: '2026-12-19', time: '09:30' });
     return (
@@ -876,23 +837,6 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
         <p className="pg-muted">
           {range.start} → {range.end}
         </p>
-      </Demo>
-    );
-  },
-  tokenizer: function TokenizerExample() {
-    const [tokens, setTokens] = useState(['Ada']);
-    return (
-      <Demo>
-        <p className="pg-muted">Tokenizer is Multi input without suggestions. Type a value and press Enter.</p>
-        <Tokenizer tokens={tokens} onTokensChange={setTokens} placeholder="Add a name" />
-      </Demo>
-    );
-  },
-  'digital-clock': function DigitalClockExample() {
-    const [time, setTime] = useState('09:30');
-    return (
-      <Demo>
-        <DigitalClock value={time} onChange={setTime} />
       </Demo>
     );
   },
@@ -920,14 +864,6 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </div>
     </Demo>
   ),
-  'user-avatar': () => (
-    <Demo>
-      <div className="pg-row">
-        <UserAvatar userId="ada" name="Ada Lovelace" />
-        <UserAvatar userId="grace" name="Grace Hopper" size="lg" />
-      </div>
-    </Demo>
-  ),
   'avatar-badge': () => (
     <Demo>
       <div className="pg-row">
@@ -945,21 +881,6 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <PageLoadingSkeleton />
     </Demo>
   ),
-  'page-tabs': function PageTabsExample() {
-    const [tab, setTab] = useState('overview');
-    return (
-      <Demo>
-        <PageTabs
-          activeId={tab}
-          onChange={setTab}
-          tabs={[
-            { id: 'overview', label: 'Overview' },
-            { id: 'activity', label: 'Activity' },
-          ]}
-        />
-      </Demo>
-    );
-  },
   'product-switch': () => (
     <Demo>
       <ProductSwitch
@@ -1063,16 +984,6 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       <Bar start="Inbox" middle="12 items" end={<Button size="sm">New</Button>} />
     </Demo>
   ),
-  'collapsible-filter-panel': function CollapsibleFilterPanelExample() {
-    const [assigned, setAssigned] = useState(true);
-    return (
-      <Demo>
-        <CollapsibleFilterPanel title="Saved filters" activeCount={assigned ? 1 : 0} defaultOpen onClear={() => setAssigned(false)}>
-          <Checkbox label="Assigned to me" checked={assigned} onChange={(event) => setAssigned(event.target.checked)} />
-        </CollapsibleFilterPanel>
-      </Demo>
-    );
-  },
   'page-sticky-chrome': () => (
     <Demo>
       <p className="pg-muted">Scroll inside the frame. The title strip stays at the top.</p>
@@ -1226,23 +1137,6 @@ export const GAP_EXAMPLES: Record<string, () => ReactNode> = {
       </InputGroup>
     </Demo>
   ),
-  listbox: function ListboxExample() {
-    const [city, setCity] = useState('lis');
-    return (
-      <Demo>
-        <Listbox
-          filter
-          options={[
-            { value: 'lis', label: 'Lisbon' },
-            { value: 'opo', label: 'Porto' },
-            { value: 'far', label: 'Faro' },
-          ]}
-          value={city}
-          onChange={(value) => setCity(String(value))}
-        />
-      </Demo>
-    );
-  },
   'multi-date-picker': function MultiDateExample() {
     const [dates, setDates] = useState(['2026-12-20']);
     return (
