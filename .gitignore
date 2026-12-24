@@ -6,3 +6,6 @@ playground/dist
 *.tgz
 .DS_Store
 coverage
+.env
+.env.local
+.env.*.local

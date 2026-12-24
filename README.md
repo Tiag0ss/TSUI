@@ -337,7 +337,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) for the component catalogue.
+Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) for the component catalogue. The playground listens on `PORT` from `.env` (default `5177`) and fails if that port is already in use. Copy `.env.example` to `.env` to change it.
 
 ## MCP
 
