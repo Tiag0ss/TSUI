@@ -390,6 +390,9 @@
           "defaultValue": "'Hide password'",
           "description": "Accessible name of the reveal button while the value is visible."
         }
+      ],
+      "notes": [
+        "The password stays on the input property. It is not written to the HTML value attribute."
       ]
     },
     {

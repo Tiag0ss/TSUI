@@ -314,6 +314,7 @@ const invalid = email.length > 0 && !email.includes('@');
       { name: 'showLabel', type: 'string', defaultValue: "'Show password'", description: 'Accessible name of the reveal button while the value is hidden.' },
       { name: 'hideLabel', type: 'string', defaultValue: "'Hide password'", description: 'Accessible name of the reveal button while the value is visible.' },
     ],
+    notes: ['The password stays on the input property. It is not written to the HTML value attribute.'],
   },
   {
     id: 'number-field',
