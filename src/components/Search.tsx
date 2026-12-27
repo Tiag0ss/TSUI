@@ -29,6 +29,7 @@ export function Search({
   scopeLabel = 'Search scope',
   maxSuggestions = 5,
   onShowMore,
+  id,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -43,6 +44,7 @@ export function Search({
   scopeLabel?: string;
   maxSuggestions?: number;
   onShowMore?: () => void;
+  id?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
@@ -110,6 +112,7 @@ export function Search({
       <div className="tsui-search-field">
         <Icon name="search" />
         <input
+          id={id}
           value={value}
           placeholder={placeholder}
           onFocus={() => setOpen(true)}

@@ -67,6 +67,7 @@ import {
   Modal,
   MultiDatePicker,
   MultiInput,
+  SearchableMultiSelect,
   OrderList,
   OrganizationChart,
   NavigationLayout,
@@ -96,6 +97,7 @@ import {
   SplitButton,
   SplitterLayout,
   Terminal,
+  TextArea,
   TextBox,
   Toolbar,
   ToolbarSelect,
@@ -1121,11 +1123,39 @@ export const EXTRA_EXAMPLES: Record<string, () => ReactNode> = {
   },
   'float-label': function FloatLabelExample() {
     const [user, setUser] = useState('');
+    const [notes, setNotes] = useState('');
+    const [role, setRole] = useState('');
+    const [roles, setRoles] = useState<Array<string | number>>([]);
+    const [people, setPeople] = useState<string[]>([]);
+    const [date, setDate] = useState('');
+    const [query, setQuery] = useState('');
+    const options = [
+      { value: 'owner', label: 'Owner' },
+      { value: 'editor', label: 'Editor' },
+    ];
     return (
       <Demo>
-        <div style={{ display: 'grid', gap: '1rem', maxWidth: '16rem' }}>
+        <div style={{ display: 'grid', gap: '1rem', maxWidth: '18rem' }}>
           <FloatLabel label="Username" htmlFor="float-user">
             <TextBox id="float-user" placeholder=" " value={user} onChange={(event) => setUser(event.target.value)} />
+          </FloatLabel>
+          <FloatLabel label="Notes" htmlFor="float-notes">
+            <TextArea id="float-notes" placeholder=" " value={notes} onChange={(event) => setNotes(event.target.value)} />
+          </FloatLabel>
+          <FloatLabel label="Role" htmlFor="float-role">
+            <SearchableSelect value={role} onChange={setRole} options={options} />
+          </FloatLabel>
+          <FloatLabel label="Roles" htmlFor="float-roles">
+            <SearchableMultiSelect values={roles} onChange={setRoles} options={options} />
+          </FloatLabel>
+          <FloatLabel label="People" htmlFor="float-people">
+            <MultiInput tokens={people} onTokensChange={setPeople} suggestions={['Ada', 'Alan', 'Grace']} />
+          </FloatLabel>
+          <FloatLabel label="Date" htmlFor="float-date">
+            <DatePicker id="float-date" value={date} onChange={setDate} placeholder=" " />
+          </FloatLabel>
+          <FloatLabel label="Search" htmlFor="float-search">
+            <Search value={query} onChange={setQuery} />
           </FloatLabel>
           <InsetLabel label="Email" htmlFor="inset-email">
             <TextBox id="inset-email" defaultValue="ada@example.com" />

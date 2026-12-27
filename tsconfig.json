@@ -13,15 +13,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "declaration": true,
-    "types": ["vitest/globals", "node"],
-    "baseUrl": ".",
-    "paths": {
-      "@tiag0ss/tsui": ["src/index.ts"],
-      "@tiag0ss/tsui/markdown": ["src/markdown/index.ts"],
-      "@tiag0ss/tsui/kanban": ["src/kanban/index.ts"],
-      "@tiag0ss/tsui/gantt": ["src/gantt/index.ts"],
-      "@tiag0ss/tsui/timeline": ["src/timeline/index.ts"]
-    }
+    "types": ["vitest/globals", "node"]
   },
-  "include": ["src", "playground", "__tests__"]
+  "include": ["src", "__tests__"]
 }

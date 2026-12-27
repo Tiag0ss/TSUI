@@ -32,6 +32,7 @@ type SearchableSelectCommon = {
   multiple?: boolean;
   filter?: boolean;
   labels?: SelectLabels;
+  id?: string;
 };
 
 type SearchableSelectSingleProps<T extends string | number = string> = SearchableSelectCommon & {
@@ -67,6 +68,7 @@ export function SearchableSelect<T extends string | number = string>({
   multiple = false,
   filter = false,
   labels,
+  id,
 }: SearchableSelectCommon & {
   value: T | '' | T[];
   onChange: ((value: T | '') => void) | ((value: T[]) => void);
@@ -93,6 +95,7 @@ export function SearchableSelect<T extends string | number = string>({
   if (editable) {
     return (
       <Autocomplete
+        id={id}
         value={Array.isArray(value) ? value.join(', ') : String(value ?? '')}
         onChange={(next) => (onChange as (value: T | '') => void)(next as T | '')}
         options={options.map((option) => ({ value: String(option.value), label: option.label }))}
@@ -105,6 +108,7 @@ export function SearchableSelect<T extends string | number = string>({
   }
   return (
     <SearchableSelectClosed
+      id={id}
       value={Array.isArray(value) ? (value[0] ?? '') : value}
       onChange={onChange as (value: T | '') => void}
       options={options}
@@ -119,6 +123,7 @@ export function SearchableSelect<T extends string | number = string>({
 }
 
 function SearchableSelectClosed<T extends string | number>({
+  id,
   value,
   onChange,
   options,
@@ -129,6 +134,7 @@ function SearchableSelectClosed<T extends string | number>({
   searchLabel,
   noResultsLabel = 'No results found',
 }: {
+  id?: string;
   value: T | '';
   onChange: (value: T | '') => void;
   options: SelectOption[];
@@ -251,7 +257,7 @@ function SearchableSelectClosed<T extends string | number>({
       <button
         ref={triggerRef}
         type="button"
-        id={field?.id}
+        id={id ?? field?.id}
         className="tsui-input"
         disabled={disabled}
         role="combobox"
@@ -260,6 +266,8 @@ function SearchableSelectClosed<T extends string | number>({
         aria-controls={listId}
         aria-invalid={field?.invalid || undefined}
         aria-describedby={field?.describedBy}
+        data-filled={selected ? 'true' : 'false'}
+        data-empty={selected ? undefined : 'true'}
         onClick={() => !disabled && setOpen((current) => !current)}
         onKeyDown={onTriggerKey}
         style={{ textAlign: 'start' }}

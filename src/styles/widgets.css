@@ -38,18 +38,31 @@
   margin: 0;
   z-index: 1;
 }
+.tsui-float-label:has(.tsui-search) .tsui-label { left: 1.85rem; }
 .tsui-float-label .tsui-input,
-.tsui-float-label .tsui-textarea { transition: padding 0.15s ease; }
+.tsui-float-label .tsui-textarea,
+.tsui-float-label .tsui-multiselect-trigger,
+.tsui-float-label .tsui-multi-input-tokens,
+.tsui-float-label .tsui-search-field { transition: padding 0.15s ease, min-height 0.15s ease; }
+.tsui-float-label .tsui-input::placeholder,
+.tsui-float-label .tsui-textarea::placeholder,
+.tsui-float-label .tsui-multi-input-tokens input::placeholder,
+.tsui-float-label .tsui-search-field input::placeholder { color: transparent; }
+.tsui-float-label .tsui-multiselect-placeholder { color: transparent; }
+.tsui-float-label button.tsui-input[data-empty='true'] { color: transparent; }
+.tsui-float-label.is-filled .tsui-label,
+.tsui-float-label.is-focused .tsui-label,
 .tsui-float-label:focus-within .tsui-label,
-.tsui-float-label:has(.tsui-input:not(:placeholder-shown)) .tsui-label,
-.tsui-float-label:has(.tsui-textarea:not(:placeholder-shown)) .tsui-label {
+.tsui-float-label.is-in .tsui-label,
+.tsui-float-label.is-on .tsui-label {
   top: 0.28rem;
   transform: none;
   font-size: 0.68rem;
   color: var(--tsui-accent);
 }
+.tsui-float-label.is-filled .tsui-input,
+.tsui-float-label.is-focused .tsui-input,
 .tsui-float-label:focus-within .tsui-input,
-.tsui-float-label:has(.tsui-input:not(:placeholder-shown)) .tsui-input,
 .tsui-float-label.is-in .tsui-input,
 .tsui-float-label.is-on .tsui-input {
   height: auto;
@@ -57,13 +70,37 @@
   padding-top: 1.05rem;
   padding-bottom: 0.28rem;
 }
+.tsui-float-label.is-filled .tsui-textarea,
+.tsui-float-label.is-focused .tsui-textarea,
 .tsui-float-label:focus-within .tsui-textarea,
-.tsui-float-label:has(.tsui-textarea:not(:placeholder-shown)) .tsui-textarea,
 .tsui-float-label.is-in .tsui-textarea,
 .tsui-float-label.is-on .tsui-textarea { padding-top: 1.2rem; }
+.tsui-float-label.is-filled .tsui-multiselect-trigger,
+.tsui-float-label.is-focused .tsui-multiselect-trigger,
+.tsui-float-label:focus-within .tsui-multiselect-trigger,
+.tsui-float-label.is-in .tsui-multiselect-trigger,
+.tsui-float-label.is-on .tsui-multiselect-trigger,
+.tsui-float-label.is-filled .tsui-multi-input-tokens,
+.tsui-float-label.is-focused .tsui-multi-input-tokens,
+.tsui-float-label:focus-within .tsui-multi-input-tokens,
+.tsui-float-label.is-in .tsui-multi-input-tokens,
+.tsui-float-label.is-on .tsui-multi-input-tokens {
+  min-height: calc(var(--tsui-control-h) + 0.55rem);
+  padding-top: 1.05rem;
+  padding-bottom: 0.28rem;
+}
+.tsui-float-label.is-filled .tsui-search-field,
+.tsui-float-label.is-focused .tsui-search-field,
+.tsui-float-label:focus-within .tsui-search-field,
+.tsui-float-label.is-in .tsui-search-field,
+.tsui-float-label.is-on .tsui-search-field {
+  min-height: calc(var(--tsui-control-h) + 0.55rem);
+  padding-top: 0.85rem;
+}
 .tsui-float-label.is-on .tsui-label { background: var(--tsui-panel); padding: 0 0.2rem; }
-.tsui-float-label.is-on:focus-within .tsui-label,
-.tsui-float-label.is-on:has(.tsui-input:not(:placeholder-shown)) .tsui-label { top: -0.45rem; }
+.tsui-float-label.is-on.is-filled .tsui-label,
+.tsui-float-label.is-on.is-focused .tsui-label,
+.tsui-float-label.is-on:focus-within .tsui-label { top: -0.45rem; }
 .tsui-inset-label {
   display: grid;
   gap: 0.15rem;

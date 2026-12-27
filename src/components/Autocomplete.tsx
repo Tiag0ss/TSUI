@@ -9,6 +9,7 @@ export type AutocompleteOption = {
 };
 
 export function Autocomplete({
+  id,
   value,
   onChange,
   options,
@@ -17,6 +18,7 @@ export function Autocomplete({
   disabled = false,
   emptyLabel = 'No matches',
 }: {
+  id?: string;
   value: string;
   onChange: (value: string) => void;
   options: AutocompleteOption[];
@@ -60,7 +62,7 @@ export function Autocomplete({
     <ClickAwayListener onClickAway={() => setOpen(false)}>
       <div className="tsui-autocomplete">
         <TextBox
-          id={field?.id}
+          id={id ?? field?.id}
           value={value}
           placeholder={placeholder}
           disabled={disabled}

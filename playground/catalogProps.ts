@@ -275,6 +275,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
   ],
   "Autocomplete": [
     {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
+    },
+    {
       "name": "value",
       "type": "string",
       "description": "Current value."
@@ -2467,6 +2472,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
   ],
   "MultiInput": [
     {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
+    },
+    {
       "name": "tokens",
       "type": "string[]",
       "description": "Tokens."
@@ -3419,9 +3429,19 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "onShowMore",
       "type": "(() => void)",
       "description": "Called on show more."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
     }
   ],
   "SearchableMultiSelect": [
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
+    },
     {
       "name": "values",
       "type": "(string | number)[]",
@@ -3533,6 +3553,11 @@ export const GENERATED_PROPS: Record<string, GeneratedProp[]> = {
       "name": "labels",
       "type": "SelectLabels",
       "description": "Optional translated strings for visible and accessible labels."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "description": "Element id."
     },
     {
       "name": "value",

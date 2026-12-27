@@ -1,6 +1,10 @@
 packages:
   - .
   - mcp
+  - playground
 
 allowBuilds:
   esbuild: true
+
+minimumReleaseAgeExclude:
+  - '@tiag0ss/tsui@0.1.1'

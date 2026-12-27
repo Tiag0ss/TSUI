@@ -33,6 +33,15 @@
   padding-left: 2.2rem;
 }
 
+[dir='rtl'] .tsui-float-label .tsui-label {
+  left: auto;
+  right: 0.7rem;
+}
+
+[dir='rtl'] .tsui-float-label:has(.tsui-search) .tsui-label {
+  right: 1.85rem;
+}
+
 [dir='rtl'] .tsui-password-toggle {
   right: auto;
   left: 0.45rem;

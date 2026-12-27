@@ -6,6 +6,7 @@ import { TextBox } from './TextBox';
 import { useFieldControl } from './Field';
 
 export function SearchableMultiSelect({
+  id,
   values,
   onChange,
   options,
@@ -16,6 +17,7 @@ export function SearchableMultiSelect({
   onCreateOption,
   labels,
 }: {
+  id?: string;
   values: Array<string | number>;
   onChange: (values: Array<string | number>) => void;
   options: SelectOption[];
@@ -133,7 +135,8 @@ export function SearchableMultiSelect({
         aria-haspopup="listbox"
         aria-invalid={field?.invalid || undefined}
         aria-describedby={field?.describedBy}
-        id={field?.id}
+        id={id ?? field?.id}
+        data-filled={selected.length > 0 ? 'true' : 'false'}
         onClick={() => {
           if (!disabled) setOpen((value) => !value);
         }}

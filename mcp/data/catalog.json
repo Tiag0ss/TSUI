@@ -687,6 +687,11 @@
           "name": "labels",
           "type": "SelectLabels",
           "description": "Optional placeholder, empty, search, noResults, and filter strings."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Element id."
         }
       ],
       "notes": [
@@ -753,6 +758,11 @@
           "name": "labels",
           "type": "SelectLabels & { create?: string }",
           "description": "Optional placeholder, search, noResults, and create strings."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Element id."
         }
       ]
     },
@@ -3328,6 +3338,11 @@
           "name": "disabled",
           "type": "boolean",
           "description": "Disables adding and removing tokens."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Element id."
         }
       ],
       "notes": [
@@ -3414,6 +3429,11 @@
           "name": "onShowMore",
           "type": "(() => void)",
           "description": "Called on show more."
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "description": "Element id."
         }
       ]
     },
@@ -6149,14 +6169,20 @@
       "id": "float-label",
       "title": "Float label",
       "group": "Inputs",
-      "summary": "Label that sits in the field and moves above the typed text when the field is focused or filled.",
+      "summary": "Label that sits in the field and moves above the value when the field is focused or filled. Works with text, selects, multi select, multi input, dates, and search.",
       "importPath": "@tiag0ss/tsui",
       "importNames": [
         "FloatLabel",
         "InsetLabel",
-        "TextBox"
+        "TextBox",
+        "TextArea",
+        "SearchableSelect",
+        "SearchableMultiSelect",
+        "MultiInput",
+        "DatePicker",
+        "Search"
       ],
-      "usage": "const [user, setUser] = useState('');\n<FloatLabel label=\"Username\" htmlFor=\"float-user\">\n  <TextBox id=\"float-user\" placeholder=\" \" value={user} onChange={(event) => setUser(event.target.value)} />\n</FloatLabel>\n<InsetLabel label=\"Email\" htmlFor=\"inset-email\">\n  <TextBox id=\"inset-email\" defaultValue=\"ada@example.com\" />\n</InsetLabel>",
+      "usage": "const [user, setUser] = useState('');\nconst [notes, setNotes] = useState('');\nconst [role, setRole] = useState('');\nconst [roles, setRoles] = useState<Array<string | number>>([]);\nconst [people, setPeople] = useState<string[]>([]);\nconst [date, setDate] = useState('');\nconst [query, setQuery] = useState('');\nconst options = [\n  { value: 'owner', label: 'Owner' },\n  { value: 'editor', label: 'Editor' },\n];\n<FloatLabel label=\"Username\" htmlFor=\"float-user\">\n  <TextBox id=\"float-user\" placeholder=\" \" value={user} onChange={(event) => setUser(event.target.value)} />\n</FloatLabel>\n<FloatLabel label=\"Notes\" htmlFor=\"float-notes\">\n  <TextArea id=\"float-notes\" placeholder=\" \" value={notes} onChange={(event) => setNotes(event.target.value)} />\n</FloatLabel>\n<FloatLabel label=\"Role\" htmlFor=\"float-role\">\n  <SearchableSelect value={role} onChange={setRole} options={options} />\n</FloatLabel>\n<FloatLabel label=\"Roles\" htmlFor=\"float-roles\">\n  <SearchableMultiSelect values={roles} onChange={setRoles} options={options} />\n</FloatLabel>\n<FloatLabel label=\"People\" htmlFor=\"float-people\">\n  <MultiInput tokens={people} onTokensChange={setPeople} suggestions={['Ada', 'Alan', 'Grace']} />\n</FloatLabel>\n<FloatLabel label=\"Date\" htmlFor=\"float-date\">\n  <DatePicker id=\"float-date\" value={date} onChange={setDate} placeholder=\" \" />\n</FloatLabel>\n<FloatLabel label=\"Search\" htmlFor=\"float-search\">\n  <Search value={query} onChange={setQuery} />\n</FloatLabel>\n<InsetLabel label=\"Email\" htmlFor=\"inset-email\">\n  <TextBox id=\"inset-email\" defaultValue=\"ada@example.com\" />\n</InsetLabel>",
       "props": [
         {
           "name": "label",
@@ -6177,11 +6203,11 @@
         {
           "name": "children",
           "type": "ReactNode",
-          "description": "The field. Give TextBox placeholder=\" \" so the empty state can be detected."
+          "description": "The field. Text fields can use placeholder=\" \" so the empty label stays readable."
         }
       ],
       "notes": [
-        "Keep a placeholder on the field. The label moves up and the field gains top padding so it does not cover the value."
+        "The label moves up and the field gains top padding so it does not cover the value. Selects, multi select, and multi input hide their empty prompt while the floating label is visible."
       ]
     },
     {

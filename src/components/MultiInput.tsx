@@ -2,12 +2,14 @@ import { useMemo, useState } from 'react';
 import { Chip } from './Chip';
 
 export function MultiInput({
+  id,
   tokens,
   onTokensChange,
   suggestions = [],
   placeholder = 'Add value',
   disabled = false,
 }: {
+  id?: string;
   tokens: string[];
   onTokensChange: (tokens: string[]) => void;
   suggestions?: string[];
@@ -38,6 +40,7 @@ export function MultiInput({
           <Chip key={token} label={token} onDelete={disabled ? undefined : () => onTokensChange(tokens.filter((item) => item !== token))} />
         ))}
         <input
+          id={id}
           value={draft}
           disabled={disabled}
           placeholder={tokens.length === 0 ? placeholder : ''}

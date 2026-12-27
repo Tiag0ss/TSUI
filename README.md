@@ -337,7 +337,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) for the component catalogue. The playground listens on `PORT` from `.env` (default `5177`) and fails if that port is already in use. Copy `.env.example` to `.env` to change it.
+Open [http://127.0.0.1:5177/](http://127.0.0.1:5177/) for the component catalogue. The playground installs `@tiag0ss/tsui` from npm and listens on `PORT` from `.env` (default `5177`). It fails if that port is already in use. Copy `.env.example` to `.env` to change it.
 
 ## MCP
 
@@ -365,7 +365,7 @@ Tools: `list_components`, `search_docs`, `get_component_docs`, `get_guidelines`.
 
 | Script | Purpose |
 | --- | --- |
-| `pnpm dev` | Docs playground |
+| `pnpm dev` | Docs playground using `@tiag0ss/tsui` from npm |
 | `pnpm test` | Vitest |
 | `pnpm typecheck` | TypeScript |
 | `pnpm build` | ESM, CJS, types, compiled CSS |
