@@ -3,6 +3,7 @@ import { Breadcrumbs, Button, Card, Icon, IconButton, Typography } from '@tiag0s
 import { CATALOG, CATALOG_BY_ID, pagesInGroup, type DocEntry } from './catalog';
 import { DocExample } from './examples';
 import { highlightDocsCode } from './highlightDocsCode';
+import { openTemplate, TEMPLATES } from './templates';
 
 async function copyText(text: string) {
   try {
@@ -70,6 +71,31 @@ export function DocPage({ id, navigate }: { id: string; navigate: (id: string) =
     return (
       <article className="pg-doc pg-doc-overview">
         <DocExample id="overview" navigate={navigate} />
+      </article>
+    );
+  }
+
+  if (entry.id === 'templates') {
+    return (
+      <article className="pg-doc">
+        <Breadcrumbs
+          items={[
+            { id: 'overview', label: 'Docs', onClick: () => navigate('overview') },
+            { id: 'templates', label: 'Templates' },
+          ]}
+        />
+        <Typography variant="overline">Templates</Typography>
+        <Typography variant="h2">Templates</Typography>
+        <p className="pg-lead">{entry.summary}</p>
+        <div className="pg-grid pg-grid-2">
+          {TEMPLATES.map((item) => (
+            <button key={item.id} type="button" className="pg-type-card" onClick={() => openTemplate(item.href)}>
+              <strong>{item.title}</strong>
+              <span className="pg-muted">{item.summary}</span>
+              <span className="pg-type-count">Open in a new window</span>
+            </button>
+          ))}
+        </div>
       </article>
     );
   }

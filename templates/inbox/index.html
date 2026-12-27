@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" class="light" data-theme-palette="synapse">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inbox · TSUI template</title>
+    <script>
+      (function () {
+        try {
+          var themeMode = localStorage.getItem('themeMode');
+          var themePalette = localStorage.getItem('themePalette');
+          var colorVisionMode = localStorage.getItem('colorVisionMode');
+          var resolved =
+            themeMode === 'dark'
+              ? 'dark'
+              : themeMode === 'light'
+                ? 'light'
+                : window.matchMedia('(prefers-color-scheme: dark)').matches
+                  ? 'dark'
+                  : 'light';
+          var root = document.documentElement;
+          root.classList.toggle('dark', resolved === 'dark');
+          root.classList.toggle('light', resolved === 'light');
+          root.setAttribute(
+            'data-theme-mode',
+            themeMode === 'system' || themeMode === 'light' || themeMode === 'dark' ? themeMode : 'system'
+          );
+          root.setAttribute(
+            'data-theme-palette',
+            themePalette === 'synapse' ||
+              themePalette === 'catppuccin' ||
+              themePalette === 'ocean' ||
+              themePalette === 'forest' ||
+              themePalette === 'ledger' ||
+              themePalette === 'ember'
+              ? themePalette
+              : 'synapse'
+          );
+          if (
+            colorVisionMode === 'deuteranopia' ||
+            colorVisionMode === 'protanopia' ||
+            colorVisionMode === 'tritanopia'
+          ) {
+            root.setAttribute('data-color-vision', colorVisionMode);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

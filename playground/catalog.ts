@@ -24,6 +24,7 @@ export type DocEntry = {
 
 export const DOC_GROUPS = [
   'Getting started',
+  'Templates',
   'Theme',
   'Icons',
   'Inputs',
@@ -91,6 +92,15 @@ export function App() {
       'Tools: list_components, search_docs, get_component_docs, get_guidelines.',
     ],
   },
+
+  {
+    id: 'templates',
+    title: 'Templates',
+    group: 'Templates',
+    index: true,
+    summary: 'Standalone apps built with TSUI. Open a template in a new window.',
+  },
+
   {
     id: 'theme',
     title: 'Theme',
@@ -2390,7 +2400,7 @@ for (const entry of CATALOG) {
 
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((entry) => [entry.id, entry])) as Record<string, DocEntry>;
 
-const UNSORTED_GROUPS = new Set(['Getting started', 'Theme', 'Icons', 'Content']);
+const UNSORTED_GROUPS = new Set(['Getting started', 'Templates', 'Theme', 'Icons', 'Content']);
 
 function sortPages(items: DocEntry[]) {
   return [...items].sort((a, b) => a.title.localeCompare(b.title, 'en'));

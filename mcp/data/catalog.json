@@ -3,6 +3,7 @@
   "version": "0.1.1",
   "groups": [
     "Getting started",
+    "Templates",
     "Theme",
     "Icons",
     "Inputs",
@@ -47,6 +48,13 @@
         "No API key is required.",
         "Tools: list_components, search_docs, get_component_docs, get_guidelines."
       ]
+    },
+    {
+      "id": "templates",
+      "title": "Templates",
+      "group": "Templates",
+      "index": true,
+      "summary": "Standalone apps built with TSUI. Open a template in a new window."
     },
     {
       "id": "theme",

@@ -1,0 +1,461 @@
+html,
+body,
+#root,
+.tpl-app {
+  min-height: 100%;
+}
+
+.tpl-app {
+  min-height: 100vh;
+  background: var(--tsui-bg);
+  color: var(--tsui-text);
+}
+
+.tpl-shell {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.tpl-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.1rem 0.85rem;
+  border-right: 1px solid var(--tsui-border);
+  background: color-mix(in srgb, var(--tsui-panel) 88%, var(--tsui-bg));
+}
+
+.tpl-brand,
+.tpl-sidebar-foot,
+.tpl-person,
+.tpl-row,
+.tpl-header,
+.tpl-header-actions,
+.tpl-kpi-head,
+.tpl-product-meta,
+.tpl-price-row,
+.tpl-cart-line,
+.tpl-total {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.tpl-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.7rem;
+  background: var(--tsui-accent);
+  color: var(--tsui-accent-contrast, #fff);
+  font-weight: 700;
+}
+
+.tpl-brand strong,
+.tpl-sidebar-foot strong,
+.tpl-header-copy strong,
+.tpl-section-title {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.tpl-brand span,
+.tpl-sidebar-foot span,
+.tpl-header-copy span,
+.tpl-muted,
+.tpl-kicker {
+  color: var(--tsui-muted);
+  font-size: 0.8rem;
+}
+
+.tpl-nav {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.tpl-nav-item {
+  display: grid;
+  grid-template-columns: 1.1rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tpl-nav-item:hover,
+.tpl-nav-item.is-active {
+  background: color-mix(in srgb, var(--tsui-accent) 12%, transparent);
+}
+
+.tpl-nav-item.is-active {
+  color: var(--tsui-accent);
+  font-weight: 650;
+}
+
+.tpl-nav-item em {
+  min-width: 1.2rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tsui-accent) 18%, transparent);
+  font-style: normal;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.tpl-sidebar-foot {
+  margin-top: auto;
+  padding: 0.7rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: 0.8rem;
+  background: var(--tsui-surface);
+}
+
+.tpl-workspace {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.tpl-header {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  min-height: 3.6rem;
+  padding: 0.65rem 1.25rem;
+  border-bottom: 1px solid var(--tsui-border);
+  background: color-mix(in srgb, var(--tsui-bg) 86%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.tpl-header-copy {
+  min-width: 9rem;
+}
+
+.tpl-header-search {
+  flex: 1;
+  max-width: 28rem;
+}
+
+.tpl-header-spacer {
+  flex: 1;
+}
+
+.tpl-header-actions {
+  margin-left: auto;
+}
+
+.tpl-header-unread {
+  display: none;
+}
+
+.tpl-nav-toggle,
+.tpl-nav-backdrop {
+  display: none;
+}
+
+.tpl-content {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem 1.35rem 2rem;
+  align-content: start;
+}
+
+.tpl-page-head,
+.tpl-spread,
+.tpl-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.tpl-page-head h1,
+.tpl-hero h1 {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.03em;
+}
+
+.tpl-page-head p,
+.tpl-hero p {
+  margin: 0.3rem 0 0;
+  color: var(--tsui-muted);
+}
+
+.tpl-kicker {
+  display: block;
+  margin-bottom: 0.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 650;
+}
+
+.tpl-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(16rem, 0.8fr);
+  gap: 1.25rem;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--tsui-accent) 18%, transparent), transparent 42%),
+    var(--tsui-panel);
+}
+
+.tpl-hero-actions,
+.tpl-chip-row,
+.tpl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tpl-kpis,
+.tpl-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.tpl-kpi,
+.tpl-card,
+.tpl-panel,
+.tpl-metrics .tsui-paper {
+  padding: 1rem 1.05rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: 0.9rem;
+  background: var(--tsui-panel);
+}
+
+.tpl-kpi-head,
+.tpl-product-meta,
+.tpl-price-row,
+.tpl-cart-line,
+.tpl-total {
+  justify-content: space-between;
+}
+
+.tpl-kpi strong {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.tpl-kpi small {
+  color: var(--tsui-muted);
+}
+
+.tpl-grid-2,
+.tpl-grid-3,
+.tpl-shop-layout,
+.tpl-detail,
+.tpl-inbox,
+.tpl-checkout {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.tpl-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tpl-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tpl-shop-layout { grid-template-columns: 15rem minmax(0, 1fr); }
+.tpl-detail { grid-template-columns: minmax(16rem, 0.9fr) minmax(0, 1.1fr); }
+.tpl-inbox { grid-template-columns: 20rem minmax(0, 1fr) 17rem; min-height: calc(100vh - 9rem); }
+.tpl-checkout { grid-template-columns: minmax(0, 1.2fr) 20rem; }
+
+.tpl-panel,
+.tpl-stack {
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+}
+
+.tpl-product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.tpl-product-card {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: 0.95rem;
+  background: var(--tsui-panel);
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.tpl-product-card:hover {
+  border-color: color-mix(in srgb, var(--tsui-accent) 45%, var(--tsui-border));
+}
+
+.tpl-detail .tpl-product-art,
+.tpl-hero .tpl-product-art {
+  height: 16rem;
+}
+
+.tpl-product-art {
+  position: relative;
+  overflow: hidden;
+  height: 10.5rem;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(160deg, hsl(var(--art-hue) 28% 18%), hsl(var(--art-hue) 34% 10%));
+}
+
+.tpl-product-art-glow {
+  position: absolute;
+  inset: auto -10% -30% 20%;
+  height: 70%;
+  background: radial-gradient(circle, hsl(var(--art-hue) 70% 52% / 0.45), transparent 68%);
+}
+
+.tpl-product-svg {
+  position: absolute;
+  inset: 12% 18% 22%;
+  width: auto;
+  height: auto;
+  color: hsl(var(--art-hue) 28% 78%);
+  fill: currentColor;
+  filter: drop-shadow(0 16px 18px hsl(var(--art-hue) 40% 6% / 0.4));
+}
+
+.tpl-product-art-label {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.7rem;
+  color: hsl(var(--art-hue) 20% 86%);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tpl-price {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.tpl-price s {
+  color: var(--tsui-muted);
+  font-weight: 500;
+  margin-left: 0.35rem;
+}
+
+.tpl-filter-block {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.tpl-filter-block strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tsui-muted);
+}
+
+.tpl-cart-line,
+.tpl-total {
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--tsui-border);
+}
+
+.tpl-inbox-item {
+  display: grid;
+  gap: 0.18rem;
+  text-align: left;
+}
+
+.tpl-thread,
+.tpl-activity {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.tpl-msg,
+.tpl-activity-item {
+  padding: 0.8rem 0.9rem;
+  border: 1px solid var(--tsui-border);
+  border-radius: 0.75rem;
+  background: var(--tsui-surface);
+}
+
+.tpl-msg.is-agent {
+  background: color-mix(in srgb, var(--tsui-accent) 10%, var(--tsui-surface));
+}
+
+.tpl-msg p,
+.tpl-activity-item p {
+  margin: 0.35rem 0 0;
+}
+
+.tpl-spec {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 0.4rem 0.8rem;
+}
+
+.tpl-spec dt { color: var(--tsui-muted); }
+.tpl-spec dd { margin: 0; }
+
+@media (max-width: 1100px) {
+  .tpl-kpis,
+  .tpl-metrics,
+  .tpl-product-grid,
+  .tpl-grid-3,
+  .tpl-inbox,
+  .tpl-shop-layout,
+  .tpl-detail,
+  .tpl-checkout,
+  .tpl-hero,
+  .tpl-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 860px) {
+  .tpl-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .tpl-sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 16rem;
+    z-index: 30;
+    transform: translateX(-105%);
+    transition: transform 0.18s ease;
+  }
+
+  .tpl-shell.is-nav-open .tpl-sidebar {
+    transform: none;
+  }
+
+  .tpl-nav-toggle,
+  .tpl-nav-backdrop {
+    display: inline-flex;
+  }
+
+  .tpl-nav-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    border: 0;
+    background: rgb(0 0 0 / 0.4);
+  }
+
+  .tpl-header-search {
+    display: none;
+  }
+}

@@ -106,6 +106,7 @@ import { GanttChart, type GanttItem } from '@tiag0ss/tsui/gantt';
 import { KanbanBoard, type KanbanItem } from '@tiag0ss/tsui/kanban';
 import { MarkdownEditor, MarkdownPreview } from '@tiag0ss/tsui/markdown';
 import { CATALOG, catalogGroups, pagesInGroup } from './catalog';
+import { TEMPLATES } from './templates';
 import { EXTRA_EXAMPLES } from './examplesExtra';
 
 export const SAMPLE_MD = `---
@@ -211,7 +212,10 @@ function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
         actions={
           <>
             <Button onClick={() => navigate('installation')}>Get started</Button>
-            <Button variant="secondary" onClick={() => navigate('button')}>
+            <Button variant="secondary" onClick={() => navigate('templates')}>
+              Browse templates
+            </Button>
+            <Button variant="ghost" onClick={() => navigate('button')}>
               Browse components
             </Button>
             <Button variant="ghost" onClick={() => navigate('theme')}>
@@ -293,12 +297,18 @@ function OverviewExample({ navigate }: { navigate: (id: string) => void }) {
           {groups.map((section) => {
             const indexItem = section.items.find((item) => item.index);
             const target = indexItem ?? section.items[0];
-            const count = section.items.filter((item) => !item.index).length;
+            const count = section.group === 'Templates' ? TEMPLATES.length : section.items.filter((item) => !item.index).length;
+            const countLabel =
+              section.group === 'Templates'
+                ? `${count} templates`
+                : count === 1
+                  ? '1 page'
+                  : `${count} pages`;
             return (
               <button key={section.group} type="button" className="pg-type-card" onClick={() => navigate(target.id)}>
                 <strong>{section.group}</strong>
                 <span className="pg-muted">{indexItem?.summary ?? target.summary}</span>
-                <span className="pg-type-count">{count === 1 ? '1 page' : `${count} pages`}</span>
+                <span className="pg-type-count">{countLabel}</span>
               </button>
             );
           })}

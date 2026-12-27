@@ -17,10 +17,12 @@ import {
 import { CATALOG, CATALOG_BY_ID, catalogGroups } from './catalog';
 import { DocPage } from './DocPage';
 import { icons } from './icons';
+import { openTemplate, TEMPLATES } from './templates';
 import './playground.css';
 
 const GROUP_ICONS: Record<string, typeof icons.overview> = {
   'Getting started': icons.overview,
+  Templates: icons.overview,
   Theme: icons.feedback,
   Icons: icons.icons,
   Inputs: icons.forms,
@@ -48,6 +50,14 @@ const PAGE_ALIASES: Record<string, string> = {
   'data-grid': 'table',
   autocomplete: 'select',
   listbox: 'select',
+  demos: 'templates',
+  'demo-shop': 'templates',
+  'demo-dashboard': 'templates',
+  'demo-inbox': 'templates',
+  'demo-workspace': 'templates',
+  'demo-sign-in': 'templates',
+  'demo-settings': 'templates',
+  'demo-directory': 'templates',
 };
 
 function readPageId() {
@@ -93,6 +103,29 @@ function PlaygroundInner() {
   const menu = useMemo(() => {
     return catalogGroups()
       .map((section) => {
+        if (section.group === 'Templates') {
+          const templates = TEMPLATES.filter((item) => {
+            if (!needle) return true;
+            return `${item.title} ${item.summary}`.toLowerCase().includes(needle);
+          });
+          const indexMatches = !needle || 'templates standalone apps'.includes(needle) || section.items.some((item) => `${item.title} ${item.summary}`.toLowerCase().includes(needle));
+          if (templates.length === 0 && !indexMatches) return null;
+          return [
+            {
+              id: 'group-Templates',
+              label: 'Templates',
+              section: 'Templates',
+              icon: GROUP_ICONS.Templates,
+              active: page === 'templates',
+              onClick: () => navigate('templates'),
+              children: (templates.length ? templates : TEMPLATES).map((item) => ({
+                id: item.id,
+                label: item.title,
+                onClick: () => openTemplate(item.href),
+              })),
+            },
+          ];
+        }
         const items = section.items.filter((item) => {
           if (!needle) return true;
           return `${item.title} ${item.summary} ${item.group} ${item.id} ${(item.importNames ?? []).join(' ')} ${(item.keywords ?? []).join(' ')}`.toLowerCase().includes(needle);
