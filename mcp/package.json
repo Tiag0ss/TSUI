@@ -1,6 +1,6 @@
 {
   "name": "@tiag0ss/tsui-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local stdio MCP server for TSUI component documentation.",
   "homepage": "https://github.com/Tiag0ss/TSUI/tree/master/mcp#readme",
   "repository": {
