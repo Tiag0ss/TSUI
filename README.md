@@ -366,6 +366,8 @@ Tools: `list_components`, `search_docs`, `get_component_docs`, `get_guidelines`.
 | Script | Purpose |
 | --- | --- |
 | `pnpm dev` | Docs playground using `@tiag0ss/tsui` from npm |
+| `pnpm docs:build` | Static playground and templates in `playground/dist` |
+| `pnpm docs:preview` | Preview the static playground build |
 | `pnpm test` | Vitest |
 | `pnpm typecheck` | TypeScript |
 | `pnpm build` | ESM, CJS, types, compiled CSS |

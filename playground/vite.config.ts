@@ -1,12 +1,24 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const playgroundDir = dirname(fileURLToPath(import.meta.url));
 const projectDir = resolve(playgroundDir, '..');
-const TEMPLATE_IDS = new Set(['shop', 'dashboard', 'inbox', 'workspace']);
+const TEMPLATE_IDS = ['shop', 'dashboard', 'inbox', 'workspace'] as const;
+const TEMPLATE_ID_SET = new Set<string>(TEMPLATE_IDS);
+
+function prepareTemplateEntries() {
+  for (const id of TEMPLATE_IDS) {
+    const dir = resolve(playgroundDir, 'templates', id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(resolve(dir, 'index.html'), readFileSync(resolve(projectDir, 'templates', id, 'index.html')));
+    writeFileSync(resolve(dir, 'main.tsx'), `import '../../../templates/${id}/main';\n`);
+  }
+}
+
+prepareTemplateEntries();
 
 function templatesPlugin(): Plugin {
   return {
@@ -16,7 +28,7 @@ function templatesPlugin(): Plugin {
         const raw = req.url ?? '';
         const path = raw.split('?')[0] ?? '';
         const match = path.match(/^\/templates\/([^/]+)(\/.*)?$/);
-        if (!match || !TEMPLATE_IDS.has(match[1])) {
+        if (!match || !TEMPLATE_ID_SET.has(match[1])) {
           next();
           return;
         }
@@ -44,16 +56,35 @@ function templatesPlugin(): Plugin {
         next();
       });
     },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const raw = req.url ?? '';
+        const path = raw.split('?')[0] ?? '';
+        const match = path.match(/^(.*\/)?templates\/([^/]+)$/);
+        if (!match || !TEMPLATE_ID_SET.has(match[2])) {
+          next();
+          return;
+        }
+        const query = raw.includes('?') ? raw.slice(raw.indexOf('?')) : '';
+        res.statusCode = 302;
+        res.setHeader('Location', `${path}/${query}`);
+        res.end();
+      });
+    },
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, projectDir, '');
   const port = Number(process.env.PORT || env.PORT || 5177);
+  const fallbackBase = command === 'serve' ? '/' : './';
+  const base = process.env.PLAYGROUND_BASE || env.PLAYGROUND_BASE || fallbackBase;
 
   return {
     root: playgroundDir,
     envDir: projectDir,
+    base,
+    appType: 'mpa',
     plugins: [react(), templatesPlugin()],
     resolve: {
       alias: [
@@ -76,13 +107,15 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
     },
     build: {
+      outDir: 'dist',
+      emptyOutDir: true,
       rollupOptions: {
         input: {
           main: resolve(playgroundDir, 'index.html'),
-          shop: resolve(projectDir, 'templates/shop/index.html'),
-          dashboard: resolve(projectDir, 'templates/dashboard/index.html'),
-          inbox: resolve(projectDir, 'templates/inbox/index.html'),
-          workspace: resolve(projectDir, 'templates/workspace/index.html'),
+          shop: resolve(playgroundDir, 'templates/shop/index.html'),
+          dashboard: resolve(playgroundDir, 'templates/dashboard/index.html'),
+          inbox: resolve(playgroundDir, 'templates/inbox/index.html'),
+          workspace: resolve(playgroundDir, 'templates/workspace/index.html'),
         },
       },
     },

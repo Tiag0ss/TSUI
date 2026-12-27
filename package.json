@@ -61,7 +61,8 @@
     "LICENSE"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "templates/**"
   ],
   "publishConfig": {
     "access": "public"
@@ -69,6 +70,8 @@
   "scripts": {
     "build": "tsup && node scripts/build-css.mjs && node scripts/add-use-client.mjs",
     "dev": "pnpm --filter @tiag0ss/tsui-docs dev",
+    "docs:build": "pnpm --filter @tiag0ss/tsui-docs build",
+    "docs:preview": "pnpm --filter @tiag0ss/tsui-docs preview",
     "preview": "pnpm --filter @tiag0ss/tsui-docs preview",
     "test": "vitest run",
     "test:watch": "vitest",

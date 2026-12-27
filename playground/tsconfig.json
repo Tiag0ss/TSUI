@@ -11,7 +11,14 @@
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true,
     "noEmit": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      "@tiag0ss/tsui": ["../src/index.ts"],
+      "@tiag0ss/tsui/markdown": ["../src/markdown/index.ts"],
+      "@tiag0ss/tsui/kanban": ["../src/kanban/index.ts"],
+      "@tiag0ss/tsui/gantt": ["../src/gantt/index.ts"],
+      "@tiag0ss/tsui/timeline": ["../src/timeline/index.ts"]
+    }
   },
-  "include": [".", "../templates"]
+  "include": [".", "../templates", "./templates"]
 }

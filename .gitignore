@@ -3,6 +3,7 @@ node_modules/.pnpm-store
 dist
 mcp/dist
 playground/dist
+playground/templates
 *.tgz
 .DS_Store
 coverage
