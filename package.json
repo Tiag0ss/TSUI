@@ -1,6 +1,6 @@
 {
   "name": "@tiag0ss/tsui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Reusable React UI library with themes, forms, overlays, Markdown, Kanban, Gantt, and Timeline.",
   "keywords": [
     "react",
