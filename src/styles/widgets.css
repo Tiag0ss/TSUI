@@ -40,10 +40,22 @@
 }
 .tsui-float-label:has(.tsui-search) .tsui-label { left: 1.85rem; }
 .tsui-float-label .tsui-input,
+.tsui-float-label .tsui-multiselect-trigger,
+.tsui-float-label .tsui-multi-input-tokens,
+.tsui-float-label .tsui-search-field,
+.tsui-float-label .tsui-search-field input {
+  height: calc(var(--tsui-control-h) + 0.4rem);
+  min-height: calc(var(--tsui-control-h) + 0.4rem);
+}
+.tsui-float-label .tsui-search-field {
+  height: calc(var(--tsui-control-h) + 0.4rem + 2px);
+  min-height: calc(var(--tsui-control-h) + 0.4rem + 2px);
+}
+.tsui-float-label .tsui-input,
 .tsui-float-label .tsui-textarea,
 .tsui-float-label .tsui-multiselect-trigger,
 .tsui-float-label .tsui-multi-input-tokens,
-.tsui-float-label .tsui-search-field { transition: padding 0.15s ease, min-height 0.15s ease; }
+.tsui-float-label .tsui-search-field { transition: padding 0.15s ease; }
 .tsui-float-label .tsui-input::placeholder,
 .tsui-float-label .tsui-textarea::placeholder,
 .tsui-float-label .tsui-multi-input-tokens input::placeholder,
@@ -55,9 +67,10 @@
 .tsui-float-label:focus-within .tsui-label,
 .tsui-float-label.is-in .tsui-label,
 .tsui-float-label.is-on .tsui-label {
-  top: 0.28rem;
+  top: 0.32rem;
   transform: none;
   font-size: 0.68rem;
+  line-height: 1.15;
   color: var(--tsui-accent);
 }
 .tsui-float-label.is-filled .tsui-input,
@@ -65,10 +78,18 @@
 .tsui-float-label:focus-within .tsui-input,
 .tsui-float-label.is-in .tsui-input,
 .tsui-float-label.is-on .tsui-input {
-  height: auto;
-  min-height: calc(var(--tsui-control-h) + 0.55rem);
-  padding-top: 1.05rem;
+  height: calc(var(--tsui-control-h) + 0.4rem);
+  min-height: calc(var(--tsui-control-h) + 0.4rem);
+  padding-top: 1.12rem;
   padding-bottom: 0.28rem;
+}
+.tsui-float-label.is-filled button.tsui-input,
+.tsui-float-label.is-focused button.tsui-input,
+.tsui-float-label:focus-within button.tsui-input,
+.tsui-float-label.is-in button.tsui-input,
+.tsui-float-label.is-on button.tsui-input {
+  display: flex;
+  align-items: flex-end;
 }
 .tsui-float-label.is-filled .tsui-textarea,
 .tsui-float-label.is-focused .tsui-textarea,
@@ -85,17 +106,32 @@
 .tsui-float-label:focus-within .tsui-multi-input-tokens,
 .tsui-float-label.is-in .tsui-multi-input-tokens,
 .tsui-float-label.is-on .tsui-multi-input-tokens {
-  min-height: calc(var(--tsui-control-h) + 0.55rem);
-  padding-top: 1.05rem;
-  padding-bottom: 0.28rem;
+  min-height: calc(var(--tsui-control-h) + 0.4rem);
+  padding-top: 1.12rem;
+  padding-bottom: 0.22rem;
+  align-items: flex-end;
 }
 .tsui-float-label.is-filled .tsui-search-field,
 .tsui-float-label.is-focused .tsui-search-field,
 .tsui-float-label:focus-within .tsui-search-field,
 .tsui-float-label.is-in .tsui-search-field,
 .tsui-float-label.is-on .tsui-search-field {
-  min-height: calc(var(--tsui-control-h) + 0.55rem);
-  padding-top: 0.85rem;
+  height: calc(var(--tsui-control-h) + 0.4rem + 2px);
+  min-height: calc(var(--tsui-control-h) + 0.4rem + 2px);
+  box-sizing: border-box;
+  align-items: center;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.tsui-float-label.is-filled .tsui-search-field input,
+.tsui-float-label.is-focused .tsui-search-field input,
+.tsui-float-label:focus-within .tsui-search-field input,
+.tsui-float-label.is-in .tsui-search-field input,
+.tsui-float-label.is-on .tsui-search-field input {
+  height: calc(var(--tsui-control-h) + 0.4rem);
+  box-sizing: border-box;
+  padding-top: 1.12rem;
+  padding-bottom: 0.28rem;
 }
 .tsui-float-label.is-on .tsui-label { background: var(--tsui-panel); padding: 0 0.2rem; }
 .tsui-float-label.is-on.is-filled .tsui-label,

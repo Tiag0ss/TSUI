@@ -6215,7 +6215,7 @@
         }
       ],
       "notes": [
-        "The label moves up and the field gains top padding so it does not cover the value. Selects, multi select, and multi input hide their empty prompt while the floating label is visible."
+        "Float label fields are slightly taller than a standard control so the raised label sits above the value. The field keeps that height when empty, focused, or filled. Selects, multi select, and multi input hide their empty prompt while the floating label is visible."
       ]
     },
     {
