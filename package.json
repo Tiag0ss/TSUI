@@ -12,6 +12,14 @@
     "timeline",
     "theme"
   ],
+  "homepage": "https://github.com/Tiag0ss/TSUI#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tiag0ss/TSUI.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Tiag0ss/TSUI/issues"
+  },
   "license": "MIT",
   "author": "Tiag0ss",
   "type": "module",

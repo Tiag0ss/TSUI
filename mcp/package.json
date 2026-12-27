@@ -2,6 +2,15 @@
   "name": "@tiag0ss/tsui-mcp",
   "version": "0.1.0",
   "description": "Local stdio MCP server for TSUI component documentation.",
+  "homepage": "https://github.com/Tiag0ss/TSUI/tree/master/mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Tiag0ss/TSUI.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/Tiag0ss/TSUI/issues"
+  },
   "license": "MIT",
   "author": "Tiag0ss",
   "type": "module",
